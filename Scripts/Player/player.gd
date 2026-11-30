@@ -27,6 +27,26 @@ extends CharacterBody2D
 ## Colour and starting opacity of the afterimages (HDR, so they glow).
 @export var dash_afterimage_color: Color = Color(1.2, 2.2, 3.0, 0.7)
 
+# PC mouse mode, only with the settings panel's mouse option on
+# (GameManager.mouse_controls_enabled, off by default): the mouse replaces the movement
+# input in both control modes (the arrows/WASD and the gamepad stick don't move the ship):
+# the ship flies towards the cursor, faster the farther it is, and always faces it, with the
+# crosshair cursor (CursorManager). Left button = Shoot, right button = dash (towards the
+# cursor); the Shoot and dash keys still work. Never in mobile mode.
+@export_group("Mouse")
+## Within this distance (world units) of the cursor the ship stops and keeps its rotation,
+## so it doesn't jitter or spin around on top of it.
+@export var mouse_dead_zone: float = 40.0
+## Distance (world units) past the dead zone where the ship reaches full speed; closer it
+## slows down. The camera follows the ship, so the cursor's distance from it works like a
+## joystick.
+@export var mouse_slow_radius: float = 300.0
+@export_group("")
+
+## Mouse buttons that press an action (through Input.action_press, so the scanner and both
+## control modes see them like the keys).
+const MOUSE_ACTIONS: Dictionary = {MOUSE_BUTTON_LEFT: &"Shoot", MOUSE_BUTTON_RIGHT: &"dash"}
+
 #resources
 @onready var player_collider = $CollisionShape2D
 @onready var lsrsound: AudioStreamPlayer2D = $Lasersnd
@@ -58,6 +78,8 @@ var hitbox_disabled: bool = false
 var _afterimage_timer: float = 0.0
 ## Afterimages still to leave in the current dash.
 var _afterimages_left: int = 0
+## Mouse buttons holding an action down: button -> action (MOUSE_ACTIONS).
+var _mouse_held: Dictionary = {}
 
 func _ready() -> void:
 	var player_score = GameManager.score
@@ -91,6 +113,9 @@ func _particle_color() -> Color:
 	return SkinManager.get_color(SkinManager.get_ship_color_index(1))
 
 func _physics_process(delta: float) -> void:
+	_release_lost_mouse_buttons()
+	# The crosshair cursor shows in mouse mode (and goes once the ship dies)
+	CursorManager.aim_cursor_active = _is_mouse_mode()
 	if player_died:
 		return
 		
@@ -110,10 +135,21 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("Shoot") and can_shoot and not _has_scanner():
 			shoot()
 			
+	# --- MOUSE MODE (settings option, see the "Mouse" exports) ---
+	# The mouse replaces the movement input in both control modes: the ship flies towards the
+	# cursor and faces it; the dash goes towards it too.
+	if _is_mouse_mode():
+		var target_velocity: Vector2 = _mouse_target_velocity()
+		velocity = velocity.lerp(target_velocity, acceleration * delta)
+		is_moving = target_velocity != Vector2.ZERO
+		_face_mouse()
+		if Input.is_action_just_pressed("dash") and can_dash:
+			do_dash(Vector2.UP.rotated(rotation))
+
 	# --- RELATIVE MOVEMENT (Tank/Asteroids Controls) ---
 	# In this mode, Left/Right inputs purely rotate the ship on its axis.
 	# Up/Down inputs apply thrust forward or backward relative to the direction the ship is currently facing.
-	if relative_control_active == true:
+	elif relative_control_active == true:
 		var rotation_direction = Input.get_axis("Move_Left", "Move_Right")
 		rotation_speed = 5.0
 		rotation += rotation_direction * rotation_speed * delta
@@ -203,6 +239,56 @@ func _get_triple_shot() -> Node:
 		if child.is_in_group("player_triple_shot") and not child.is_queued_for_deletion():
 			return child
 	return null
+
+# --- MOUSE CONTROLS (PC) ---
+# _input, not _unhandled_input: a click over any HUD Control that stops the mouse would
+# never get here. Touches emulated as mouse events never count.
+func _input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or click.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if not click.pressed:
+		_release_mouse_button(click.button_index)
+	elif _is_mouse_mode() and MOUSE_ACTIONS.has(click.button_index) \
+			and not _mouse_held.has(click.button_index):
+		_mouse_held[click.button_index] = MOUSE_ACTIONS[click.button_index]
+		Input.action_press(MOUSE_ACTIONS[click.button_index])
+
+## Mouse mode: the settings panel's mouse option, PC only: not in mobile mode (forced on
+## desktop, its touch buttons are pressed with the mouse) and not once the ship is dead.
+## Read live, so turning it off in the pause menu gives the movement keys back at once.
+func _is_mouse_mode() -> bool:
+	return GameManager.mouse_controls_enabled and not GameManager.mobile_mode_active \
+			and not player_died
+
+## Towards the cursor: full speed past mouse_dead_zone + mouse_slow_radius, slower closer,
+## still inside mouse_dead_zone.
+func _mouse_target_velocity() -> Vector2:
+	var to_mouse: Vector2 = get_global_mouse_position() - global_position
+	var distance: float = to_mouse.length()
+	if distance <= mouse_dead_zone:
+		return Vector2.ZERO
+	var throttle: float = clampf((distance - mouse_dead_zone) / maxf(mouse_slow_radius, 1.0), 0.0, 1.0)
+	return to_mouse / distance * speed * throttle
+
+## Faces the cursor at once (aiming has to be exact); right on top of the ship it keeps its
+## rotation.
+func _face_mouse() -> void:
+	var to_mouse: Vector2 = get_global_mouse_position() - global_position
+	if to_mouse.length() > mouse_dead_zone:
+		rotation = to_mouse.angle() + PI/2
+
+## Lets go of the action a mouse button was holding down.
+func _release_mouse_button(button: MouseButton) -> void:
+	if _mouse_held.has(button):
+		Input.action_release(_mouse_held[button])
+		_mouse_held.erase(button)
+
+## A button let go while the ship wasn't getting input (paused) still releases its action.
+func _release_lost_mouse_buttons() -> void:
+	for button: MouseButton in _mouse_held.keys():
+		if not Input.is_mouse_button_pressed(button):
+			_release_mouse_button(button)
 
 # --- DASH: EXECUTION AND EFFECTS ---
 # Handles the entire dash sequence: visual effects, invincibility, and physics push.
@@ -381,3 +467,7 @@ func _exit_tree() -> void:
 	Input.action_release("Move_Right")
 	Input.action_release("Move_Up")
 	Input.action_release("Move_Down")
+	# Mouse buttons held through the reload, and the crosshair cursor
+	for button: MouseButton in _mouse_held.keys():
+		_release_mouse_button(button)
+	CursorManager.aim_cursor_active = false

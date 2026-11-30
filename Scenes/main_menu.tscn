@@ -419,7 +419,7 @@ texture_hover = ExtResource("39_marcadeh")
 visible = false
 layout_mode = 0
 offset_left = 79.0
-offset_top = 121.0
+offset_top = 90.0
 offset_right = 178.0
 offset_bottom = 257.0
 

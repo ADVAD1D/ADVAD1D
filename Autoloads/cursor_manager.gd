@@ -6,7 +6,8 @@ extends Node
 ## While the left button is held it lights up. Not used on phones (touch, no cursor).
 ## To change the drawing, edit ARROW: one character per pixel, see COLORS.
 ## While playing (an arena or a tutorial, main mode or arcade) the cursor is hidden; it comes
-## back while the game is paused (pause menu) and in every other scene.
+## back while the game is paused (pause menu) and in every other scene. While playing in the
+## player's mouse mode (player.gd), it's a crosshair (CROSSHAIR) confined to the window instead.
 
 ## Scenes where the cursor hides: main.gd (every arena) and tutorial.gd join it.
 const GAMEPLAY_GROUP: StringName = &"gameplay_scenes"
@@ -26,6 +27,24 @@ const ARROW: Array[String] = [
 	".....OCO.",
 	".....OO..",
 ]
+## Mouse mode crosshair, same palette; its hotspot is the middle pixel.
+const CROSSHAIR: Array[String] = [
+	"......OOO......",
+	"......OCO......",
+	"......OCO......",
+	"......OCO......",
+	"......OOO......",
+	"...............",
+	"OOOOO.OOO.OOOOO",
+	"OCCCO.OLO.OCCCO",
+	"OOOOO.OOO.OOOOO",
+	"...............",
+	"......OOO......",
+	"......OCO......",
+	"......OCO......",
+	"......OCO......",
+	"......OOO......",
+]
 ## Outline, light edge, cyan fill, shade (same palette as the shop and menu UI).
 const COLORS: Dictionary = {
 	"O": Color("0d1414"),
@@ -44,10 +63,17 @@ const BASE_SIZE: Vector2 = Vector2(520, 300)
 ## Keeps the cursor a sensible size on huge windows (the system limit is 256 px).
 const MAX_SCALE: int = 4
 
+## The player is in mouse mode: player.gd sets it every physics tick and clears it when the
+## ship dies or leaves the scene.
+var aim_cursor_active: bool = false
+
 var _normal: ImageTexture
 var _pressed: ImageTexture
+var _crosshair: ImageTexture
+var _crosshair_pressed: ImageTexture
 var _scale: int = 0
 var _is_pressed: bool = false
+var _showing_crosshair: bool = false
 
 
 func _ready() -> void:
@@ -61,9 +87,21 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var mode: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if _is_playing() else Input.MOUSE_MODE_VISIBLE
+	var playing: bool = _is_playing()
+	var crosshair: bool = playing and aim_cursor_active
+	var mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+	if crosshair:
+		# Mouse mode flies the ship with the cursor: it stays inside the window, so a click
+		# never lands outside the game (browsers can't confine it)
+		if not OS.has_feature("web"):
+			mode = Input.MOUSE_MODE_CONFINED
+	elif playing:
+		mode = Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode
+	if crosshair != _showing_crosshair:
+		_showing_crosshair = crosshair
+		_apply()
 
 
 ## In a gameplay scene and not paused. Mobile mode forced on desktop keeps the cursor: its
@@ -90,28 +128,36 @@ func _rebuild() -> void:
 	if new_scale == _scale:
 		return
 	_scale = new_scale
-	_normal = _make_texture(COLORS)
-	_pressed = _make_texture(PRESSED_COLORS)
+	_normal = _make_texture(ARROW, COLORS)
+	_pressed = _make_texture(ARROW, PRESSED_COLORS)
+	_crosshair = _make_texture(CROSSHAIR, COLORS)
+	_crosshair_pressed = _make_texture(CROSSHAIR, PRESSED_COLORS)
 	_apply()
 
 
 func _apply() -> void:
 	if _normal == null:
 		return
+	if _showing_crosshair:
+		# Hotspot in the middle of the crosshair's centre pixel
+		var middle: Vector2 = (Vector2(CROSSHAIR[0].length(), CROSSHAIR.size()) * 0.5 * _scale).floor()
+		Input.set_custom_mouse_cursor(_crosshair_pressed if _is_pressed else _crosshair,
+				Input.CURSOR_ARROW, middle)
+		return
 	# Hotspot (0, 0): the arrow's tip is its top-left pixel
 	Input.set_custom_mouse_cursor(_pressed if _is_pressed else _normal)
 
 
-func _make_texture(colors: Dictionary) -> ImageTexture:
-	var width: int = ARROW[0].length()
-	var image: Image = Image.create(width, ARROW.size(), false, Image.FORMAT_RGBA8)
+func _make_texture(art: Array[String], colors: Dictionary) -> ImageTexture:
+	var width: int = art[0].length()
+	var image: Image = Image.create(width, art.size(), false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
-	for y in ARROW.size():
+	for y in art.size():
 		for x in width:
-			var key: String = ARROW[y][x]
+			var key: String = art[y][x]
 			if colors.has(key):
 				image.set_pixel(x, y, colors[key])
-	image.resize(width * _scale, ARROW.size() * _scale, Image.INTERPOLATE_NEAREST)
+	image.resize(width * _scale, art.size() * _scale, Image.INTERPOLATE_NEAREST)
 	return ImageTexture.create_from_image(image)
 
 

@@ -2,8 +2,8 @@ class_name SettingsPanel
 extends NinePatchRect
 ## The settings panel (Scenes/UI/settings_panel.tscn), shared by the main menu (gear
 ## button) and the pause menu: controls, FPS, full screen, retro shader / shader
-## optimization, CRT roll and speedrun toggles, credits, special thanks, language, music and
-## SFX volume rows.
+## optimization, CRT roll and speedrun toggles, credits, special thanks, language, the mouse
+## controls toggle (4th row, PC only), music and SFX volume rows.
 ## Every toggle writes GameManager and calls GameManager.apply_settings() (saves and emits
 ## settings_changed) so open
 ## scenes can react (the HUD's FPS label); CRT changes are applied to every CRT shader of
@@ -41,6 +41,10 @@ var _toggle_player: AudioStreamPlayer
 @onready var credits_button: TextureButton = get_node_or_null("CreditsButton")
 ## Shows the current language (EN / ES); a press switches to the other one.
 @onready var language_button: TextureButton = get_node_or_null("LanguageButton")
+## Mouse mode (GameManager.mouse_controls_enabled): the ship follows the cursor instead of
+## the movement keys, left click = Shoot and right click = dash (player.gd). Locked and
+## dimmed in mobile mode.
+@onready var mouse_button: TextureButton = get_node_or_null("MouseButton")
 
 ## language -> [normal, hover] textures of the language button.
 const LANGUAGE_TEXTURES: Dictionary = {
@@ -115,6 +119,13 @@ func _ready() -> void:
 			credits_requested.emit()
 		)
 
+	if mouse_button:
+		mouse_button.pressed.connect(_play_toggle)
+		mouse_button.toggled.connect(func(on: bool):
+			GameManager.mouse_controls_enabled = on
+			_save()
+		)
+
 	if language_button:
 		language_button.pressed.connect(func():
 			_play_toggle()
@@ -140,6 +151,11 @@ func sync_with_settings() -> void:
 	roll_button.set_pressed_no_signal(not GameManager.crt_roll_enabled)
 	_update_roll_button()
 	_update_language_button()
+	if mouse_button:
+		mouse_button.set_pressed_no_signal(GameManager.mouse_controls_enabled)
+		# No mouse in mobile mode (forced on desktop its touch buttons take the clicks)
+		mouse_button.disabled = GameManager.mobile_mode_active
+		mouse_button.modulate.a = 0.4 if GameManager.mobile_mode_active else 1.0
 
 
 func _update_language_button() -> void:

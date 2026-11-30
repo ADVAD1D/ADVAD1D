@@ -131,6 +131,10 @@ var mute_game: bool = false
 
 ## Toggles rotational movement vs absolute directional movement.
 var relative_control_active: bool = false
+## Mouse controls (settings panel's mouse button, off by default, saved as mouse_controls):
+## the ship follows the cursor instead of the movement keys, left/right click = Shoot/dash,
+## see player.gd.
+var mouse_controls_enabled: bool = false
 
 # --- Speedrun Tracking ---
 var speedrun_mode_active: bool = false
@@ -287,6 +291,7 @@ func save_data():
 			"ship_color1": SkinManager.color1_index,
 			"ship_color2": SkinManager.color2_index,
 			"controls_mode": relative_control_active,
+			"mouse_controls": mouse_controls_enabled,
 			"fps_mode": show_fps,
 			"speedrun_mode_state": speedrun_mode_active,
 			"scroll_bar_state": is_scroll_active,
@@ -353,6 +358,9 @@ func load_data():
 	if data and "controls_mode" in data:
 		relative_control_active = bool(data["controls_mode"])
 		_log_message(["loaded controls user config: ", relative_control_active])
+
+	if data and "mouse_controls" in data:
+		mouse_controls_enabled = bool(data["mouse_controls"])
 		
 	if data and "fps_mode" in data:
 		show_fps = bool(data["fps_mode"])

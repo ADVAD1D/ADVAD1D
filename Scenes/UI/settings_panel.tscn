@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://Scripts/UI/volume_row.gd" id="48_volrow"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/credits_button.png" id="57_credits"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/credits_button_hover.png" id="58_creditsh"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/mouse_button.png" id="59_mouse"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/mouse_button_pressed.png" id="60_mousep"]
 [ext_resource type="Texture2D" uid="uid://cp0lyic4v7nia" path="res://Assets/Sprites/music_icon.png" id="49_musicicon"]
 [ext_resource type="Texture2D" uid="uid://b21nbsy1pvanx" path="res://Assets/Sprites/sound_icon.png" id="50_soundicon"]
 [ext_resource type="Texture2D" uid="uid://wewd0rykgbgq" path="res://Assets/Sprites/dereasebutton.png" id="51_dec"]
@@ -41,9 +43,9 @@ outline_size = 2
 outline_color = Color(0, 1, 0.75686276, 1)
 
 [node name="SettingsPanel" type="NinePatchRect"]
-custom_minimum_size = Vector2(99, 136)
+custom_minimum_size = Vector2(99, 167)
 offset_right = 99.0
-offset_bottom = 136.0
+offset_bottom = 167.0
 texture = ExtResource("35_mpanel")
 patch_margin_left = 2
 patch_margin_top = 2
@@ -162,12 +164,24 @@ offset_bottom = 99.0
 scale = Vector2(0.7886959, 0.7886959)
 focus_mode = 0
 
+[node name="MouseButton" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 97.0
+offset_right = 64.0
+offset_bottom = 127.0
+focus_mode = 0
+toggle_mode = true
+texture_normal = ExtResource("59_mouse")
+texture_pressed = ExtResource("60_mousep")
+texture_hover = ExtResource("60_mousep")
+
 [node name="MusicVolume" type="Control" parent="."]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 100.0
+offset_top = 131.0
 offset_right = 94.0
-offset_bottom = 116.0
+offset_bottom = 147.0
 script = ExtResource("48_volrow")
 click_sound = ExtResource("10_16hvj")
 
@@ -215,9 +229,9 @@ texture_hover = ExtResource("56_inch")
 [node name="SfxVolume" type="Control" parent="."]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 117.0
+offset_top = 148.0
 offset_right = 94.0
-offset_bottom = 133.0
+offset_bottom = 164.0
 script = ExtResource("48_volrow")
 channel = 1
 click_sound = ExtResource("10_16hvj")
