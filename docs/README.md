@@ -158,6 +158,30 @@ git clone https://github.com/hi-godot/godot-ai.git
 cp -r godot-ai/plugin/addons/godot_ai your-project/addons/
 ```
 
+## Generative AI
+
+### My stance
+
+Yes, this project contains AI-generated code. I don't think that's a bad thing at all, and I will ignore any criticism about it that has no real basis.
+
+ADVAD started out being developed entirely without AI, and I can say for sure that I know every part of how it works and every connection that makes the game run.
+
+### How AI was used in ADVAD
+
+- AI was used for parts outside the gameplay core and the base mechanics, such as achievements and skins.
+- Every design and architecture decision in the game flow was made and programmed by hand.
+
+### Art
+
+All of the game's pixel art was drawn entirely by hand. The drawings and illustrations may not look very professional, but I preferred to do it this way to keep my vision and the artistic value.
+
+### AI in mods
+
+Modders are completely free to use vibe coding to build their mods. What matters is that you understand what you are doing:
+
+- Understand the code the AI writes for you: what it does and which scenes and scripts it touches.
+- Don't just give it vague, general prompts like "add a new boss". Say which scene, script or mechanic you want to change and how it should behave.
+
 ## Agent Rules & Boundaries
 
 The following rules apply to any LLM, AI coding assistant, or Agent operating within this repository:
