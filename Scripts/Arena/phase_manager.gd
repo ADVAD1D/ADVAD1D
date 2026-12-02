@@ -89,7 +89,7 @@ var arena_enemy_configs = {
 	0: { "min_shoot": 0.5,
 		"max_shoot": 0.8,
 		"min_ship": 2.0, 
-		"max_ship": 4.0, 
+		"max_ship": 3.0, 
 		"max_saw": 2.0, 
 		"min_ship_spd": 250.0, 
 		"max_ship_spd": 500.0, 
