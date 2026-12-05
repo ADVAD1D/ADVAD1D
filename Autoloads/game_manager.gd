@@ -77,6 +77,10 @@ var retro_shader_active: bool = true
 ## Shows the achievements button in the main menu and the "achievement unlocked" toast.
 ## Progress and ship rewards keep working either way (ship locks live in SkinManager).
 var achievements_enabled: bool = true
+## Steam test mode only (SteamManager.APP_ID still 480, Spacewar): sends the achievements of
+## SteamManager.TEST_ACHIEVEMENTS to Steam as Spacewar's, to test the triggers. Off = none
+## is sent. Ignored once ADVAD has its own App ID (then every achievement goes to Steam).
+var test_steam_enable: bool = false
 ## Shows the arcade mode button in the main menu.
 var arcade_enabled: bool = true
 ## Shows the shop button in the main menu (see ShopManager).
