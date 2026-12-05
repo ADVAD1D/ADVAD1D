@@ -18,8 +18,9 @@ ANGELUS11
 
 ## Music
 Psychronic Games
-Naboz
+Naboz - Arcade Rider
 
+https://pixabay.com/es/users/psychronic-13092015/
 https://soundcloud.com/naboz-815376087/arcade-rider
 
 
@@ -51,6 +52,7 @@ Odruu
 Juanhez
 Tipito
 Naboz
+NyokkiDNF
 
 
 ## Open Source Game Code
