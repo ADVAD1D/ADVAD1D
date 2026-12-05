@@ -15,6 +15,12 @@ const PINK: Color = Color(1.0, 0.184, 0.69)
 const PINK_DARK: Color = Color(0.165, 0.05, 0.14)
 const PINK_SHADOW: Color = Color(0.32, 0.02, 0.2)
 
+## Every [font size, outlined] _label() is called with. The shader warm-up rasterizes their
+## glyphs during the splash (text_styles()): labels built in code are in no scene it reads,
+## and the first arcade entry spent ~8 ms of one frame on them. Keep it in sync.
+const TEXT_STYLES: Array = [[10, false], [12, false], [14, true], [16, true], [20, true],
+		[22, true]]
+
 ## Distance from the HUD's top-right corner to the panel's top-right corner
 ## (x = 30 lines it up with the score label).
 @export var panel_offset: Vector2 = Vector2(30, 52)
@@ -122,6 +128,13 @@ func _row(parent: Control) -> HBoxContainer:
 ## Pixel label. A transparent outline gives a flat label (no outline, no shadow).
 func _label(text: String, font_size: int, outline: Color, fill: Color = TEXT_DARK) -> Label:
 	var label: Label = Label.new()
+	label.label_settings = _settings(font_size, outline, fill)
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+static func _settings(font_size: int, outline: Color, fill: Color) -> LabelSettings:
 	var settings: LabelSettings = FontManager.pixel_label_settings(font_size)
 	settings.font_color = fill
 	if outline.a == 0.0:
@@ -129,10 +142,15 @@ func _label(text: String, font_size: int, outline: Color, fill: Color = TEXT_DAR
 		settings.shadow_size = 0
 	else:
 		settings.outline_color = outline
-	label.label_settings = settings
-	label.text = text
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	return settings
+
+
+## The LabelSettings of TEXT_STYLES, for the shader warm-up (shader_warmup.gd).
+static func text_styles() -> Array[LabelSettings]:
+	var styles: Array[LabelSettings] = []
+	for style: Array in TEXT_STYLES:
+		styles.append(_settings(style[0], CYAN if style[1] else Color.TRANSPARENT, TEXT_DARK))
+	return styles
 
 
 func _pop(node: Control, peak: float = 1.35) -> void:

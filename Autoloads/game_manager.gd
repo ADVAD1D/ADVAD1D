@@ -164,6 +164,7 @@ var preloaded_tutorial_arena4: PackedScene
 var preloaded_arena4: PackedScene
 
 const SHADER_WARMUP_SCRIPT: GDScript = preload("res://Scripts/Core/shader_warmup.gd")
+const ARCADE_HUD_SCRIPT: GDScript = preload("res://Scripts/UI/arcade_hud.gd")
 ## True once the gameplay shaders were compiled ahead of time (see shader_warmup.gd).
 var shader_warmup_done: bool = false
 
@@ -213,6 +214,8 @@ func _start_shader_warmup() -> void:
 	var warmup = SHADER_WARMUP_SCRIPT.new()
 	add_child(warmup)
 	warmup.finished.connect(func(): shader_warmup_done = true)
+	# Text styles of labels built in code (no scene has them): their glyphs too
+	warmup.extra_text_styles = ARCADE_HUD_SCRIPT.text_styles()
 	warmup.run([
 		preloaded_tutorial,
 		preloaded_main,

@@ -10,6 +10,13 @@ extends Node
 ## gameplay script runs, builds one script-less "ghost" per unique drawable/material and
 ## draws them for a couple of frames in an offscreen viewport, a few at a time. The compilation
 ## cost is paid here, spread over many frames, instead of all at once in the scene change.
+##
+## Text has a similar first-time cost: each font size + outline is rasterized (FreeType) the
+## first time it is drawn, at the window's oversampling (3.6x at 1080p). The first HUD of a
+## session paid ~20 ms for it in one frame (measured on a laptop). The offscreen viewport has
+## no scale, so its ghosts don't fill that glyph cache: each Label style also gets a text
+## ghost in the root viewport (off screen and transparent) that draws every character of the
+## scenes' texts in that style.
 
 signal finished
 
@@ -36,12 +43,25 @@ const FRAMES_PER_BATCH: int = 2
 const MAX_BATCH: int = 4
 # If a batch took longer than this, something was really compiled: go back to one at a time.
 const SLOW_BATCH_MSEC: int = 100
+## Characters the text ghosts draw besides the scenes' own texts (scores, timers, FPS...).
+const TEXT_EXTRA_CHARS: String = "0123456789:.,%+-/> "
+## Far outside the screen (and transparent): the text is rasterized but never seen.
+const TEXT_GHOST_POSITION: Vector2 = Vector2(-100000.0, -100000.0)
+## What the ghosts of extra_text_styles draw (plus TEXT_EXTRA_CHARS): short words, numbers.
+const EXTRA_STYLE_CHARS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZx!"
+
+## LabelSettings of labels built in code (in no scene this node can read), e.g. the arcade
+## HUD's. Set by GameManager before run().
+var extra_text_styles: Array[LabelSettings] = []
 
 var _visited_scenes: Dictionary = {}
 var _seen_keys: Dictionary = {}
 var _ghosts: Array[CanvasItem] = []
 var _holder: Node2D
 var _light: PointLight2D
+## Label style key -> {"properties": the first Label's properties, "chars": {character: true}}
+var _text_styles: Dictionary = {}
+var _text_ghosts: Array[CanvasItem] = []
 
 ## Must be called after this node is inside the tree. Emits `finished` and frees itself.
 func run(scenes: Array) -> void:
@@ -78,10 +98,18 @@ func run(scenes: Array) -> void:
 
 	for scene in scenes:
 		_collect(scene)
+	for settings in extra_text_styles:
+		var chars: Dictionary = {}
+		for character in EXTRA_STYLE_CHARS + TEXT_EXTRA_CHARS:
+			chars[character] = true
+		_text_styles["code|%d" % settings.get_instance_id()] = {
+				"properties": {&"label_settings": settings}, "chars": chars}
+	_build_text_ghosts()
 
-	await _draw_ghosts()
+	await _draw_ghosts(_ghosts)
 	_light.enabled = true
-	await _draw_ghosts()
+	await _draw_ghosts(_ghosts)
+	await _draw_ghosts(_text_ghosts)
 	_finish()
 
 func _finish() -> void:
@@ -113,6 +141,7 @@ func _collect(scene: PackedScene) -> void:
 					properties[state.get_node_property_name(node_idx, prop_idx)] = value
 
 			_add_ghost(state.get_node_type(node_idx), properties)
+			_add_text_style(state.get_node_type(node_idx), properties)
 		state = state.get_base_scene_state()
 
 func _add_ghost(type: StringName, properties: Dictionary) -> void:
@@ -132,13 +161,7 @@ func _add_ghost(type: StringName, properties: Dictionary) -> void:
 	if not ghost is CanvasItem:
 		return
 
-	for property in properties:
-		if SKIPPED_PROPERTIES.has(property) or String(property).begins_with("metadata/"):
-			continue
-		var value = properties[property]
-		if value is NodePath or value is Callable or value is Signal:
-			continue
-		ghost.set(property, value)
+	_copy_properties(ghost, properties)
 
 	if ghost is Control:
 		ghost.size = Vector2(64, 64)
@@ -152,6 +175,68 @@ func _add_ghost(type: StringName, properties: Dictionary) -> void:
 	_holder.add_child(ghost)
 	_ghosts.append(ghost)
 
+func _copy_properties(ghost: Object, properties: Dictionary) -> void:
+	for property in properties:
+		if SKIPPED_PROPERTIES.has(property) or String(property).begins_with("metadata/"):
+			continue
+		var value = properties[property]
+		if value is NodePath or value is Callable or value is Signal:
+			continue
+		ghost.set(property, value)
+
+## Groups the scenes' Labels by text style (LabelSettings, theme and theme overrides) and
+## collects every character they show, also translated (the current language).
+func _add_text_style(type: StringName, properties: Dictionary) -> void:
+	if type != &"Label":
+		return
+	var key_parts: PackedStringArray = [str(_resource_id(properties.get(&"label_settings"))),
+			str(_resource_id(properties.get(&"theme")))]
+	for property in properties:
+		if String(property).begins_with("theme_override_"):
+			var value = properties[property]
+			key_parts.append("%s=%s" % [property, _resource_id(value) if value is Object else value])
+	var key: String = "|".join(key_parts)
+	if not _text_styles.has(key):
+		_text_styles[key] = {"properties": properties, "chars": {}}
+	var chars: Dictionary = _text_styles[key]["chars"]
+	var text: String = String(properties.get(&"text", ""))
+	var uppercase: bool = properties.get(&"uppercase", false)
+	for source: String in [text, String(TranslationServer.translate(text)), TEXT_EXTRA_CHARS]:
+		var shown: String = source.to_upper() if uppercase else source
+		for character in shown:
+			if character.unicode_at(0) >= 32:
+				chars[character] = true
+
+## One text ghost per Label style, in the root viewport (its oversampling is the one the
+## game's text uses), off screen and transparent.
+func _build_text_ghosts() -> void:
+	if _text_styles.is_empty():
+		return
+	var layer = CanvasLayer.new()
+	layer.layer = -128
+	add_child(layer)
+	for key in _text_styles:
+		var style: Dictionary = _text_styles[key]
+		var ghost = Label.new()
+		_copy_properties(ghost, style["properties"])
+		ghost.text = "".join(PackedStringArray((style["chars"] as Dictionary).keys()))
+		# Every character drawn, on one line
+		ghost.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		ghost.uppercase = false  # already applied to the characters
+		ghost.autowrap_mode = TextServer.AUTOWRAP_OFF
+		ghost.clip_text = false
+		ghost.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		ghost.visible_characters = -1
+		ghost.lines_skipped = 0
+		ghost.max_lines_visible = -1
+		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ghost.focus_mode = Control.FOCUS_NONE
+		ghost.position = TEXT_GHOST_POSITION
+		ghost.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		ghost.visible = false
+		layer.add_child(ghost)
+		_text_ghosts.append(ghost)
+
 func _resource_id(resource) -> int:
 	if resource is Object:
 		return resource.get_instance_id()
@@ -159,11 +244,11 @@ func _resource_id(resource) -> int:
 
 ## Shows the ghosts for a couple of frames each. Starts one at a time and only groups
 ## them while the frames stay fast (meaning those shaders were already compiled/cached).
-func _draw_ghosts() -> void:
+func _draw_ghosts(ghosts: Array[CanvasItem]) -> void:
 	var batch_size: int = 1
 	var index: int = 0
-	while index < _ghosts.size():
-		var batch: Array = _ghosts.slice(index, index + batch_size)
+	while index < ghosts.size():
+		var batch: Array = ghosts.slice(index, index + batch_size)
 		index += batch.size()
 
 		var start_msec: int = Time.get_ticks_msec()
