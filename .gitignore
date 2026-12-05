@@ -22,3 +22,6 @@ export_presets.cfg
 ~*.dll
 *.TMP
 
+
+# Steamworks store/achievement art exported from the game (not part of the build)
+SteamAssets/
