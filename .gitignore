@@ -16,3 +16,9 @@ export_presets.cfg
 # Environment files
 .env
 
+# Temporary copies of GDExtension libraries that the Godot editor makes on Windows
+# (~name.dll) and Windows' leftovers when it replaces them (*.TMP). Not plain *.dll:
+# the real plugin libraries (GodotSteam, Discord RPC, git plugin) must stay in the repo.
+~*.dll
+*.TMP
+
