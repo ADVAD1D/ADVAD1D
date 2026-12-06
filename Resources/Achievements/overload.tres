@@ -3,12 +3,16 @@
 [ext_resource type="Script" path="res://Scripts/Achievements/achievement.gd" id="1_ach"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/scanner_pickup.svg" id="2_icon"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("2_icon")
+region = Rect2(9, 9, 32, 32)
+
 [resource]
 script = ExtResource("1_ach")
 id = &"overload"
 title = "OVERLOAD"
 description = "DESTROY 3 ENEMIES IN ONE SCAN"
-icon = ExtResource("2_icon")
+icon = SubResource("AtlasTexture_icon")
 stat = &"scanner_best_blast"
 goal_type = 0
 goal = 3.0
