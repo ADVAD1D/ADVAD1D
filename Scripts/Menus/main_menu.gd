@@ -46,6 +46,13 @@ var arena_preview_pixels: Vector2i
 ## Downscaled preview textures by arena, made on first use.
 var arena_preview_textures: Dictionary = {}
 
+# The "ANGELUS11 - 2027" credit (CreditsLabel) is a link to the developer's website:
+# it lights up under the mouse (a lit copy of its LabelSettings) and a click opens the URL.
+const WEBSITE_URL: String = "https://www.angelus11.dev/"
+const WEBSITE_LIT_FILL: Color = Color(0.0, 0.6, 0.6)
+const WEBSITE_LIT_OUTLINE: Color = Color(0.8, 1.0, 1.0)
+const WEBSITE_LIT_GLOW: Color = Color(0.0, 1.0, 1.0, 0.5)
+
 # Settings panel (gear button): the controls/FPS/shader/roll toggles live inside it
 @onready var settings_button: TextureButton = get_node_or_null("SettingsButton")
 @onready var settings_panel: Control = get_node_or_null("SettingsPanel")
@@ -170,9 +177,36 @@ func _setup_buttons() -> void:
 	if has_node("SkinSelectorButton"):
 		get_node("SkinSelectorButton").pressed.connect(func(): SceneTransition.change_scene_to_packed(skin_selector_scene))
 		
+	_setup_website_label()
+
 	if has_node("DiscordButton"):
 		get_node("DiscordButton").pressed.connect(func(): OS.shell_open("https://discord.com/invite/ne3U8RS8bA"))
 		
+## CreditsLabel works as a link: hover lights it (brighter fill and outline, a cyan glow
+## instead of the dark drop shadow) with the buttons' hover sound, a left click opens
+## WEBSITE_URL. Labels ignore the mouse by default, so it's switched to STOP here.
+func _setup_website_label() -> void:
+	var label: Label = get_node_or_null("CreditsLabel")
+	if label == null or label.label_settings == null:
+		return
+	var idle: LabelSettings = label.label_settings
+	var lit: LabelSettings = idle.duplicate()
+	lit.font_color = WEBSITE_LIT_FILL
+	lit.outline_color = WEBSITE_LIT_OUTLINE
+	lit.shadow_color = WEBSITE_LIT_GLOW
+	lit.shadow_offset = Vector2.ZERO
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.mouse_entered.connect(func():
+		label.label_settings = lit
+		button_sound.play()
+	)
+	label.mouse_exited.connect(func(): label.label_settings = idle)
+	label.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed \
+				and event.button_index == MOUSE_BUTTON_LEFT:
+			OS.shell_open(WEBSITE_URL)
+	)
+
 func _start_normal_mode() -> void:
 	GameManager.reset_game_state()
 	SceneTransition.change_scene_to_packed(next_scene)
