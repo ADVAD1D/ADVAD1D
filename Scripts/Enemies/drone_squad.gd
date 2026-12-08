@@ -15,16 +15,9 @@ var is_moving: bool = false
 @onready var shoot_timer: Timer = Timer.new()
 @onready var respawn_timer: Timer = Timer.new()
 
-var green_material: ShaderMaterial
 var laser_sound_player: AudioStreamPlayer2D
 
 func _ready() -> void:
-	# Create a shader to convert color from red to green without losing quality
-	var shader = Shader.new()
-	shader.code = "shader_type canvas_item; void fragment() { vec4 c = texture(TEXTURE, UV); COLOR = vec4(c.g, c.r, c.b, c.a); }"
-	green_material = ShaderMaterial.new()
-	green_material.shader = shader
-	
 	# Hide and disable all drones at startup
 	for drone in drones:
 		if is_instance_valid(drone):
@@ -108,6 +101,10 @@ func _on_shoot_timer_timeout() -> void:
 			spawn_pos = current_drone.get_parent().global_transform * local_pos
 		_shoot_laser(spawn_pos)
 
+## The laser's colour comes from the pool: activate() applies ArenaEnemySkin, which gives
+## it the arena's version (green sprite and light in arena 2), like the ships' lasers. The
+## drones used to swap red and green with their own shader, from before ArenaEnemySkin;
+## on top of the green sprite that turned it red again.
 func _shoot_laser(spawn_pos: Vector2) -> void:
 	if EnemyLaserPool:
 		var laser = EnemyLaserPool.acquire(get_tree().current_scene, spawn_pos, Vector2.DOWN)
@@ -115,12 +112,3 @@ func _shoot_laser(spawn_pos: Vector2) -> void:
 			# Play the laser sound at the spawn position
 			laser_sound_player.global_position = spawn_pos
 			laser_sound_player.play()
-			
-			# Apply the green shader to the sprite
-			if laser.has_node("Sprite2D"):
-				laser.get_node("Sprite2D").material = green_material
-			# Tint the light green
-			if laser.has_node("PointLight2D"):
-				laser.get_node("PointLight2D").color = Color(0.0, 1.0, 0.0)
-		else:
-			pass

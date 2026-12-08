@@ -20,7 +20,8 @@ func activate(spawn_position: Vector2, start_direction: Vector2) -> void:
 	set_direction(start_direction)
 	modulate = Color.WHITE # Resetear el color general
 	
-	# Restaurar materiales y luces por si fue usado por un Drone (que lo vuelve verde)
+	# Restaurar material y color de luz: un láser reciclado no debe heredar nada de su uso
+	# anterior (el color de la arena lo pone ArenaEnemySkin justo debajo)
 	if has_node("Sprite2D"):
 		get_node("Sprite2D").material = null
 	if has_node("PointLight2D"):
