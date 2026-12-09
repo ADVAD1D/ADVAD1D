@@ -54,9 +54,16 @@ func _ready() -> void:
 		return
 		
 	var revert_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	# Always one step, so the tween runs and finishes even with nothing to hand back (a tween
+	# without steps never emits finished and this node would stay)
+	revert_tween.tween_interval(0.5)
 	var bg = main_scene.get_node_or_null("Sprite2D")
-	if bg and bg.material:
-		revert_tween.tween_property(bg.material, "shader_parameter/grayscale_amount", 0.0, 0.5)
+	# A won arena stays grey (PhaseManager's own transition, still running if it was won during
+	# the slow): handing the colour back would fight it, colour the arena and snap it to grey
+	var arena_won: bool = main_scene.has_method("is_arena_won") and main_scene.is_arena_won()
+	if bg and bg.material and not arena_won:
+		revert_tween.parallel().tween_property(bg.material, "shader_parameter/grayscale_amount",
+				0.0, 0.5)
 		
 	for g in groups_to_darken:
 		for node in get_tree().get_nodes_in_group(g):

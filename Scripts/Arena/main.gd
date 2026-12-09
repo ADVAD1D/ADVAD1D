@@ -90,7 +90,7 @@ func _ready() -> void:
 		GameManager.is_shader_animation = false
 		
 	var web: bool = OS.has_feature("web") or GameManager.force_web_mode
-	if (GameManager.mobile_mode_active or web) and not _arena_won():
+	if (GameManager.mobile_mode_active or web) and not is_arena_won():
 		var ambient = get_node_or_null("AmbientParticles")
 		if ambient:
 			if OS.has_feature("web") or GameManager.force_web_mode:
@@ -111,15 +111,15 @@ func _ready() -> void:
 		
 	GameManager.unfreeze_frame()
 
-## True when the scene reloads after every phase was cleared (the arena stays grey).
-## Arcade mode has no last phase.
-func _arena_won() -> bool:
+## True once every phase is cleared, also after a reload (the arena stays grey). Arcade mode
+## has no last phase. The time slow reads it too, so it doesn't hand the colour back.
+func is_arena_won() -> bool:
 	return GameManager.phase_to_start > 10 and not GameManager.arcade_mode_active
 
 func reset_shader_parameters():
 	Engine.time_scale = 1.0
 	var bg = get_node_or_null("Sprite2D")
-	if not _arena_won():
+	if not is_arena_won():
 		if bg and bg.material:
 			bg.material.set_shader_parameter("grayscale_amount", 0.0)
 		
@@ -171,7 +171,7 @@ func _on_player_died() -> void:
 
 	# Reset shader and audio pitch
 	var bg = get_node_or_null("Sprite2D")
-	if not _arena_won():
+	if not is_arena_won():
 		if bg and bg.material:
 			bg.material.set_shader_parameter("grayscale_amount", 0.0)
 		
