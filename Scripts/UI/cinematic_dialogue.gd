@@ -9,6 +9,10 @@ extends Control
 ## cinematic calls close() as part of its own fade out.
 
 signal finished
+## A line starts typing (its index in the lines given to play()).
+signal line_started(index: int)
+## A line is complete on screen (typed out or completed with a press).
+signal line_shown(index: int)
 
 @export var speaker_name: String = "COMMANDER"
 ## Typing speed of the text.
@@ -135,9 +139,11 @@ func _next_line() -> void:
 	_typed = 0.0
 	_typing = true
 	next_arrow.visible = false
+	line_started.emit(_line_index)
 
 
 func _end_typing() -> void:
 	_typing = false
 	text_label.visible_characters = -1
 	next_arrow.visible = true
+	line_shown.emit(_line_index)

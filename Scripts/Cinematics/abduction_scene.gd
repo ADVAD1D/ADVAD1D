@@ -1,6 +1,6 @@
 extends Node2D
-## First cinematic (Abduction.tscn): the commander welcomes adnex over the cockpit
-## illustration (the sprite fades in by itself, the camera scrolls with a slow breath).
+## First cinematic (Abduction.tscn): the commander welcomes adnex over the feed illustration
+## (Sprite2D with ascii_feed.gd: it prints itself like a terminal, under a fixed camera).
 ##
 ## The lines play in the shared CinematicDialogue box: Enter (the "Skip" action) or a tap
 ## completes the line being typed, then goes to the next one. After the last line, or
@@ -22,7 +22,8 @@ extends Node2D
 	"To shoot, use the F key or the space bar.",
 	"Let's begin with arena 1.",
 ]
-## Seconds the illustration shows alone before the dialogue box opens.
+## Seconds the illustration shows alone before the dialogue box opens (counted once it has
+## printed itself, when it has a revealed signal like ascii_feed.gd).
 @export var dialogue_delay: float = 1.5
 @export var fade_out_duration: float = 1.5
 
@@ -38,6 +39,8 @@ var _finished: bool = false
 func _ready() -> void:
 	GameManager.can_pause = false
 	dialogue.finished.connect(_finish)
+	if illustration_sprite.has_signal("revealed"):
+		await Signal(illustration_sprite, "revealed")
 	await get_tree().create_timer(dialogue_delay).timeout
 	if not _finished:
 		dialogue.play(lines, speaker_name)
