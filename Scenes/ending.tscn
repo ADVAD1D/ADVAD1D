@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://dgas4fqeurpqd" path="res://Scripts/Cinematics/ending.gd" id="1_bfdlc"]
 [ext_resource type="PackedScene" uid="uid://s72gvn2mqhx2" path="res://Scenes/main_menu.tscn" id="2_bfdlc"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/commander_monitor.png" id="3_hv2aa"]
 [ext_resource type="Script" uid="uid://5h5vl12ervyf" path="res://Scripts/Cinematics/abduction_sprite_control.gd" id="4_1bcf8"]
+[ext_resource type="Texture2D" uid="uid://cgykfhieg52g2" path="res://Assets/Sprites/ending.png" id="4_hv2aa"]
 [ext_resource type="Script" uid="uid://lw3vdictts31" path="res://Scripts/Cinematics/scene1_camera_control.gd" id="5_ox17v"]
 [ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="6_3cjuw"]
-[ext_resource type="PackedScene" path="res://Scenes/tutorial_arena2.tscn" id="7_tut2"]
+[ext_resource type="PackedScene" uid="uid://df6xnaa1jeq8y" path="res://Scenes/tutorial_arena2.tscn" id="7_tut2"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/cinematic_dialogue.tscn" id="8_dialogue"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ewxmf"]
@@ -38,7 +38,6 @@ shader_parameter/low_quality = false
 script = ExtResource("1_bfdlc")
 next_scene = ExtResource("2_bfdlc")
 next_scene_by_arena = Array[PackedScene]([ExtResource("7_tut2")])
-lines = PackedStringArray("You have learned to deal with the 2 main types of bots: ships and saws.", "They will be with you throughout this whole journey.", "The more you destroy in less time, the more your value as a key piece of the organization will rise.", "Get ready for the next arena.", "An enemy stuck to the walls will stalk you for a few phases.", "You have to learn to dodge it while you destroy what is needed.", "Let's begin with arena 2.")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=2098415265]
 offset_left = -1238.0
@@ -50,8 +49,8 @@ color = Color(0, 0, 0, 1)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1828497966]
 position = Vector2(5.000002, 72)
-scale = Vector2(7.035786, 7.035786)
-texture = ExtResource("3_hv2aa")
+scale = Vector2(17.404463, 17.404463)
+texture = ExtResource("4_hv2aa")
 script = ExtResource("4_1bcf8")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=553291474]
@@ -68,7 +67,7 @@ script = ExtResource("5_ox17v")
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1763827207]
 
-[node name="Dialogue" parent="UILayer" instance=ExtResource("8_dialogue")]
+[node name="Dialogue" parent="UILayer" unique_id=171844353 instance=ExtResource("8_dialogue")]
 
 [node name="ColorRect" type="ColorRect" parent="UILayer" unique_id=438031360]
 material = SubResource("ShaderMaterial_ewxmf")
