@@ -20,7 +20,8 @@ const ENDING_LINES: PackedStringArray = [
 ]
 
 var lines: PackedStringArray = []
-## Seconds before the dialogue box opens.
+## Seconds before the dialogue box opens (counted once the illustration has printed itself,
+## when it has a revealed signal like ascii_feed.gd).
 @export var dialogue_delay: float = 1.0
 
 ## The shared dialogue box script, by path, so it doesn't depend on the global class cache.
@@ -41,6 +42,8 @@ func start_sequence():
 		await get_tree().create_timer(display_duration).timeout
 	else:
 		dialogue.finished.connect(_finish)
+		if illustration_sprite.has_signal("revealed"):
+			await Signal(illustration_sprite, "revealed")
 		await get_tree().create_timer(dialogue_delay).timeout
 		if not _finished:
 			dialogue.play(lines, speaker_name)

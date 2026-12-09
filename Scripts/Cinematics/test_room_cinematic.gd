@@ -1,7 +1,7 @@
 extends Node2D
 ## Commander cinematic over an illustration: the test room briefing before arena 3
-## (test_room_cinematic.tscn) and the end of the simulation after it (monitor_cinematic.tscn,
-## the monitor illustration). Each scene sets its own illustration, lines and next_scene.
+## (test_room_cinematic.tscn). The end of the simulation after arena 3 has its own script
+## (monitor_cinematic.gd).
 ##
 ## The illustration fills the screen with some room to spare and pans slowly from its
 ## right edge to its left one. The lines play in the shared CinematicDialogue box (Enter
@@ -26,20 +26,6 @@ const TEST_ROOM_LINES: PackedStringArray = [
 	"Good luck in arena 3.",
 ]
 
-const MONITOR_LINES: PackedStringArray = [
-	"Simulation complete. Congratulations on passing every trial.",
-	"You will now be sent to a real training test.",
-	"Thank you for your commitment and patience during this test.",
-	"We will now disconnect you and continue with the others.",
-	"(The simulator is only a close approximation of handling a ship.)",
-	"(In real combat, more factors may affect its control and handling.)",
-	"(If you are shot, you will not respawn.)",
-	"(The organization reserves all rights regarding any possible trauma or physical or psychological damage.)",
-	"3hESDFjYJ7tYv1VgZ5ZrPXpGw2X4FEcmUWkDkyt3pUxSx3rhWG6duhVwRtDgW7wvL1",
-	"29abKyAKR7EGtuhoHxZ8y9adgFxE",
-	"SEND IN THE NEXT ONE!",
-]
-
 var lines: PackedStringArray = []
 ## Seconds the pan takes from the right edge of the illustration to the left one.
 @export var pan_duration: float = 40.0
@@ -59,7 +45,7 @@ var _finished: bool = false
 
 func _ready() -> void:
 	GameManager.can_pause = false
-	lines = MONITOR_LINES if name == "MonitorCinematic" or scene_file_path.ends_with("monitor_cinematic.tscn") else TEST_ROOM_LINES
+	lines = TEST_ROOM_LINES
 	dialogue.finished.connect(_finish)
 	_start_pan()
 	illustration.modulate.a = 0.0
@@ -107,7 +93,7 @@ func _finish() -> void:
 	MusicPlayer.fade_out_and_stop(fade_out_duration)
 	await fade_out.finished
 	# The music's fade ends with stop(): let it finish first, or it would stop the next
-	# scene's song (the ending after the monitor cinematic)
+	# scene's song
 	while MusicPlayer.is_fading:
 		await get_tree().process_frame
 	GameManager.can_pause = true

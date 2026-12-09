@@ -9,6 +9,10 @@ extends ColorRect
 ## Its own material (ui_hue_shift.gdshader, set in the scene) is the one shared by the
 ## whole UI; keeping it in the scene lets the shader warm-up compile it during the splash.
 
+## -1: the current arena's colour; otherwise that arena's (a cinematic that leads to it, like
+## the ending's dialogue box in arena 2's green).
+@export var arena_override: int = -1
+
 var _root: Node
 var _tint_material: ShaderMaterial
 
@@ -18,6 +22,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root = get_parent()
 	var shift: float = GameManager.get_arena_ui_hue_shift()
+	if arena_override >= 0 and arena_override < GameManager.arena_ui_hue_shifts.size():
+		shift = GameManager.arena_ui_hue_shifts[arena_override]
 	_tint_material = material as ShaderMaterial
 	if _root == null or _tint_material == null or is_zero_approx(shift):
 		return
