@@ -258,6 +258,8 @@ func _use_charge() -> void:
 
 ## Destroys a locked target and scores it like the player's lasers would.
 func _destroy(node: Node) -> void:
+	if not node.is_in_group("asteroides"):
+		GameManager.report_enemy_shot()
 	if node.is_in_group("bosses"):
 		GameManager.add_score(int(node.get("score_value")))
 		node.die_and_respawn()

@@ -48,6 +48,10 @@ func _ready() -> void:
 	_target_corruption = start_corruption
 	if is_instance_valid(phase_manager) and phase_manager.has_signal("phase_started"):
 		phase_manager.phase_started.connect(_on_phase_started)
+		# The room has its own burst at every new phase: PhaseManager's light phase glitch
+		# (for the arenas with a background image) would fight it over the burst parameter
+		if "phase_glitch_enabled" in phase_manager:
+			phase_manager.phase_glitch_enabled = false
 		_target_corruption = _corruption_for_phase(GameManager.phase_to_start)
 	_corruption = _target_corruption
 	_next_burst = randf_range(burst_interval.x, burst_interval.y)

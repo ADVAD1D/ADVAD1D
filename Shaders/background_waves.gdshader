@@ -4,6 +4,10 @@ shader_type canvas_item;
 // only draws where the background has `fill_color` (arena2.png: the #000c07 panels below
 // the room), in that texture's own pixel grid. Everywhere else it's transparent.
 
+// The background's phase-change glitch, so the waves slide with it (burst / burst_seed
+// copied by the script)
+#include "res://Shaders/phase_glitch.gdshaderinc"
+
 // The empty colour to animate, and the two wave colours (already in arena2.png's palette)
 uniform vec4 fill_color : source_color = vec4(0.0, 0.047, 0.027, 1.0);
 uniform vec4 mid_color : source_color = vec4(0.0, 0.114, 0.071, 1.0);
@@ -21,6 +25,9 @@ uniform float time = 0.0;
 void fragment() {
 	vec2 tex_size = vec2(textureSize(TEXTURE, 0));
 	vec2 p = floor(UV * tex_size);
+	if (burst > 0.0) {
+		p.x += glitch_shift(p.y);
+	}
 	vec3 base = texture(TEXTURE, (p + 0.5) / tex_size).rgb;
 	vec4 result = vec4(0.0);
 

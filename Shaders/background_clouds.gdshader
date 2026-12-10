@@ -6,6 +6,10 @@ shader_type canvas_item;
 // so the clouds stay behind the ladder, the lines and the room. Elsewhere it's transparent.
 // Everything is in the texture's own pixel grid, like the drawing.
 
+// The background's phase-change glitch, so the clouds slide with it (burst / burst_seed
+// copied by the script)
+#include "res://Shaders/phase_glitch.gdshaderinc"
+
 // Texel of the background that has the empty colour (gauntletdefinitivo5.png: bottom left)
 uniform vec2 fill_texel = vec2(2.0, 597.0);
 // Back layer (darker, slower) and front layer (brighter, faster)
@@ -41,6 +45,9 @@ float cloud_top(float x, float top, float height, float seed) {
 void fragment() {
 	vec2 tex_size = vec2(textureSize(TEXTURE, 0));
 	vec2 p = floor(UV * tex_size);
+	if (burst > 0.0) {
+		p.x += glitch_shift(p.y);
+	}
 	vec3 base = texture(TEXTURE, (p + 0.5) / tex_size).rgb;
 	vec3 fill = texture(TEXTURE, (fill_texel + 0.5) / tex_size).rgb;
 	vec4 result = vec4(0.0);

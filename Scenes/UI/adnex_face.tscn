@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/adnex_face.gd" id="1_face"]
+[ext_resource type="Shader" path="res://Shaders/adnex_face.gdshader" id="2_face"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/AdnexFace/adnex_face.png" id="3_face"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_frame"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_face"]
+shader = ExtResource("2_face")
+shader_parameter/hue_shift_degrees = 0.0
+shader_parameter/lit_threshold = 0.5
+shader_parameter/glow_color = Color(0.17, 1, 1, 1)
+shader_parameter/glow_strength = 0.55
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_0"]
+atlas = ExtResource("3_face")
+region = Rect2(0, 0, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_1"]
+atlas = ExtResource("3_face")
+region = Rect2(51, 0, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_2"]
+atlas = ExtResource("3_face")
+region = Rect2(102, 0, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dash_0"]
+atlas = ExtResource("3_face")
+region = Rect2(0, 49, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dash_1"]
+atlas = ExtResource("3_face")
+region = Rect2(51, 49, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dash_2"]
+atlas = ExtResource("3_face")
+region = Rect2(102, 49, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dash_3"]
+atlas = ExtResource("3_face")
+region = Rect2(153, 49, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_0"]
+atlas = ExtResource("3_face")
+region = Rect2(0, 98, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_1"]
+atlas = ExtResource("3_face")
+region = Rect2(51, 98, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_2"]
+atlas = ExtResource("3_face")
+region = Rect2(102, 98, 51, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_3"]
+atlas = ExtResource("3_face")
+region = Rect2(153, 98, 51, 49)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_face"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_1")
+}],
+"loop": false,
+"name": &"shoot",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dash_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dash_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dash_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dash_3")
+}],
+"loop": false,
+"name": &"dash",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_3")
+}],
+"loop": false,
+"name": &"death",
+"speed": 14.0
+}]
+
+[node name="AdnexFace" type="Control"]
+material = SubResource("CanvasItemMaterial_frame")
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -73.0
+offset_right = 79.0
+offset_bottom = -22.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_face")
+
+[node name="Screen" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 52.0
+offset_bottom = 50.0
+mouse_filter = 2
+
+[node name="Face" type="AnimatedSprite2D" parent="Screen"]
+material = SubResource("ShaderMaterial_face")
+sprite_frames = SubResource("SpriteFrames_face")
+animation = &"shoot"
+centered = false

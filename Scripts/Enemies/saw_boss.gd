@@ -855,6 +855,9 @@ func _on_area_entered(area: Area2D) -> void:
 		else:
 			area.queue_free()
 		take_damage(1, area.global_position)
+		# ADNEX's HUD face reacts only to the shot that kills it
+		if is_dead():
+			GameManager.report_enemy_shot()
 	elif area.is_in_group("allies") and area.has_method("die") and not area.get("is_dying"):
 		area.die()
 		take_damage(ally_damage, area.global_position)
@@ -976,6 +979,11 @@ func _flash() -> void:
 
 ## Radius (world units) enemy ships and saws keep clear of, plus their own boss_margin, so
 ## they don't fly under the boss. 0 while it dies (they can pass over the explosion).
+## True once it's been killed (dying or gone), so a hit can tell whether it was the last one.
+func is_dead() -> bool:
+	return _state == State.DYING
+
+
 func get_avoid_radius() -> float:
 	if _state == State.DYING:
 		return 0.0

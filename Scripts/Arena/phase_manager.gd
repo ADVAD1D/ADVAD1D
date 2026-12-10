@@ -57,6 +57,25 @@ signal timer_updated(time_left_string)
 @export var arcade_ship_count_cap_phase: int = 8
 @export_group("")
 
+@export_group("Phase glitch")
+## At every new phase (not the first of a scene load) bands of the background slide
+## sideways and its colours split for a moment, a light version of arena 4's bursts
+## (Shaders/phase_glitch.gdshaderinc, in main_grayscale.gdshader). PC only: never with
+## mobile_mode_active or on web. Arena 4's room runs its own (glitch_arena.gd turns this off).
+@export var phase_glitch_enabled: bool = true
+## Strength at the start (0-1); it fades to 0 over the duration.
+@export var phase_glitch_strength: float = 1.0
+@export var phase_glitch_duration: float = 0.5
+## New random bands this often (seconds), so it stutters instead of holding still.
+@export var phase_glitch_reseed_time: float = 0.05
+@export_group("")
+
+## The phase glitch's tween, and its last band set (a new burst_seed when it changes).
+var _phase_glitch_tween: Tween
+var _phase_glitch_step: int = -1
+## False until the first phase of this scene load has started (that one is quiet).
+var _phase_glitch_armed: bool = false
+
 @onready var browser_support: bool = GameManager.browser_support
 @onready var relative_control_active: bool = GameManager.relative_control_active
 
@@ -268,6 +287,10 @@ func _ready() -> void:
 		GameManager.start_speedrun()
 	_log_message("Phase manager ready to execute")
 	_log_message("Speedrun timer started!")
+	# The background's material outlives a reload (a sub-resource of the cached scene), so
+	# a phase glitch cut short by a death or a quit must not come back with the arena
+	if is_instance_valid(background_sprite) and background_sprite.material is ShaderMaterial:
+		background_sprite.material.set_shader_parameter("burst", 0.0)
 	code_label.modulate.a = 0.0
 	#ready in current phase
 	if  restart_from_phase == true:
@@ -352,8 +375,42 @@ func start_new_phase():
 	if GameManager.arcade_mode_active:
 		ArcadeManager.on_phase_started(current_phase)
 	phase_started.emit(current_phase, current_score_requirement)
+	# The first phase of a scene load is quiet; every new phase glitches the background
+	if _phase_glitch_armed:
+		_play_phase_glitch()
+	_phase_glitch_armed = true
 	apply_difficulty()
 	is_phase_active = true
+
+
+## The phase glitch on the background (see the "Phase glitch" exports): a tween fades the
+## shader's burst from phase_glitch_strength to 0, with new bands every reseed time.
+func _play_phase_glitch() -> void:
+	if not phase_glitch_enabled or not is_inside_tree():
+		return
+	if GameManager.mobile_mode_active or OS.has_feature("web") or GameManager.force_web_mode:
+		return
+	if not (is_instance_valid(background_sprite) and background_sprite.material is ShaderMaterial):
+		return
+	if _phase_glitch_tween:
+		_phase_glitch_tween.kill()
+	_phase_glitch_step = -1
+	_phase_glitch_tween = create_tween()
+	_phase_glitch_tween.tween_method(_set_phase_glitch, 1.0, 0.0, phase_glitch_duration)
+
+
+## left: 1 when the glitch starts, 0 when it's over.
+func _set_phase_glitch(left: float) -> void:
+	if not is_instance_valid(background_sprite):
+		return
+	var mat: ShaderMaterial = background_sprite.material as ShaderMaterial
+	if mat == null:
+		return
+	mat.set_shader_parameter("burst", phase_glitch_strength * left)
+	var step: int = int((1.0 - left) * phase_glitch_duration / maxf(phase_glitch_reseed_time, 0.01))
+	if step != _phase_glitch_step:
+		_phase_glitch_step = step
+		mat.set_shader_parameter("burst_seed", randf() * 1000.0)
 
 ## Every phase cleared (or the boss beaten): the arena turns grey, the spawners stop and the
 ## way out opens.

@@ -2,7 +2,8 @@ extends Sprite2D
 ## Wave layer over an arena background (Shaders/background_waves.gdshader). Put it as a
 ## child of the background Sprite2D: it draws the same texture at the same place, so the
 ## shader can find the background's empty areas, and it follows the background's
-## grayscale_amount (arena won, time slow) every frame. It also feeds the shader its clock:
+## grayscale_amount (arena won, time slow) and phase-change glitch (burst, burst_seed)
+## every frame. It also feeds the shader its clock:
 ## it only advances while this node processes, so the waves stop when the game is paused
 ## (and slow down with the time slow powerup, like everything else).
 ##
@@ -11,6 +12,9 @@ extends Sprite2D
 ## ~2.9 ms of GPU per frame at 1080p on a Ryzen laptop iGPU (arena 2), most of the GPU time
 ## the arena needs to fit at the low clock the GPU sits at after a menu or a scene change.
 ## Above that row the shaders draw nothing, so the picture is the same.
+
+## Shader parameters copied from the background every frame.
+const COPIED_PARAMS: Array[StringName] = [&"grayscale_amount", &"burst", &"burst_seed"]
 
 var _background: Sprite2D
 var _time: float = 0.0
@@ -55,6 +59,9 @@ func _process(delta: float) -> void:
 	own.set_shader_parameter("time", _time)
 	var source: ShaderMaterial = _background.material as ShaderMaterial
 	if source:
-		var amount: Variant = source.get_shader_parameter("grayscale_amount")
-		if amount != null:
-			own.set_shader_parameter("grayscale_amount", amount)
+		# grayscale_amount, plus the phase-change glitch (Shaders/phase_glitch.gdshaderinc),
+		# so this layer slides with the background
+		for param: StringName in COPIED_PARAMS:
+			var value: Variant = source.get_shader_parameter(param)
+			if value != null:
+				own.set_shader_parameter(param, value)

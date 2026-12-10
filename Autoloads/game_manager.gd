@@ -12,6 +12,10 @@ signal pause(is_paused)
 signal settings_changed
 ## Emitted by set_language(): UI that swaps images or builds text in code refreshes.
 signal language_changed(language: String)
+## The player's shots destroyed an enemy (lasers, quad laser, scanner; not asteroids; hits
+## that don't kill a laser gun or GEMELA don't count). Emitted by report_enemy_shot();
+## ADNEX's HUD face reacts to it.
+signal enemy_shot
 
 ## Game language: "en" (the default, always on a new save) or "es". Texts are translated
 ## by Godot's TranslationServer from Localization/es.po (English text = key).
@@ -467,6 +471,11 @@ func add_score(points):
 	score += points
 	score_updated.emit(score)
 	points_added.emit(points)
+
+## Called where the player's shots destroy an enemy (ship_enemy, saw, laser_gun, saw_boss,
+## quad_laser, scanner), for ADNEX's HUD face (Scripts/UI/adnex_face.gd).
+func report_enemy_shot() -> void:
+	enemy_shot.emit()
 
 func stop_scoring() -> void:
 	can_add_score = false

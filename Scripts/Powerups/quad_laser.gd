@@ -242,18 +242,24 @@ func _destroy_targets(from: Vector2, to: Vector2) -> void:
 		elif node.is_in_group("saws") and node.has_method("die_and_respawn"):
 			if not node.get("is_dying"):
 				GameManager.add_score(200)
+				GameManager.report_enemy_shot()
 				AchievementManager.add_stat(&"saws_destroyed")
 				node.die_and_respawn()
 		elif node.is_in_group("enemigos") and node.has_method("die_and_respawn"):
 			if not node.get("is_dying"):
 				GameManager.add_score(100)
+				GameManager.report_enemy_shot()
 				node.die_and_respawn()
 		elif node.is_in_group("enemy_laser") and node.get("is_active"):
 			EnemyLaserPool.release(node)
 		elif node.is_in_group("bosses") and node.has_method("take_damage"):
 			if not _bosses_hit.has(node):
 				_bosses_hit.append(node)
+				var was_dead: bool = node.has_method("is_dead") and node.is_dead()
 				node.take_damage(boss_damage)
+				# ADNEX's HUD face reacts only to the beam that kills it
+				if not was_dead and node.has_method("is_dead") and node.is_dead():
+					GameManager.report_enemy_shot()
 
 
 # --- Building -----------------------------------------------------------------
