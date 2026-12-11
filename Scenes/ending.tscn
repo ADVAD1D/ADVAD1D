@@ -7,18 +7,95 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/cinematic_dialogue.tscn" id="8_dialogue"]
 [ext_resource type="Texture2D" uid="uid://duylde3af7ytc" path="res://Assets/Sprites/Feed/ending_feed.png" id="9_feed"]
 [ext_resource type="Texture2D" uid="uid://br8ay7ah4nj05" path="res://Assets/Sprites/Feed/ascii_glyphs.png" id="9_glyphs"]
+[ext_resource type="Texture2D" uid="uid://cxn335dewh08y" path="res://Assets/Sprites/Feed/commander_hand.png" id="9_hand"]
 [ext_resource type="Texture2D" uid="uid://b82hny7tvo85c" path="res://Assets/Sprites/Feed/arena_01_map.png" id="9_map1"]
 [ext_resource type="Texture2D" uid="uid://bwa35ubnck2oj" path="res://Assets/Sprites/Feed/arena_02_map.png" id="9_map2"]
-[ext_resource type="Texture2D" uid="uid://cxn335dewh08y" path="res://Assets/Sprites/Feed/commander_hand.png" id="9_hand"]
 [ext_resource type="Shader" uid="uid://dr1042uijur0v" path="res://Shaders/ascii_feed.gdshader" id="10_feedshader"]
 [ext_resource type="Shader" uid="uid://d0cke751bkug8" path="res://Shaders/feed_waves.gdshader" id="10_waves"]
 [ext_resource type="Script" uid="uid://clwjuen7w2h1u" path="res://Scripts/Cinematics/ascii_feed.gd" id="11_feed"]
 [ext_resource type="Script" uid="uid://bkb4hwmj3kheu" path="res://Scripts/Cinematics/ascii_feed_log.gd" id="11_log"]
+[ext_resource type="Script" uid="uid://bpoolhpjplksr" path="res://Scripts/Cinematics/arena_select_feed.gd" id="11_select"]
 [ext_resource type="Script" uid="uid://bfafyxfmkq5fm" path="res://Scripts/Cinematics/feed_text.gd" id="11_text"]
-[ext_resource type="Script" path="res://Scripts/Cinematics/arena_select_feed.gd" id="11_select"]
 [ext_resource type="AudioStream" uid="uid://iavnej1hm2io" path="res://Assets/Audio/195491__alienxxx__glitch_001.wav" id="12_touch"]
-[ext_resource type="Script" uid="uid://b10ydx85avsbm" path="res://Scripts/UI/arena_ui_tint.gd" id="13_tint"]
 [ext_resource type="Shader" uid="uid://dcpsm3sw135dq" path="res://Shaders/ui_hue_shift.gdshader" id="13_hue"]
+[ext_resource type="Script" uid="uid://b10ydx85avsbm" path="res://Scripts/UI/arena_ui_tint.gd" id="13_tint"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_waves"]
+shader = ExtResource("10_waves")
+shader_parameter/glyphs = ExtResource("9_glyphs")
+shader_parameter/cell_size = Vector2(4, 6)
+shader_parameter/pixel_size = 1.5
+shader_parameter/wave_color = Color(0.169, 1, 0.169, 1)
+shader_parameter/brightness = 0.55
+shader_parameter/row_spacing = 2.0
+shader_parameter/line_phase = 0.7
+shader_parameter/speed = 1.0
+shader_parameter/frame_rate = 12.0
+shader_parameter/view_height = 300.0
+shader_parameter/ripple_center = Vector2(0, 0)
+shader_parameter/ripple_time = -1.0
+shader_parameter/ripple_speed = 180.0
+shader_parameter/ripple_rings = 3.0
+shader_parameter/ripple_spacing = 24.0
+shader_parameter/ripple_life = 3.2
+shader_parameter/transparent_background = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feed"]
+shader = ExtResource("10_feedshader")
+shader_parameter/cell_size = Vector2(4, 6)
+shader_parameter/content_rect = Vector4(0, 0, 0, 0)
+shader_parameter/frame_rect = Vector4(0, 0, 0, 0)
+shader_parameter/open_amount = 1.0
+shader_parameter/open_steps = 5.0
+shader_parameter/opaque_margin = true
+shader_parameter/reveal_head = 1000000.0
+shader_parameter/print_head = false
+shader_parameter/cursor_cell = Vector2(-1, -1)
+shader_parameter/cursor_on = false
+shader_parameter/glitch_row = -1.0
+shader_parameter/glitch_shift = 0.0
+shader_parameter/ripple_center = Vector2(0, 0)
+shader_parameter/ripple_radius = -1.0
+shader_parameter/ripple_width = 5.0
+shader_parameter/ripple_rings = 2.0
+shader_parameter/ripple_spacing = 18.0
+shader_parameter/alpha_mask = false
+shader_parameter/lit_threshold = 0.5
+shader_parameter/ink_color = Color(0.169, 1, 0.169, 1)
+shader_parameter/glow_color = Color(0.169, 1, 0.169, 1)
+shader_parameter/glow_strength = 0.4
+shader_parameter/glow_radius = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
+shader = ExtResource("10_feedshader")
+shader_parameter/cell_size = Vector2(4, 6)
+shader_parameter/content_rect = Vector4(0, 0, 0, 0)
+shader_parameter/frame_rect = Vector4(0, 0, 0, 0)
+shader_parameter/open_amount = 1.0
+shader_parameter/open_steps = 5.0
+shader_parameter/opaque_margin = true
+shader_parameter/reveal_head = 1000000.0
+shader_parameter/print_head = true
+shader_parameter/cursor_cell = Vector2(-1, -1)
+shader_parameter/cursor_on = false
+shader_parameter/glitch_row = -1.0
+shader_parameter/glitch_shift = 0.0
+shader_parameter/ripple_center = Vector2(0, 0)
+shader_parameter/ripple_radius = -1.0
+shader_parameter/ripple_width = 5.0
+shader_parameter/ripple_rings = 2.0
+shader_parameter/ripple_spacing = 18.0
+shader_parameter/alpha_mask = true
+shader_parameter/lit_threshold = 0.5
+shader_parameter/ink_color = Color(0.169, 1, 0.169, 1)
+shader_parameter/glow_color = Color(0.169, 1, 0.169, 1)
+shader_parameter/glow_strength = 0.4
+shader_parameter/glow_radius = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dialogue_tint"]
+resource_local_to_scene = true
+shader = ExtResource("13_hue")
+shader_parameter/hue_shift_degrees = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ewxmf"]
 shader = ExtResource("6_3cjuw")
@@ -42,40 +119,18 @@ shader_parameter/discolor = false
 shader_parameter/warp_amount = 0.2000000095
 shader_parameter/clip_warp = false
 shader_parameter/vignette_intensity = 0.5
-shader_parameter/vignette_opacity = 1.0
+shader_parameter/vignette_opacity = 0.2750000130625
 shader_parameter/low_quality = false
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_waves"]
-shader = ExtResource("10_waves")
-shader_parameter/glyphs = ExtResource("9_glyphs")
-shader_parameter/pixel_size = 1.5
-shader_parameter/wave_color = Color(0.169, 1, 0.169, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_feed"]
-shader = ExtResource("10_feedshader")
-shader_parameter/print_head = false
-shader_parameter/ink_color = Color(0.169, 1, 0.169, 1)
-shader_parameter/glow_color = Color(0.169, 1, 0.169, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
-shader = ExtResource("10_feedshader")
-shader_parameter/alpha_mask = true
-shader_parameter/ink_color = Color(0.169, 1, 0.169, 1)
-shader_parameter/glow_color = Color(0.169, 1, 0.169, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dialogue_tint"]
-resource_local_to_scene = true
-shader = ExtResource("13_hue")
 
 [node name="Ending" type="Node2D" unique_id=269089926]
 script = ExtResource("1_bfdlc")
 next_scene = ExtResource("2_bfdlc")
 next_scene_by_arena = Array[PackedScene]([ExtResource("7_tut2")])
 
-[node name="Background" type="CanvasLayer" parent="."]
+[node name="Background" type="CanvasLayer" parent="." unique_id=303491668]
 layer = -1
 
-[node name="Waves" type="ColorRect" parent="Background"]
+[node name="Waves" type="ColorRect" parent="Background" unique_id=1434727264]
 material = SubResource("ShaderMaterial_waves")
 anchors_preset = 15
 anchor_right = 1.0
@@ -96,21 +151,18 @@ frame_rect = Rect2i(4, 6, 264, 142)
 counter_duration = 3.2
 counter_autostart = false
 
-[node name="FeedLog" type="Node2D" parent="Sprite2D"]
+[node name="FeedLog" type="Node2D" parent="Sprite2D" unique_id=920485731]
 script = ExtResource("11_log")
+header = "$ sim arena --select"
+line_max_width = 150.0
 text_color = Color(0.169, 1, 0.169, 1)
 glow_color = Color(0.169, 1, 0.169, 0.2)
 glow_wide_color = Color(0.169, 1, 0.169, 0.07)
 title = "adnex@sim: ~"
 label_texts = PackedStringArray("SUBJECT: {name}", "INPUT: --")
 label_positions = PackedVector2Array(18, 198, 18, 209)
-header = "$ sim arena --select"
-line_max_width = 150.0
-boot_lines = PackedStringArray("[{t}] arena_01: phase 10/10", "[{t}] arena_01: cleared", "[{t}] subject: {name}", "[{t}] hr {hr} bpm", "save {bar}", "[{t}] [ OK ] progress saved", "[{t}] awaiting operator...")
-loop_lines = PackedStringArray("[{t}] awaiting operator...", "[{t}] subject: hr {hr} bpm", "[{t}] mem: page 0x{hex}", "[{t}] simflow: epoch {epoch}", "[{t}] gpu0: {ms} ms")
-sync_lines = PackedStringArray()
 
-[node name="SelectorText" type="Node2D" parent="Sprite2D"]
+[node name="SelectorText" type="Node2D" parent="Sprite2D" unique_id=1266242250]
 script = ExtResource("11_text")
 text_color = Color(0.169, 1, 0.169, 1)
 glow_color = Color(0.169, 1, 0.169, 0.2)
@@ -119,19 +171,16 @@ label_texts = PackedStringArray("ARENA 01", "CLEARED")
 label_positions = PackedVector2Array(282, 198, 282, 209)
 label_centered = true
 
-[node name="ArenaSelect" type="Node" parent="Sprite2D" node_paths=PackedStringArray("selector_text", "hand", "waves", "feed_log")]
+[node name="ArenaSelect" type="Node" parent="Sprite2D" unique_id=170970633 node_paths=PackedStringArray("selector_text", "hand", "waves", "feed_log")]
 script = ExtResource("11_select")
 maps = Array[Texture2D]([ExtResource("9_map1"), ExtResource("9_map2")])
 selector_text = NodePath("../SelectorText")
 hand = NodePath("../Hand")
 waves = NodePath("../../Background/Waves")
 feed_log = NodePath("../FeedLog")
-touch_lines = PackedStringArray("[{t}] input: touch >", "$ arena --next", "unload 01 {bar}", "mount 02 {bar}", "[{t}] [ OK ] arena_02 up", "[{t}] [WARN] laser_gun x4", "[{t}] walls: guns armed")
-loop_lines_after = PackedStringArray("[{t}] laser_gun: patrol", "[{t}] laser_gun: charging", "[{t}] [WARN] beam fired", "[{t}] spawn: saw x{n}", "[{t}] spawn: ship x{n}", "[{t}] mem: page 0x{hex}", "[{t}] subject: hr {hr} bpm", "[{t}] simflow: epoch {epoch}", "[{t}] loss {loss}", "[{t}] gpu0: {ms} ms", "[{t}] wall 0x{hex}: ok", "$ sim status")
-hud_after_press = PackedStringArray("SUBJECT: {name}", "INPUT: OPERATOR")
 touch_sound = ExtResource("12_touch")
 
-[node name="Hand" type="Sprite2D" parent="Sprite2D"]
+[node name="Hand" type="Sprite2D" parent="Sprite2D" unique_id=1390335072]
 visible = false
 material = SubResource("ShaderMaterial_hand")
 texture = ExtResource("9_hand")
@@ -145,7 +194,7 @@ zoom = Vector2(0.25, 0.25)
 
 [node name="Dialogue" parent="UILayer" unique_id=171844353 instance=ExtResource("8_dialogue")]
 
-[node name="ArenaTint" type="ColorRect" parent="UILayer/Dialogue"]
+[node name="ArenaTint" type="ColorRect" parent="UILayer/Dialogue" unique_id=1096453934]
 visible = false
 material = SubResource("ShaderMaterial_dialogue_tint")
 layout_mode = 0

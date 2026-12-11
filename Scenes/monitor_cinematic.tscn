@@ -6,15 +6,59 @@
 [ext_resource type="Texture2D" uid="uid://br8ay7ah4nj05" path="res://Assets/Sprites/Feed/ascii_glyphs.png" id="3_glyphs"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/cinematic_dialogue.tscn" id="4_dialogue"]
 [ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="5_crt"]
-[ext_resource type="Shader" uid="uid://dr1042uijur0v" path="res://Shaders/ascii_feed.gdshader" id="6_feedshader"]
 [ext_resource type="Shader" uid="uid://b520onxs17e8n" path="res://Shaders/feed_crash.gdshader" id="6_crash"]
+[ext_resource type="Shader" uid="uid://dr1042uijur0v" path="res://Shaders/ascii_feed.gdshader" id="6_feedshader"]
 [ext_resource type="Shader" uid="uid://dcpsm3sw135dq" path="res://Shaders/ui_hue_shift.gdshader" id="6_hue"]
 [ext_resource type="Script" uid="uid://clwjuen7w2h1u" path="res://Scripts/Cinematics/ascii_feed.gd" id="7_feed"]
-[ext_resource type="Script" uid="uid://bfafyxfmkq5fm" path="res://Scripts/Cinematics/feed_text.gd" id="7_text"]
 [ext_resource type="Script" uid="uid://brjmlulx014yw" path="res://Scripts/Cinematics/sim_monitor_feed.gd" id="7_monitor"]
+[ext_resource type="Script" uid="uid://bfafyxfmkq5fm" path="res://Scripts/Cinematics/feed_text.gd" id="7_text"]
 [ext_resource type="Script" uid="uid://b10ydx85avsbm" path="res://Scripts/UI/arena_ui_tint.gd" id="7_tint"]
-[ext_resource type="AudioStream" uid="uid://iavnej1hm2io" path="res://Assets/Audio/195491__alienxxx__glitch_001.wav" id="8_crash"]
 [ext_resource type="AudioStream" uid="uid://cymml2savhmwu" path="res://Assets/Audio/344297__musiclegends__blip_select46.wav" id="8_blip"]
+[ext_resource type="AudioStream" uid="uid://iavnej1hm2io" path="res://Assets/Audio/195491__alienxxx__glitch_001.wav" id="8_crash"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feed"]
+shader = ExtResource("6_feedshader")
+shader_parameter/cell_size = Vector2(4, 6)
+shader_parameter/content_rect = Vector4(0, 0, 0, 0)
+shader_parameter/frame_rect = Vector4(0, 0, 0, 0)
+shader_parameter/open_amount = 1.0
+shader_parameter/open_steps = 5.0
+shader_parameter/opaque_margin = true
+shader_parameter/reveal_head = 1000000.0
+shader_parameter/print_head = true
+shader_parameter/cursor_cell = Vector2(-1, -1)
+shader_parameter/cursor_on = false
+shader_parameter/glitch_row = -1.0
+shader_parameter/glitch_shift = 0.0
+shader_parameter/ripple_center = Vector2(0, 0)
+shader_parameter/ripple_radius = -1.0
+shader_parameter/ripple_width = 5.0
+shader_parameter/ripple_rings = 2.0
+shader_parameter/ripple_spacing = 18.0
+shader_parameter/alpha_mask = false
+shader_parameter/lit_threshold = 0.5
+shader_parameter/ink_color = Color(1, 0.169, 1, 1)
+shader_parameter/glow_color = Color(1, 0.169, 1, 1)
+shader_parameter/glow_strength = 0.4
+shader_parameter/glow_radius = 1.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dialogue_tint"]
+resource_local_to_scene = true
+shader = ExtResource("6_hue")
+shader_parameter/hue_shift_degrees = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crash"]
+shader = ExtResource("6_crash")
+shader_parameter/ink_color = Color(1, 0.169, 1, 1)
+shader_parameter/game_height = 300.0
+shader_parameter/cell_width = 6.0
+shader_parameter/tear = 0.0
+shader_parameter/split = 0.0
+shader_parameter/invert = 0.0
+shader_parameter/blocks = 0.0
+shader_parameter/seed = 0.0
+shader_parameter/collapse = 0.0
+shader_parameter/blackout = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
 shader = ExtResource("5_crt")
@@ -38,32 +82,19 @@ shader_parameter/discolor = false
 shader_parameter/warp_amount = 0.2000000095
 shader_parameter/clip_warp = false
 shader_parameter/vignette_intensity = 0.5
-shader_parameter/vignette_opacity = 1.0
+shader_parameter/vignette_opacity = 0.2570000122075
 shader_parameter/low_quality = false
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_feed"]
-shader = ExtResource("6_feedshader")
-shader_parameter/ink_color = Color(1, 0.169, 1, 1)
-shader_parameter/glow_color = Color(1, 0.169, 1, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_crash"]
-shader = ExtResource("6_crash")
-shader_parameter/ink_color = Color(1, 0.169, 1, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dialogue_tint"]
-resource_local_to_scene = true
-shader = ExtResource("6_hue")
-
-[node name="MonitorCinematic" type="Node2D"]
+[node name="MonitorCinematic" type="Node2D" unique_id=835326829]
 script = ExtResource("1_script")
 next_scene = ExtResource("2_tutorial_arena4")
 crash_sound = ExtResource("8_crash")
 panic_lines = PackedStringArray("[ 4721.338104] sim_core: arena_04: unexpected mount", "[ 4721.338107] feed0: frame buffer corrupted", "[ 4721.338110] RIP: relink_feed+0x3c/0x90", "[ 4721.338112] ---[ end trace 4d1f7e0a ]---", "Kernel panic - not syncing: SIMULATION FAULT")
 
-[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+[node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=365840970]
 layer = -1
 
-[node name="Black" type="ColorRect" parent="BackgroundLayer"]
+[node name="Black" type="ColorRect" parent="BackgroundLayer" unique_id=1464120708]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -72,17 +103,16 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Feed" type="Sprite2D" parent="."]
+[node name="Feed" type="Sprite2D" parent="." unique_id=1964566710]
 material = SubResource("ShaderMaterial_feed")
 scale = Vector2(6, 6)
 texture = ExtResource("3_feed")
 script = ExtResource("7_feed")
 glyph_sheet = ExtResource("3_glyphs")
 reveal_duration = 2.2
-counter_duration = 20.0
 counter_autostart = false
 
-[node name="Report" type="Node2D" parent="Feed"]
+[node name="Report" type="Node2D" parent="Feed" unique_id=1405237519]
 script = ExtResource("7_text")
 text_color = Color(1, 0.169, 1, 1)
 glow_color = Color(1, 0.169, 1, 0.2)
@@ -91,7 +121,7 @@ label_texts = PackedStringArray("SUBJECT: {name}", "01 --", "02 --", "03 --", ""
 label_positions = PackedVector2Array(267, 53, 201, 116, 267, 116, 330, 116, 267, 134, 267, 152)
 label_centered = true
 
-[node name="Monitor" type="Node" parent="Feed" node_paths=PackedStringArray("report")]
+[node name="Monitor" type="Node" parent="Feed" unique_id=701563577 node_paths=PackedStringArray("report")]
 script = ExtResource("7_monitor")
 rack_leds = Array[Vector2i]([Vector2i(78, 4), Vector2i(78, 8), Vector2i(78, 12), Vector2i(78, 16), Vector2i(78, 20), Vector2i(78, 24)])
 counter_leds = Array[Vector2i]([Vector2i(25, 23), Vector2i(27, 23), Vector2i(29, 23), Vector2i(31, 23), Vector2i(33, 23), Vector2i(35, 23), Vector2i(37, 23), Vector2i(39, 23), Vector2i(41, 23), Vector2i(43, 23), Vector2i(45, 23), Vector2i(47, 23), Vector2i(49, 23)])
@@ -100,14 +130,14 @@ ecg_rect = Rect2i(53, 23, 16, 2)
 report = NodePath("../Report")
 check_sound = ExtResource("8_blip")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=810731037]
 zoom = Vector2(0.25, 0.25)
 
-[node name="UILayer" type="CanvasLayer" parent="."]
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1853669323]
 
-[node name="Dialogue" parent="UILayer" instance=ExtResource("4_dialogue")]
+[node name="Dialogue" parent="UILayer" unique_id=2028860305 instance=ExtResource("4_dialogue")]
 
-[node name="ArenaTint" type="ColorRect" parent="UILayer/Dialogue"]
+[node name="ArenaTint" type="ColorRect" parent="UILayer/Dialogue" unique_id=1738934784]
 visible = false
 material = SubResource("ShaderMaterial_dialogue_tint")
 layout_mode = 0
@@ -116,7 +146,7 @@ color = Color(1, 1, 1, 0)
 script = ExtResource("7_tint")
 arena_override = 3
 
-[node name="Crash" type="ColorRect" parent="UILayer"]
+[node name="Crash" type="ColorRect" parent="UILayer" unique_id=1691827386]
 visible = false
 material = SubResource("ShaderMaterial_crash")
 anchors_preset = 15
@@ -126,7 +156,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panic" type="Control" parent="UILayer"]
+[node name="Panic" type="Control" parent="UILayer" unique_id=685404878]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -136,11 +166,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="CrashCopy" type="BackBufferCopy" parent="UILayer"]
+[node name="CrashCopy" type="BackBufferCopy" parent="UILayer" unique_id=1575362191]
 visible = false
 copy_mode = 2
 
-[node name="CRT" type="ColorRect" parent="UILayer"]
+[node name="CRT" type="ColorRect" parent="UILayer" unique_id=1719482945]
 material = SubResource("ShaderMaterial_crt")
 anchors_preset = 15
 anchor_right = 1.0
