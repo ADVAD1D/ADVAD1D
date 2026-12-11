@@ -7,6 +7,9 @@
 [ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="5_crt"]
 [ext_resource type="AudioStream" uid="uid://cymml2savhmwu" path="res://Assets/Audio/344297__musiclegends__blip_select46.wav" id="6_blip"]
 [ext_resource type="AudioStream" uid="uid://e74mglwo351x" path="res://Assets/Audio/610282__brickdeveloper171__activate-2.wav" id="7_select"]
+[ext_resource type="Script" path="res://Scripts/UI/pause_feed_overlay.gd" id="8_feed"]
+[ext_resource type="Shader" uid="uid://d0cke751bkug8" path="res://Shaders/feed_waves.gdshader" id="9_waves"]
+[ext_resource type="Texture2D" uid="uid://br8ay7ah4nj05" path="res://Assets/Sprites/Feed/ascii_glyphs.png" id="10_glyphs"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_header"]
 font = ExtResource("2_font")
@@ -58,6 +61,15 @@ shader_parameter/vignette_intensity = 0.3
 shader_parameter/vignette_opacity = 0.800000038
 shader_parameter/low_quality = false
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
+shader = ExtResource("9_waves")
+shader_parameter/glyphs = ExtResource("10_glyphs")
+shader_parameter/pixel_size = 1.5
+shader_parameter/wave_color = Color(0, 1, 1, 1)
+shader_parameter/brightness = 0.2
+shader_parameter/view_height = 27.0
+shader_parameter/transparent_background = true
+
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 5
@@ -80,6 +92,28 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0.06, 0.075, 0.68)
+
+[node name="FeedOverlay" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("8_feed")
+
+[node name="Sea" type="ColorRect" parent="Root/FeedOverlay"]
+material = SubResource("ShaderMaterial_sea")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 22.0
+offset_top = 37.0
+offset_right = -22.0
+offset_bottom = 64.0
+grow_horizontal = 2
+mouse_filter = 2
 
 [node name="Center" type="CenterContainer" parent="Root"]
 layout_mode = 1

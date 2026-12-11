@@ -75,6 +75,9 @@ var _quitting: bool = false
 @onready var select_sound: AudioStreamPlayer = $SelectSound
 ## The list's container (no background, only margins); dimmed while the settings panel is open.
 @onready var menu_plate: Control = $Root/Center/Layout/MenuPlate
+## The trailer-style feed frame over the dimmed game (pause_feed_overlay.gd): brackets, the
+## arena's name, SIM PAUSED, the clock and the ASCII sea, in the palette's colours.
+@onready var feed_overlay: Control = $Root/FeedOverlay
 
 
 func _ready() -> void:
@@ -89,6 +92,8 @@ func _ready() -> void:
 	var idle_style: LabelSettings = _text_style(font_source, colors["fill"], colors["dim"],
 			GLOW_IDLE)
 	_style_labels(colors, selected_style)
+	# One palette per arena (BLUE = arena 1 ... MAGENTA = arena 4), tutorials included
+	feed_overlay.setup(colors["outline"], int(palette) + 1, _is_training())
 	for i in _buttons.size():
 		var button: Button = _buttons[i]
 		var arrow: Label = button.get_parent().get_node("Arrow")
@@ -257,6 +262,12 @@ func _on_quit_pressed() -> void:
 		SceneTransition.change_scene_to_packed(menu_scene)
 	else:
 		SceneTransition.change_scene_to_file(MENU_PATH)
+
+
+## Paused in an arena's tutorial (tutorial*.tscn), not in the arena itself.
+func _is_training() -> bool:
+	var scene: Node = get_parent()
+	return scene != null and scene.scene_file_path.get_file().begins_with("tutorial")
 
 
 func _is_press(event: InputEvent) -> bool:

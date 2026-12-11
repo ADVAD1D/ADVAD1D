@@ -4,10 +4,23 @@ extends Node2D
 @export var slow_duration: float = 3.0
 @export var slow_factor: float = 0.4
 
+@export_group("Camera zoom")
+## How much closer the camera gets while time is slow (1.0 = none, 1.12 = 12 % closer).
+@export var zoom_factor: float = 1.12
+## Real seconds the camera takes to close in (fast at first, landing softly).
+@export var zoom_in_time: float = 0.6
+## Real seconds it takes to go back when the slow ends (soft start and soft landing).
+@export var zoom_out_time: float = 0.9
+
+var _camera: Camera2D
+var _camera_base_zoom: Vector2
+var _zoom_tween: Tween
+
 func _ready() -> void:
 	add_to_group("time_slow_effect")
 	Engine.time_scale = slow_factor
-	
+	_zoom_camera(true)
+
 	# Pitch logic
 	if OS.has_feature("web") or GameManager.force_web_mode:
 		AudioServer.playback_speed_scale = slow_factor
@@ -52,7 +65,9 @@ func _ready() -> void:
 	if not is_instance_valid(main_scene) or not is_inside_tree():
 		queue_free()
 		return
-		
+
+	_zoom_camera(false)
+
 	var revert_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	# Always one step, so the tween runs and finishes even with nothing to hand back (a tween
 	# without steps never emits finished and this node would stay)
@@ -72,6 +87,28 @@ func _ready() -> void:
 				
 	await revert_tween.finished
 	queue_free()
+
+## Closes the camera in (on) or takes it back to the zoom it had (off). The tween belongs to
+## the camera, not to this node, which frees itself before the zoom-out ends; it ignores
+## Engine.time_scale (the slow itself, the scanner) and stops with the pause menu.
+func _zoom_camera(closer: bool) -> void:
+	if closer:
+		_camera = get_viewport().get_camera_2d()
+		if _camera == null:
+			return
+		_camera_base_zoom = _camera.zoom
+	elif not is_instance_valid(_camera) or not _camera.is_inside_tree():
+		return
+	if _zoom_tween and _zoom_tween.is_valid():
+		_zoom_tween.kill()
+	_zoom_tween = _camera.create_tween().set_ignore_time_scale(true)
+	if closer:
+		_zoom_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_zoom_tween.tween_property(_camera, "zoom", _camera_base_zoom * zoom_factor,
+				zoom_in_time)
+	else:
+		_zoom_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_zoom_tween.tween_property(_camera, "zoom", _camera_base_zoom, zoom_out_time)
 
 func _get_or_add_pitch_effect(bus_idx: int) -> int:
 	for i in range(AudioServer.get_bus_effect_count(bus_idx)):

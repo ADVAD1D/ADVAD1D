@@ -34,6 +34,9 @@ uniform float ripple_speed = 180.0;
 uniform float ripple_rings = 3.0;
 uniform float ripple_spacing = 24.0;
 uniform float ripple_life = 3.2;
+// Off: the space between the waves is opaque black (a background, as in the cinematics).
+// On: it's see-through, so the waves can be laid over something (the pause menu's strip).
+uniform bool transparent_background = false;
 
 varying vec2 local_position;
 
@@ -101,5 +104,9 @@ void fragment() {
 			colour = wave_color.rgb * mix(brightness, 1.0, ring);
 		}
 	}
-	COLOR = vec4(colour, 1.0);
+	float alpha = 1.0;
+	if (transparent_background) {
+		alpha = step(0.001, max(colour.r, max(colour.g, colour.b)));
+	}
+	COLOR = vec4(colour, alpha);
 }
