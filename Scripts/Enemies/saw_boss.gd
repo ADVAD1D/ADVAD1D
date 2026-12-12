@@ -1051,17 +1051,28 @@ func _death_sequence() -> void:
 
 
 func _explode_at(spot: Vector2) -> void:
-	if explosion_particles:
+	if not is_inside_tree():
+		return
+	if explosion_particles and get_parent():
 		var particles: Node2D = explosion_particles.instantiate()
 		get_parent().add_child(particles)
 		particles.global_position = spot
-	var sound: AudioStreamPlayer2D = EXPLOSION_SOUND.instantiate()
-	get_tree().current_scene.add_child(sound)
-	sound.global_position = spot
-	sound.play()
+	var parent: Node = get_tree().current_scene
+	if parent == null:
+		parent = get_parent()
+	var sound: AudioStreamPlayer2D = null
+	if parent != null:
+		sound = EXPLOSION_SOUND.instantiate()
+		parent.add_child(sound)
+		sound.global_position = spot
+		sound.play()
+		if not sound.playing:
+			sound.queue_free()
+			sound = null
 	if is_mini:
 		hide()
-		await sound.finished
+		if sound:
+			await sound.finished
 
 
 # --- Health bar -------------------------------------------------------------------------

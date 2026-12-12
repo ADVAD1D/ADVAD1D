@@ -248,7 +248,7 @@ func _update_overlay_text() -> void:
 		if song_stream and music_player.playing:
 			var song_file: String = song_stream.resource_path.get_file()
 			audio_lines.append("Song: %s" % song_file)
-			audio_lines.append("Time: %s / %s" % [
+			audio_lines.append("SongTime: %s / %s" % [
 				_format_time(music_player.get_playback_position()),
 				_format_time(song_stream.get_length())])
 			audio_lines.append("Song offset: %+.1f dB" % float(

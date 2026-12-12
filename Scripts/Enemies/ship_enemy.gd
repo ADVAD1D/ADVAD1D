@@ -21,6 +21,8 @@ var can_retreat: bool = true
 const BOSS_STEER_ZONE: float = 150.0
 ## How hard that steering pushes, in multiples of the ship's speed.
 const BOSS_PUSH_STRENGTH: float = 1.5
+const EXPLOSION_SOUND: PackedScene = preload(
+		"res://Assets/Audio/AudioScenes/ship_enemy_explosion.tscn")
 
 var is_dying: bool = false
 
@@ -34,9 +36,6 @@ signal died
 @onready var shoot_timer: Timer = $ShootTimer
 @onready var engine_trail: GPUParticles2D = $EngineTrail
 
-var explosion_sound: AudioStreamPlayer2D = preload("res://Assets/Audio/AudioScenes/ship_enemy_explosion.tscn").instantiate()
-
-var bullet_scene = preload("res://Scenes/enemy_laser.tscn")
 var current_shoot_timer: float = 0.2
 var player: Node2D
 
@@ -211,6 +210,20 @@ func _dispose_laser(laser: Area2D) -> void:
 	else:
 		laser.queue_free()
 
+func _play_explosion_sound() -> AudioStreamPlayer2D:
+	if not is_inside_tree():
+		return null
+	var parent: Node = get_tree().current_scene
+	if parent == null:
+		parent = get_parent()
+	if parent == null:
+		return null
+	var sound: AudioStreamPlayer2D = EXPLOSION_SOUND.instantiate()
+	parent.add_child(sound)
+	sound.global_position = global_position
+	sound.play()
+	return sound
+
 func die_and_respawn():
 	if is_dying:
 		return
@@ -227,10 +240,14 @@ func die_and_respawn():
 	get_parent().call_deferred("add_child", particles_instance)
 	
 	hide()
-	get_tree().current_scene.add_child(explosion_sound)
-	explosion_sound.play()
-	
-	await explosion_sound.finished
+	var sound: AudioStreamPlayer2D = _play_explosion_sound()
+	if sound:
+		if sound.playing:
+			await sound.finished
+		else:
+			sound.queue_free()
+	if not is_inside_tree():
+		return
 	died.emit(self)
 	queue_free()
 
@@ -258,8 +275,7 @@ func die_silently():
 	particles_instance.global_position = global_position
 	get_parent().call_deferred("add_child", particles_instance)
 	
-	get_tree().current_scene.add_child(explosion_sound)
-	explosion_sound.play()
-	
-	await explosion_sound.finished
+	var sound: AudioStreamPlayer2D = _play_explosion_sound()
+	if sound and not sound.playing:
+		sound.queue_free()
 	queue_free()

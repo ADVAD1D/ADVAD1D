@@ -211,11 +211,13 @@ func _start_normal_mode() -> void:
 	GameManager.reset_game_state()
 	SceneTransition.change_scene_to_packed(next_scene)
 
-## An endless arena (see ArcadeManager). The arena scenes link back to this menu, so they
-## come from GameManager's preloads instead of exports (no circular scene reference).
+## An endless arena (see ArcadeManager). Loaded by path under the static transition so
+## the menu frees first and arena scenes are not kept preloaded in RAM.
 func _start_arcade_mode(arena: int = 0) -> void:
 	ArcadeManager.start_run(arena)
-	SceneTransition.change_scene_to_packed(ArcadeManager.get_arena_scene(ArcadeManager.arena_index))
+	SceneTransition.change_scene_to_file(
+		ArcadeManager.get_arena_scene_path(ArcadeManager.arena_index)
+	)
 
 ## With a single playable arena ARCADE starts it right away; otherwise it opens the picker.
 func _on_arcade_button_pressed() -> void:

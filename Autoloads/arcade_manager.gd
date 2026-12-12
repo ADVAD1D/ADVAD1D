@@ -24,15 +24,23 @@ signal run_started
 signal run_ended(results: Dictionary)
 
 const SAVE_PATH: String = "user://arcade.json"
-## Arena indices that have an arcade scene (see get_arena_scene), in menu order.
+## Arena indices that have an arcade scene (see get_arena_scene_path), in menu order.
 const ARCADE_ARENAS: Array[int] = [0, 1, 2, 3]
-## Main menu preview of each arcade arena: its background texture...
-## (arena 4 is drawn by a shader, so its preview is a picture made for it, 400x280)
-const ARENA_PREVIEWS: Dictionary = {
-	0: preload("res://Assets/Sprites/gauntletdefinitivo5.png"),
-	1: preload("res://Assets/Sprites/arena2.png"),
-	2: preload("res://Assets/Sprites/arena3.png"),
-	3: preload("res://Assets/Sprites/arena4_preview.svg"),
+## Scene paths by arena index. Kept as paths instead of PackedScene exports so the menu
+## and arenas don't form circular references and no arena stays pinned in RAM at boot.
+const ARENA_SCENE_PATHS: Dictionary = {
+	0: "res://Scenes/main.tscn",
+	1: "res://Scenes/arena2.tscn",
+	2: "res://Scenes/arena3.tscn",
+	3: "res://Scenes/arena4.tscn",
+}
+## Main menu preview of each arcade arena: path to its background texture, loaded on demand
+## (arena 4 is drawn by a shader, so its preview is a picture made for it, 400x280)...
+const ARENA_PREVIEW_PATHS: Dictionary = {
+	0: "res://Assets/Sprites/gauntletdefinitivo5.png",
+	1: "res://Assets/Sprites/arena2.png",
+	2: "res://Assets/Sprites/arena3.png",
+	3: "res://Assets/Sprites/arena4_preview.svg",
 }
 ## ...cropped to the room at the top of the texture (both backgrounds are 400x600).
 const PREVIEW_REGION: Rect2i = Rect2i(0, 0, 400, 280)
@@ -86,7 +94,7 @@ func _process(delta: float) -> void:
 
 # --- Run lifecycle ------------------------------------------------------------------
 
-## Called by the main menu, right before loading get_arena_scene(arena). An arena the
+## Called by the main menu, right before loading get_arena_scene_path(arena). An arena the
 ## player can't play yet falls back to arena 1.
 func start_run(arena: int = 0) -> void:
 	GameManager.reset_game_state()
@@ -116,23 +124,24 @@ func is_arena_available(arena: int) -> bool:
 	return arena == 0 or GameManager.has_visited_arena(arena)
 
 
-## The arena scenes link back to the main menu, so they come from GameManager's
-## preloads instead of exports (no circular scene references).
+## Path to the arena scene (falls back to arena 1). Used with SceneTransition.change_scene_to_file
+## so only the chosen arena loads on demand without preloading every arena at boot.
+func get_arena_scene_path(arena: int) -> String:
+	return String(ARENA_SCENE_PATHS.get(arena, ARENA_SCENE_PATHS[0]))
+
+
+## Loads the arena scene on demand (compatibility helper; prefer get_arena_scene_path).
 func get_arena_scene(arena: int) -> PackedScene:
-	match arena:
-		1:
-			return GameManager.preloaded_arena2
-		2:
-			return GameManager.preloaded_arena3
-		3:
-			return GameManager.preloaded_arena4
-		_:
-			return GameManager.preloaded_main
+	return ResourceLoader.load(get_arena_scene_path(arena), "PackedScene") as PackedScene
 
 
-## Background texture for the menu preview (null if the arena has none).
+## Background texture for the menu preview, loaded on demand so full arena backgrounds are
+## not pinned in RAM outside the picker (null if the arena has none).
 func get_arena_preview(arena: int) -> Texture2D:
-	return ARENA_PREVIEWS.get(arena, null)
+	var path: String = String(ARENA_PREVIEW_PATHS.get(arena, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return ResourceLoader.load(path, "Texture2D") as Texture2D
 
 
 func get_best_score(arena: int) -> int:

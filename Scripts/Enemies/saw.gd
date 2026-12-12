@@ -24,14 +24,14 @@ extends Area2D
 const BOSS_STEER_ZONE: float = 150.0
 ## How hard that steering pushes, in multiples of the saw's speed.
 const BOSS_PUSH_STRENGTH: float = 1.5
+const EXPLOSION_SOUND: PackedScene = preload(
+		"res://Assets/Audio/AudioScenes/saw_explosion_sound.tscn")
 
 signal died
 
 @onready var separation_area: Area2D = $SeparationArea
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var trail: GPUParticles2D = $Trail
-
-var metal_sound: AudioStreamPlayer2D = preload("res://Assets/Audio/AudioScenes/saw_explosion_sound.tscn").instantiate()
 
 var player: Node2D
 ## This arena's entry of proximity_max_multiplier_by_arena, read in _ready.
@@ -146,6 +146,20 @@ func _on_area_entered(area: Area2D) -> void:
 			AchievementManager.add_stat(&"saws_destroyed")
 		die_and_respawn()
 
+func _play_explosion_sound() -> AudioStreamPlayer2D:
+	if not is_inside_tree():
+		return null
+	var parent: Node = get_tree().current_scene
+	if parent == null:
+		parent = get_parent()
+	if parent == null:
+		return null
+	var sound: AudioStreamPlayer2D = EXPLOSION_SOUND.instantiate()
+	parent.add_child(sound)
+	sound.global_position = global_position
+	sound.play()
+	return sound
+
 func die_and_respawn():
 	if is_dying:
 		return
@@ -158,10 +172,14 @@ func die_and_respawn():
 	saw_particles_instance.position = position
 	
 	hide()
-	get_tree().current_scene.add_child(metal_sound)
-	metal_sound.play()
-	
-	await metal_sound.finished
+	var sound: AudioStreamPlayer2D = _play_explosion_sound()
+	if sound:
+		if sound.playing:
+			await sound.finished
+		else:
+			sound.queue_free()
+	if not is_inside_tree():
+		return
 	died.emit(self)
 	queue_free()
 
@@ -186,8 +204,7 @@ func die_silently():
 	add_sibling(saw_particles_instance)
 	saw_particles_instance.position = position
 	
-	get_tree().current_scene.add_child(metal_sound)
-	metal_sound.play()
-	
-	await metal_sound.finished
+	var sound: AudioStreamPlayer2D = _play_explosion_sound()
+	if sound and not sound.playing:
+		sound.queue_free()
 	queue_free()

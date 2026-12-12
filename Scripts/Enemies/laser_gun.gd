@@ -16,6 +16,8 @@ const HALF_SIZE: Vector2 = Vector2(84.0, 48.0)
 ## The off-screen marker keeps this far (world units) from the camera edge.
 const MARKER_MARGIN: float = 110.0
 const MARKER_COLOR: Color = Color(0.22, 1.0, 0.42)
+const EXPLOSION_SOUND: PackedScene = preload(
+		"res://Assets/Audio/AudioScenes/ship_enemy_explosion.tscn")
 
 ## Vertical speed while patrolling the wall.
 @export var patrol_speed: float = 460.0
@@ -48,8 +50,6 @@ var _shield_blocked: bool = false
 var _edge_marker: Node2D
 ## The beam as a shape, to test it against the player's hitbox.
 var _beam_shape: RectangleShape2D = RectangleShape2D.new()
-var _explosion_sound: AudioStreamPlayer2D = preload(
-		"res://Assets/Audio/AudioScenes/ship_enemy_explosion.tscn").instantiate()
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -313,6 +313,8 @@ func die_and_respawn() -> void:
 		return
 	_begin_dying()
 	await _break_apart()
+	if not is_inside_tree():
+		return
 	died.emit(self)
 	queue_free()
 
@@ -395,8 +397,16 @@ func _break_apart() -> void:
 	sprite.visible = false
 	break_sprite.visible = true
 	break_sprite.play(&"break")
-	get_tree().current_scene.add_child(_explosion_sound)
-	_explosion_sound.global_position = global_position
-	_explosion_sound.play()
+	if is_inside_tree():
+		var parent: Node = get_tree().current_scene
+		if parent == null:
+			parent = get_parent()
+		if parent != null:
+			var sound: AudioStreamPlayer2D = EXPLOSION_SOUND.instantiate()
+			parent.add_child(sound)
+			sound.global_position = global_position
+			sound.play()
+			if not sound.playing:
+				sound.queue_free()
 	await break_sprite.animation_finished
 	break_sprite.visible = false

@@ -8,6 +8,8 @@ const max_linear_volume = 0.3
 var linear_volume: float = max_linear_volume
 
 var is_fading: bool = false
+var _current_track_path: String = ""
+var _fade_tween: Tween = null
 
 var no_music_scenes = [
 	"res://Scenes/tutorial.tscn",
@@ -17,19 +19,20 @@ var no_music_scenes = [
 	"res://Scenes/spash_screen.tscn"
 ]
 
-#LA RUTA A LA MÚSICA NO FUNCIONABA POR UNA MAYÚSCULA ME CAGO EN TODOO CHAVAL MANOLO
+# Store file paths instead of preloading all AudioStreams into RAM at boot.
+# Tracks are loaded on demand one at a time and released as soon as playback changes or stops.
 var scene1_specific_playlist: Dictionary = {
-	"res://Scenes/Abduction.tscn": preload("res://Assets/Audio/Music/circuit-pathway-387799.ogg"),
-	"res://Scenes/ending.tscn": preload("res://Assets/Audio/Music/star-runner-411375.ogg"),
-	"res://Scenes/credits_roll.tscn": preload("res://Assets/Audio/Music/psychronic-moon-rider-481779.ogg"),
-	"res://Scenes/main_menu.tscn": preload("res://Assets/Audio/Music/in-time-all-hope-was-lost-411362.ogg"),
-	"res://Scenes/skin_selector.tscn": preload("res://Assets/Audio/Music/where-we-used-to-be-415885.ogg"),
-	"res://Scenes/achievements.tscn": preload("res://Assets/Audio/Music/psychronic-ascension-theory-520113.ogg"),
-	"res://Scenes/shop.tscn": preload("res://Assets/Audio/Music/psychronic-steel-dragon-371006.ogg"),
-	"res://Scenes/ai_console.tscn": preload("res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg"),
-	"res://Scenes/UI/ai_console_subviewport.tscn": preload("res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg"),
-	"res://Scenes/test_room_cinematic.tscn": preload("res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg"),
-	"res://Scenes/monitor_cinematic.tscn": preload("res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg"),
+	"res://Scenes/Abduction.tscn": "res://Assets/Audio/Music/circuit-pathway-387799.ogg",
+	"res://Scenes/ending.tscn": "res://Assets/Audio/Music/star-runner-411375.ogg",
+	"res://Scenes/credits_roll.tscn": "res://Assets/Audio/Music/psychronic-moon-rider-481779.ogg",
+	"res://Scenes/main_menu.tscn": "res://Assets/Audio/Music/in-time-all-hope-was-lost-411362.ogg",
+	"res://Scenes/skin_selector.tscn": "res://Assets/Audio/Music/where-we-used-to-be-415885.ogg",
+	"res://Scenes/achievements.tscn": "res://Assets/Audio/Music/psychronic-ascension-theory-520113.ogg",
+	"res://Scenes/shop.tscn": "res://Assets/Audio/Music/psychronic-steel-dragon-371006.ogg",
+	"res://Scenes/ai_console.tscn": "res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg",
+	"res://Scenes/UI/ai_console_subviewport.tscn": "res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg",
+	"res://Scenes/test_room_cinematic.tscn": "res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg",
+	"res://Scenes/monitor_cinematic.tscn": "res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg",
 }
 
 @onready var sfx_player: AudioStreamPlayer = $SFXPlayer
@@ -47,52 +50,52 @@ var song_volume_offsets_db: Dictionary = {
 
 var arena_playlists = {
 	0: [
-		preload("res://Assets/Audio/Music/neon-rising-336846.ogg"),
-		preload("res://Assets/Audio/Music/digital-dream-391529.ogg"),
-		preload("res://Assets/Audio/Music/velvet-malware-454813.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-break-forward-468745.ogg"),
-		preload("res://Assets/Audio/Music/blue-light-district-397940.ogg"),
-		preload("res://Assets/Audio/Music/the-fight-left-in-us-391531.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-breakpoint-triumph-468746.ogg"),
-		preload("res://Assets/Audio/Music/ascending-data-418712.ogg"),
-		preload("res://Assets/Audio/Music/digital-disconnect-454806.ogg"),
+		"res://Assets/Audio/Music/neon-rising-336846.ogg",
+		"res://Assets/Audio/Music/digital-dream-391529.ogg",
+		"res://Assets/Audio/Music/velvet-malware-454813.ogg",
+		"res://Assets/Audio/Music/psychronic-break-forward-468745.ogg",
+		"res://Assets/Audio/Music/blue-light-district-397940.ogg",
+		"res://Assets/Audio/Music/the-fight-left-in-us-391531.ogg",
+		"res://Assets/Audio/Music/psychronic-breakpoint-triumph-468746.ogg",
+		"res://Assets/Audio/Music/ascending-data-418712.ogg",
+		"res://Assets/Audio/Music/digital-disconnect-454806.ogg",
 	],
 	1: [
-		preload("res://Assets/Audio/Music/psychronic-the-stars-donx27t-wait-for-you-481769.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-breach-vector-521613.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-the-architectx27s-gaze-521611.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-carrier-signal-468740.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-hyperspace-hustle-448682.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-plasma-stream-415882.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-obsidian-surge-382255.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-cyber-spider-407852.ogg"),
+		"res://Assets/Audio/Music/psychronic-the-stars-donx27t-wait-for-you-481769.ogg",
+		"res://Assets/Audio/Music/psychronic-breach-vector-521613.ogg",
+		"res://Assets/Audio/Music/psychronic-the-architectx27s-gaze-521611.ogg",
+		"res://Assets/Audio/Music/psychronic-carrier-signal-468740.ogg",
+		"res://Assets/Audio/Music/psychronic-hyperspace-hustle-448682.ogg",
+		"res://Assets/Audio/Music/psychronic-plasma-stream-415882.ogg",
+		"res://Assets/Audio/Music/psychronic-obsidian-surge-382255.ogg",
+		"res://Assets/Audio/Music/psychronic-cyber-spider-407852.ogg",
 	],
 	2: [
-		preload("res://Assets/Audio/Music/psychronic-alien-commandos-147564.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-sewer-nightclub-21429.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-high-alert-21859.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-night-prowler-21321.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-cracked-out-robot-21431.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-continued-investigation-21863.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-internal-reflection-21325.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-futuristic-resources-21861.ogg"),
-		preload("res://Assets/Audio/Music/naboz-arcade-rider-_audio_-_UPaxou7mXsQ_.ogg"),
-		preload("res://Assets/Audio/Music/psychronic-let-the-games-begin-21858.ogg"),
+		"res://Assets/Audio/Music/psychronic-alien-commandos-147564.ogg",
+		"res://Assets/Audio/Music/psychronic-sewer-nightclub-21429.ogg",
+		"res://Assets/Audio/Music/psychronic-high-alert-21859.ogg",
+		"res://Assets/Audio/Music/psychronic-night-prowler-21321.ogg",
+		"res://Assets/Audio/Music/psychronic-cracked-out-robot-21431.ogg",
+		"res://Assets/Audio/Music/psychronic-continued-investigation-21863.ogg",
+		"res://Assets/Audio/Music/psychronic-internal-reflection-21325.ogg",
+		"res://Assets/Audio/Music/psychronic-futuristic-resources-21861.ogg",
+		"res://Assets/Audio/Music/naboz-arcade-rider-_audio_-_UPaxou7mXsQ_.ogg",
+		"res://Assets/Audio/Music/psychronic-let-the-games-begin-21858.ogg",
 	],
 	# Arena 4 (glitch, the final arena): its own themes, made for the game (synthesized,
 	# 150-186 BPM, each one ends in a tape stop like a reboot)
 	3: [
-		preload("res://Assets/Audio/Music/adnex-final-breach.ogg"),
-		preload("res://Assets/Audio/Music/adnex-kernel-panic.ogg"),
-		preload("res://Assets/Audio/Music/adnex-segfault.ogg"),
-		preload("res://Assets/Audio/Music/adnex-buffer-overflow.ogg"),
-		preload("res://Assets/Audio/Music/adnex-null-pointer.ogg"),
-		preload("res://Assets/Audio/Music/adnex-stack-trace.ogg"),
-		preload("res://Assets/Audio/Music/adnex-root-access.ogg"),
-		preload("res://Assets/Audio/Music/adnex-signal-lost.ogg"),
+		"res://Assets/Audio/Music/adnex-final-breach.ogg",
+		"res://Assets/Audio/Music/adnex-kernel-panic.ogg",
+		"res://Assets/Audio/Music/adnex-segfault.ogg",
+		"res://Assets/Audio/Music/adnex-buffer-overflow.ogg",
+		"res://Assets/Audio/Music/adnex-null-pointer.ogg",
+		"res://Assets/Audio/Music/adnex-stack-trace.ogg",
+		"res://Assets/Audio/Music/adnex-root-access.ogg",
+		"res://Assets/Audio/Music/adnex-signal-lost.ogg",
 		# Three that don't share the others' template (own form, meter and instruments)
-		preload("res://Assets/Audio/Music/adnex-memory-leak.ogg"),
-		preload("res://Assets/Audio/Music/adnex-last-protocol.ogg"),
+		"res://Assets/Audio/Music/adnex-memory-leak.ogg",
+		"res://Assets/Audio/Music/adnex-last-protocol.ogg",
 	]
 }
 
@@ -111,7 +114,9 @@ var shuffled_playlist = []
 func _ready() -> void:
 	#fix lag shutering in change music signal, use call deferred
 	finished.connect(_on_music_finished)
-	get_tree().scene_changed.connect(_on_scene_changed) # Replace with function body.
+	get_tree().scene_changed.connect(_on_scene_changed)
+	if is_instance_valid(sfx_player):
+		sfx_player.finished.connect(func(): sfx_player.stream = null)
 
 	# Saved volume (GameManager loads before this autoload)
 	linear_volume = clamp(GameManager.music_volume_percent / 100.0 * max_linear_volume,
@@ -123,26 +128,51 @@ func _ready() -> void:
 	
 var current_playing_arena_index: int = -1
 
+func _unload_current_stream() -> void:
+	stop()
+	stream = null
+	_current_track_path = ""
+
+func _play_track_from_path(track_path: String) -> void:
+	if track_path.is_empty():
+		return
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+		_fade_tween = null
+	is_fading = false
+	# Release the previous AudioStream reference before loading the next track so only one
+	# compressed Ogg stream stays allocated in RAM at any given time.
+	if _current_track_path != track_path or stream == null:
+		_unload_current_stream()
+		var loaded_stream: AudioStream = ResourceLoader.load(
+				track_path, "AudioStream") as AudioStream
+		if loaded_stream == null:
+			_log_message(["ERROR: Could not load music track: ", track_path])
+			return
+		stream = loaded_stream
+		_current_track_path = track_path
+	volume_db = _song_db()
+	play()
+
 func _on_music_finished():
 	call_deferred("play_next_shuffled_song")
 	
 func _on_scene_changed():
+	if get_tree().current_scene == null:
+		return
 	var current_scene_path = get_tree().current_scene.scene_file_path
 	_log_message(["Actual Scene: ", current_scene_path])
 	
 	if scene1_specific_playlist.has(current_scene_path):
-		var specific_song = scene1_specific_playlist[current_scene_path]
+		var specific_song_path: String = scene1_specific_playlist[current_scene_path]
 		current_playing_arena_index = -1 # No longer in an arena
 		
-		if stream != specific_song:
-			stream = specific_song
-			volume_db = _song_db()
-			play()
-			var specific_song_path = stream.resource_path.get_file()
-			_log_message(["Playing specific track: ", specific_song_path])
+		if _current_track_path != specific_song_path or not playing:
+			_play_track_from_path(specific_song_path)
+			_log_message(["Playing specific track: ", specific_song_path.get_file()])
 			
 	elif current_scene_path in no_music_scenes:
-		stop()
+		_unload_current_stream()
 		current_playing_arena_index = -1
 		return
 			
@@ -152,10 +182,12 @@ func _on_scene_changed():
 			play_next_shuffled_song()
 
 func play_next_shuffled_song():
+	if get_tree().current_scene == null:
+		return
 	var current_scene_path = get_tree().current_scene.scene_file_path
 	
 	if scene1_specific_playlist.has(current_scene_path):
-		play()
+		_play_track_from_path(scene1_specific_playlist[current_scene_path])
 		return
 		
 	if shuffled_playlist.is_empty():
@@ -166,12 +198,10 @@ func play_next_shuffled_song():
 	
 	current_playing_arena_index = GameManager.current_arena_index
 	
-	stream = shuffled_playlist.pop_front()
-	volume_db = _song_db()
-	play()
+	var next_song_path: String = shuffled_playlist.pop_front()
+	_play_track_from_path(next_song_path)
 	_emit_volume_changed()
-	var next_shuffled_song = stream.resource_path.get_file()
-	_log_message(["Now sounds: ", next_shuffled_song])
+	_log_message(["Now sounds: ", next_song_path.get_file()])
 	
 func play_sfx(sound_resource: AudioStream):
 	if is_instance_valid(sfx_player) and sound_resource:
@@ -184,15 +214,18 @@ func fade_out_and_stop(duration: float):
 		
 	is_fading = true
 	_log_message("Starting fade out of the music...")
+	var faded_track: String = _current_track_path
 	
-	var tween = create_tween()
-	tween.tween_property(self, "volume_db", -80.0, duration)
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(self, "volume_db", -80.0, duration)
 	
-	await tween.finished
+	await _fade_tween.finished
+	_fade_tween = null
 	
-	stop()
-	# Back to the player's volume (0 dB would be louder than the volume slider's 100%)
-	volume_db = _song_db()
+	if _current_track_path == faded_track:
+		_unload_current_stream()
+		# Back to the player's volume (0 dB would be louder than the volume slider's 100%)
+		volume_db = _song_db()
 	is_fading = false
 	_log_message("Music Stopped.")
 	
@@ -219,7 +252,9 @@ func get_volume_percent() -> float:
 ## The player's volume plus the current song's offset from song_volume_offsets_db.
 func _song_db() -> float:
 	var offset: float = 0.0
-	if stream:
+	if not _current_track_path.is_empty():
+		offset = song_volume_offsets_db.get(_current_track_path.get_file(), 0.0)
+	elif stream:
 		offset = song_volume_offsets_db.get(stream.resource_path.get_file(), 0.0)
 	return linear_to_db(linear_volume) + offset
 

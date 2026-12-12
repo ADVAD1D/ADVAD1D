@@ -2,8 +2,9 @@ extends AudioStreamPlayer2D
 
 func _ready() -> void:
 	play()
-	finished.connect(queue_free)
+	if not playing:
+		queue_free()
 
 
 func _on_finished() -> void:
-	pass # Replace with function body.
+	queue_free()
