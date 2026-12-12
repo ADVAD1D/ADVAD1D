@@ -82,6 +82,8 @@ var _afterimages_left: int = 0
 var _mouse_held: Dictionary = {}
 
 func _ready() -> void:
+	if GameManager.mobile_mode_active or GameManager.force_web_mode == true:
+		vignette_light.hide()
 	var player_score = GameManager.score
 	sprite.texture = SkinManager.get_equipped_ship_texture()
 	# Paints the ship with the player's two colours (the material lives in player.tscn

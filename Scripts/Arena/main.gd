@@ -45,6 +45,8 @@ func _place_arcade_start() -> void:
 		camera.position = start.position
 
 func _ready() -> void:
+	if GameManager.mobile_mode_active or GameManager.force_web_mode == true:
+		main_light.hide()
 	# Update deaths counter label in pause menu
 	if is_instance_valid(skull_icon_label):
 		skull_icon_label.text = str(GameManager.deaths_count)
