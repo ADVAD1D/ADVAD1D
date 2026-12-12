@@ -105,7 +105,7 @@ var music_volume_percent: float = 100.0
 var sfx_volume_percent: float = 100.0
 
 # mobile compatibility bool
-var mobile_mode_active: bool = false
+var mobile_mode_active: bool = true
 var using_touch_controls: bool = true
 var disable_auto_hide_mobile_controls: bool = false # Set to true to test mobile UI on PC with keyboard
 var mobile_layout: Dictionary = {}
@@ -158,15 +158,6 @@ const deaths_path: String = "user://deaths_count.txt"
 #linux: ~/.local/share/godot/app_userdata/ProjectName/
 #android/ios: user://
 
-var preloaded_main: PackedScene
-var preloaded_tutorial: PackedScene
-var preloaded_tutorial_arena2: PackedScene
-var preloaded_tutorial_arena3: PackedScene
-var preloaded_arena2: PackedScene
-var preloaded_arena3: PackedScene
-var preloaded_tutorial_arena4: PackedScene
-var preloaded_arena4: PackedScene
-
 const SHADER_WARMUP_SCRIPT: GDScript = preload("res://Scripts/Core/shader_warmup.gd")
 const ARCADE_HUD_SCRIPT: GDScript = preload("res://Scripts/UI/arcade_hud.gd")
 ## True once the gameplay shaders were compiled ahead of time (see shader_warmup.gd).
@@ -177,8 +168,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mute_master_channel()
 
-	# Precarga de escenas masivas para evitar tirones en Web
-	_preload_heavy_scenes()
 	call_deferred("_start_shader_warmup")
 
 	# Disable Android's default behavior of instantly killing the app on Back button press
@@ -195,25 +184,8 @@ func _ready() -> void:
 	# Deaths from before the "die 1000 times" achievement count too (no toast at boot)
 	AchievementManager.raise_stat(&"deaths", deaths_count, true)
 
-func _preload_heavy_scenes():
-	if browser_support or OS.has_feature("web"):
-		_log_message("Preloading heavy scenes for the Web version...")
-	else:
-		_log_message("Preloading heavy scenes...")
-		
-	# By keeping these variables alive in the Autoload (GameManager) 
-	# Godot keeps them in RAM, making get_tree().change_scene_to_file() instantaneous.
-	preloaded_main = load("res://Scenes/main.tscn")
-	preloaded_tutorial = load("res://Scenes/tutorial.tscn")
-	preloaded_tutorial_arena2 = load("res://Scenes/tutorial_arena2.tscn")
-	preloaded_tutorial_arena3 = load("res://Scenes/tutorial_arena3.tscn")
-	preloaded_arena2 = load("res://Scenes/arena2.tscn")
-	preloaded_arena3 = load("res://Scenes/arena3.tscn")
-	preloaded_tutorial_arena4 = load("res://Scenes/tutorial_arena4.tscn")
-	preloaded_arena4 = load("res://Scenes/arena4.tscn")
-
-## Compiles the shaders of the heavy scenes little by little while the splash is shown,
-## so the first frame of an arena doesn't freeze the game on low-end GPUs.
+## Warms lightweight core HUD and projectile shaders/glyphs during the splash screen without
+## loading or retaining the heavy arena/tutorial scenes in RAM at boot.
 func _start_shader_warmup() -> void:
 	var warmup = SHADER_WARMUP_SCRIPT.new()
 	add_child(warmup)
@@ -221,15 +193,7 @@ func _start_shader_warmup() -> void:
 	# Text styles of labels built in code (no scene has them): their glyphs too
 	warmup.extra_text_styles = ARCADE_HUD_SCRIPT.text_styles()
 	warmup.run([
-		preloaded_tutorial,
-		preloaded_main,
-		preloaded_tutorial_arena2,
-		preloaded_arena2,
-		preloaded_tutorial_arena3,
-		preloaded_arena3,
-		preloaded_tutorial_arena4,
-		preloaded_arena4,
-		# Spawned from scripts via preload(), so they are not reachable from the scenes above
+		load("res://Scenes/UI/hud.tscn"),
 		load("res://Scenes/laser.tscn"),
 		load("res://Scenes/enemy_laser.tscn"),
 	])
