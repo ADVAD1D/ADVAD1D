@@ -8,7 +8,7 @@ extends Node2D
 ## How much closer the camera gets while time is slow (1.0 = none, 1.12 = 12 % closer).
 @export var zoom_factor: float = 1.12
 ## Real seconds the camera takes to close in (fast at first, landing softly).
-@export var zoom_in_time: float = 0.6
+@export var zoom_in_time: float = 0.8
 ## Real seconds it takes to go back when the slow ends (soft start and soft landing).
 @export var zoom_out_time: float = 0.9
 
