@@ -50,7 +50,12 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_s8vy0"]
 shader = ExtResource("5_nwwfm")
+shader_parameter/burst = 0.0
+shader_parameter/burst_seed = 0.0
+shader_parameter/glitch_band_height = 7.0
+shader_parameter/glitch_max_shift = 18.0
 shader_parameter/grayscale_amount = 0.0
+shader_parameter/glitch_split = 3.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fevyy"]
 atlas = ExtResource("7_fevyy")
