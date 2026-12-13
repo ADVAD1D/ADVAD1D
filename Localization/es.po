@@ -136,6 +136,41 @@ msgstr "(La organización se reserva todo el derecho ante posibles traumas o da�
 msgid "SEND IN THE NEXT ONE!"
 msgstr "¡QUE PASE EL SIGUIENTE!"
 
+# mental_control.tscn (mental_control.gd)
+msgid "UNKNOWN SIGNAL"
+msgstr "SEÑAL DESCONOCIDA"
+
+msgid "Greetings, soldier."
+msgstr "Saludos, soldado."
+
+msgid "We have intercepted the communication from the simulator where you are right now."
+msgstr "Hemos interceptado la comunicación de su simulador donde se encuentra actualmente."
+
+msgid "Get out of there, you are being subjected to more than just training."
+msgstr "Salga de ahí, está siendo sometido no solamente a un entrenamiento."
+
+msgid "It is mind control designed to make subjected individuals lose consciousness"
+msgstr "Es un control mental diseñado para que los individuos sometidos pierdan la consciencia"
+
+msgid "And bend to the orders of the organization."
+msgstr "Y se dobleguen ante las órdenes de la organización."
+
+msgid "Your movements feed an artificial intelligence, a neural network"
+msgstr "Sus movimientos alimentan una inteligencia artificial, una red neuronal"
+
+msgid "Designed to pick your best combat movements and inject them into the memory of the new subjugated robot soldiers."
+msgstr "Diseñada para escoger sus mejores movimientos en combate e inyectarlos a la memoria de los nuevos robots soldados sometidos."
+
+msgid "Do you really want to watch how they brainwash you?"
+msgstr "¿Realmente quiere ver cómo le lavan la mente?"
+
+msgid "Do you really want to help a system designed to use force against the good of your planet?"
+msgstr "¿Realmente quiere ayudar a un sistema diseñado para usar la fuerza en contra del bien de su planeta?"
+
+msgid "We will shut it down now."
+msgstr "Nosotros lo apagaremos ahora."
+
+
 # --- Main menu, settings, pause --------------------------------------------------------
 
 msgid "JOIN DISCORD!"

@@ -33,6 +33,7 @@ var scene1_specific_playlist: Dictionary = {
 	"res://Scenes/UI/ai_console_subviewport.tscn": "res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg",
 	"res://Scenes/test_room_cinematic.tscn": "res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg",
 	"res://Scenes/monitor_cinematic.tscn": "res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg",
+	"res://Scenes/mental_control.tscn": "res://Assets/Audio/Music/psychronic-signal-from-the-deep-281013.ogg",
 }
 
 @onready var sfx_player: AudioStreamPlayer = $SFXPlayer
