@@ -12,6 +12,13 @@ extends Node
 ## In gl_compatibility every 2D light on screen is looped over by every pixel of the items it
 ## touches, the full-screen arena background included, so 30 lasers on screen made the
 ## whole background 30 times more expensive: those were the frame spikes.
+##
+## VirtualJoystick touch persistence: death/timeout reloads destroy the old HUD and spawn a
+## fresh VirtualJoystick while the player's thumb is still held on the glass. Without replaying
+## that active touch onto the new VirtualJoystick, it resets to its initial position and
+## ignores subsequent drags until the player lifts and presses again.
+
+enum _TouchKind { NONE, SCREEN_TOUCH, MOUSE_BUTTON }
 
 ## Groups of the nodes whose lights are budgeted (the light can sit a few levels below).
 const BUDGET_GROUPS: Array[StringName] = [
@@ -26,6 +33,7 @@ const META_REGISTERED: StringName = &"_light_budget_registered"
 const META_SCALED: StringName = &"_light_budget_scaled"
 ## Set while the budget keeps the light off (lights a script switched off stay off).
 const META_BUDGET_OFF: StringName = &"_light_budget_off"
+const META_JOYSTICK_HOOKED: StringName = &"_joystick_persistence_hooked"
 
 ## Enemy/projectile lights enabled at the same time on mobile.
 @export var enemy_light_budget: int = 6
@@ -35,8 +43,24 @@ const META_BUDGET_OFF: StringName = &"_light_budget_off"
 var _enemy_lights: Array[PointLight2D] = []
 var _budget_timer: float = 0.0
 
+var _raw_touch_positions: Dictionary = {}
+var _raw_mouse_pos: Vector2 = Vector2.ZERO
+var _pending_kind: _TouchKind = _TouchKind.NONE
+var _pending_touch_index: int = -1
+var _pending_device: int = 0
+var _pending_press_pos: Vector2 = Vector2.ZERO
+
+var _joystick_active: bool = false
+var _joystick_kind: _TouchKind = _TouchKind.NONE
+var _joystick_touch_index: int = -1
+var _joystick_device: int = 0
+var _joystick_press_pos: Vector2 = Vector2.ZERO
+var _joystick_current_pos: Vector2 = Vector2.ZERO
+var _restoring_joystick: bool = false
+
 
 func _ready():
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Detect if running on a mobile OS
 	if OS.get_name() == "Android" or OS.get_name() == "iOS":
 		# Automatically toggle the mobile controls on GameManager
@@ -44,6 +68,10 @@ func _ready():
 
 	apply_performance_settings()
 	get_tree().node_added.connect(_on_node_added)
+	get_tree().scene_changed.connect(_on_scene_changed)
+	GameManager.pause.connect(_on_pause_changed)
+	for node in get_tree().root.find_children("*", "VirtualJoystick", true, false):
+		_hook_virtual_joystick(node as VirtualJoystick)
 
 
 ## Applies framerate and performance settings based on the current mobile mode
@@ -94,9 +122,12 @@ func _get_paced_fps() -> int:
 
 # --- Enemy light budget -------------------------------------------------------------
 
-## Every node entering the tree (pooled lasers re-enter on each shot): enemy lights join
-## the budget.
+## Every node entering the tree: VirtualJoysticks are hooked for reload persistence, and
+## enemy lights (including pooled lasers re-entering on each shot) join the light budget.
 func _on_node_added(node: Node) -> void:
+	if node is VirtualJoystick:
+		_hook_virtual_joystick(node as VirtualJoystick)
+		return
 	if not GameManager.mobile_mode_active or not node is PointLight2D:
 		return
 	var light: PointLight2D = node
@@ -124,7 +155,7 @@ func _belongs_to_budget(light: PointLight2D) -> bool:
 
 
 func _process(delta: float) -> void:
-	if _enemy_lights.is_empty():
+	if get_tree().paused or _enemy_lights.is_empty():
 		return
 	_budget_timer -= delta
 	if _budget_timer > 0.0:
@@ -172,3 +203,167 @@ func _view_center() -> Vector2:
 	if camera:
 		return camera.get_screen_center_position()
 	return get_viewport().get_visible_rect().size / 2.0
+
+
+# --- VirtualJoystick touch persistence across death reloads -------------------------
+
+func _hook_virtual_joystick(joystick: VirtualJoystick) -> void:
+	if joystick == null:
+		return
+	if not joystick.get_meta(META_JOYSTICK_HOOKED, false):
+		joystick.set_meta(META_JOYSTICK_HOOKED, true)
+		joystick.gui_input.connect(_on_joystick_gui_input.bind(joystick))
+		joystick.pressed.connect(_on_joystick_pressed)
+	if _joystick_active and GameManager.mobile_mode_active:
+		_restore_joystick_touch.call_deferred(joystick)
+
+
+func _on_joystick_gui_input(event: InputEvent, joystick: VirtualJoystick) -> void:
+	if _restoring_joystick:
+		return
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event
+		if touch.pressed:
+			_pending_kind = _TouchKind.SCREEN_TOUCH
+			_pending_touch_index = touch.index
+			_pending_device = touch.device
+			_pending_press_pos = _raw_touch_positions.get(
+				touch.index,
+				joystick.get_global_transform_with_canvas() * touch.position
+			)
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_pending_kind = _TouchKind.MOUSE_BUTTON
+			_pending_touch_index = -1
+			_pending_device = mb.device
+			_pending_press_pos = _raw_mouse_pos
+
+
+func _on_joystick_pressed() -> void:
+	if _restoring_joystick or _pending_kind == _TouchKind.NONE:
+		_pending_kind = _TouchKind.NONE
+		return
+	_joystick_active = true
+	_joystick_kind = _pending_kind
+	_joystick_touch_index = _pending_touch_index
+	_joystick_device = _pending_device
+	_joystick_press_pos = _pending_press_pos
+	_joystick_current_pos = _pending_press_pos
+	_pending_kind = _TouchKind.NONE
+
+
+func _input(event: InputEvent) -> void:
+	if _restoring_joystick:
+		return
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event
+		if touch.pressed:
+			_raw_touch_positions[touch.index] = touch.position
+		else:
+			_raw_touch_positions.erase(touch.index)
+			if _joystick_active and _joystick_kind == _TouchKind.SCREEN_TOUCH \
+					and touch.index == _joystick_touch_index:
+				_clear_joystick_state()
+	elif event is InputEventScreenDrag:
+		var drag: InputEventScreenDrag = event
+		_raw_touch_positions[drag.index] = drag.position
+		if _joystick_active and _joystick_kind == _TouchKind.SCREEN_TOUCH \
+				and drag.index == _joystick_touch_index:
+			_joystick_current_pos = drag.position
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_raw_mouse_pos = mb.position
+			elif _joystick_active and (_joystick_kind == _TouchKind.MOUSE_BUTTON \
+					or _joystick_device == InputEvent.DEVICE_ID_EMULATION):
+				_clear_joystick_state()
+	elif event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = event
+		_raw_mouse_pos = motion.position
+		if _joystick_active and _joystick_kind == _TouchKind.MOUSE_BUTTON:
+			_joystick_current_pos = motion.position
+
+
+func _restore_joystick_touch(joystick: VirtualJoystick) -> void:
+	if SceneTransition.is_transitioning():
+		while SceneTransition.is_transitioning():
+			await get_tree().process_frame
+	if not _joystick_active or not GameManager.mobile_mode_active or get_tree().paused:
+		return
+	if not is_instance_valid(joystick) or not joystick.is_inside_tree():
+		return
+	if not OS.has_feature("mobile") \
+			and (_joystick_kind == _TouchKind.MOUSE_BUTTON \
+			or _joystick_device == InputEvent.DEVICE_ID_EMULATION) \
+			and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_clear_joystick_state()
+		return
+	if not joystick.is_visible_in_tree():
+		return
+
+	var root: Window = get_tree().root
+	var kind: _TouchKind = _joystick_kind
+	var touch_index: int = _joystick_touch_index
+	var device: int = _joystick_device
+	var press_pos: Vector2 = _joystick_press_pos
+	var target_pos: Vector2 = _joystick_current_pos
+
+	_restoring_joystick = true
+	if kind == _TouchKind.SCREEN_TOUCH:
+		var touch_down := InputEventScreenTouch.new()
+		touch_down.index = touch_index
+		touch_down.pressed = true
+		touch_down.position = press_pos
+		touch_down.device = device
+		root.push_input(touch_down, true)
+
+		var drag := InputEventScreenDrag.new()
+		drag.index = touch_index
+		drag.position = target_pos
+		drag.relative = target_pos - press_pos
+		drag.device = device
+		root.push_input(drag, true)
+	elif kind == _TouchKind.MOUSE_BUTTON:
+		var mouse_down := InputEventMouseButton.new()
+		mouse_down.button_index = MOUSE_BUTTON_LEFT
+		mouse_down.button_mask = MOUSE_BUTTON_MASK_LEFT
+		mouse_down.pressed = true
+		mouse_down.position = press_pos
+		mouse_down.global_position = press_pos
+		mouse_down.device = device
+		root.push_input(mouse_down, true)
+
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = target_pos
+		motion.global_position = target_pos
+		motion.relative = target_pos - press_pos
+		motion.device = device
+		root.push_input(motion, true)
+	_restoring_joystick = false
+
+
+func _on_scene_changed() -> void:
+	var scene: Node = get_tree().current_scene
+	if scene != null and not scene.is_in_group(CursorManager.GAMEPLAY_GROUP):
+		_clear_joystick_state()
+
+
+func _on_pause_changed(is_paused: bool) -> void:
+	if is_paused:
+		_clear_joystick_state()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_raw_touch_positions.clear()
+		_clear_joystick_state()
+
+
+func _clear_joystick_state() -> void:
+	_pending_kind = _TouchKind.NONE
+	_joystick_active = false
+	_joystick_kind = _TouchKind.NONE
+	_joystick_touch_index = -1
