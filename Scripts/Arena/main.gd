@@ -45,7 +45,7 @@ func _place_arcade_start() -> void:
 		camera.position = start.position
 
 func _ready() -> void:
-	if GameManager.mobile_mode_active == true:
+	if GameManager.mobile_mode_active and not GameManager.ios_version:
 		main_light.hide()
 	else:
 		main_light.show()
