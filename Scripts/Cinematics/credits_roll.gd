@@ -54,7 +54,7 @@ Tipito
 Naboz
 NyokkiDNF
 
-## Testers
+## Game Testers
 NyokkiDNF
 
 ## Open Source Game Code
