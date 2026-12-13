@@ -54,6 +54,8 @@ Tipito
 Naboz
 NyokkiDNF
 
+## Testers
+NyokkiDNF
 
 ## Open Source Game Code
 GPLV3
