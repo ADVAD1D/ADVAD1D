@@ -156,6 +156,8 @@ func _play_track_from_path(track_path: String) -> void:
 	play()
 
 func _on_music_finished():
+	if is_fading:
+		return
 	call_deferred("play_next_shuffled_song")
 	
 func _on_scene_changed():
@@ -173,6 +175,12 @@ func _on_scene_changed():
 			_log_message(["Playing specific track: ", specific_song_path.get_file()])
 			
 	elif current_scene_path in no_music_scenes:
+		_unload_current_stream()
+		current_playing_arena_index = -1
+		return
+
+	elif get_tree().current_scene.has_method("is_arena_won") \
+			and get_tree().current_scene.is_arena_won():
 		_unload_current_stream()
 		current_playing_arena_index = -1
 		return
@@ -225,6 +233,7 @@ func fade_out_and_stop(duration: float):
 	
 	if _current_track_path == faded_track:
 		_unload_current_stream()
+		current_playing_arena_index = -1
 		# Back to the player's volume (0 dB would be louder than the volume slider's 100%)
 		volume_db = _song_db()
 	is_fading = false

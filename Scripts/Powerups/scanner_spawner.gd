@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://Scripts/Powerups/powerup_spawner_base.gd"
 ## Scanner powerup spawner (ScannerSpawner node in the arenas). The only powerup that
 ## doesn't come on a timer: every check_interval seconds (game time) it rolls a chance that
 ## grows from start_chance to max_chance over ramp_time seconds since the last drop, so it's
@@ -24,6 +24,7 @@ var _pickup: Node = null
 
 
 func _ready() -> void:
+	max_active_pickups = 1
 	add_to_group("powerup_spawners")
 	_until_roll = check_interval
 
@@ -36,6 +37,8 @@ func stop() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(_pickup) or _player_has_scanner():
 		_since_drop = 0.0
+		return
+	if not can_spawn_pickup():
 		return
 	_since_drop += delta
 	_until_roll -= delta
@@ -52,6 +55,8 @@ func get_chance() -> float:
 
 
 func _spawn() -> void:
+	if pickup_scene == null or spawn_locator == null or not can_spawn_pickup():
+		return
 	_since_drop = 0.0
 	spawn_locator.progress_ratio = randf()
 	var pickup_instance: Node2D = pickup_scene.instantiate()
@@ -59,6 +64,7 @@ func _spawn() -> void:
 	add_child(pickup_instance)
 	pickup_instance.global_position = spawn_locator.global_position
 	_pickup = pickup_instance
+	register_pickup(pickup_instance)
 	_log_message(["Scanner dropped at", pickup_instance.global_position])
 
 

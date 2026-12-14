@@ -39,6 +39,8 @@ signal timer_updated(time_left_string)
 @export_group("")
 
 @export var phase_cooldown_timer: float = 1.0 # = 1.0
+## Seconds to fade out the arena music when all phases are completed.
+@export var music_fade_out_duration: float = 2.0
 
 @export var wall_to_remove: StaticBody2D
 @export var sprite_to_remove: AnimatedSprite2D
@@ -421,6 +423,7 @@ func _win_arena() -> void:
 	phase_label.visible = true  # hidden during a boss fight
 	gray_scale_transition()
 	fade_out_time_bar()
+	MusicPlayer.fade_out_and_stop(music_fade_out_duration)
 	if GameManager.is_speedrun_running:
 		GameManager.stop_speedrun()
 	AchievementManager.complete_arena_run(GameManager.current_arena_index)

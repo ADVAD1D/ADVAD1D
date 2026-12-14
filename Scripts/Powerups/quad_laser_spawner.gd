@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://Scripts/Powerups/powerup_spawner_base.gd"
 ## Quad laser powerup spawner (arena 2, QuadLaserSpawner node). Arena 3's TripleShotSpawner
 ## uses it too (triple_shot_pickup.tscn / triple_shot.tscn, no shop upgrade).
 ##
@@ -33,6 +33,8 @@ func stop() -> void:
 
 
 func _on_timer_timeout() -> void:
+	if pickup_scene == null or spawn_locator == null or not can_spawn_pickup():
+		return
 	spawn_locator.progress_ratio = randf()
 	var spawn_position: Vector2 = spawn_locator.global_position
 
@@ -41,6 +43,7 @@ func _on_timer_timeout() -> void:
 
 	add_child(pickup_instance)
 	pickup_instance.global_position = spawn_position
+	register_pickup(pickup_instance)
 
 
 func _log_message(message) -> void:

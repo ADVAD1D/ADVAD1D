@@ -36,6 +36,7 @@ func _on_body_entered(body: Node2D):
 		call_deferred("_handle_pickup")
 
 func _handle_pickup():
+	remove_from_group("powerup_pickups")
 	if reward_scene:
 		var reward_instance = reward_scene.instantiate()
 		get_parent().add_child(reward_instance)

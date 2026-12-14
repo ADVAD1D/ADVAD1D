@@ -49,6 +49,7 @@ func _equip_shield(player_node):
 
 ## The spawn animation backwards: it shrinks away once collected, then frees itself.
 func _shrink_and_free() -> void:
+	remove_from_group("powerup_pickups")
 	set_deferred("monitoring", false)
 	if _spawn_tween:
 		_spawn_tween.kill()

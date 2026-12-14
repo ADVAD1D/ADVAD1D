@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://Scripts/Powerups/powerup_spawner_base.gd"
 
 @export var pickup_scene: PackedScene 
 @export var reward_scene: PackedScene 
@@ -14,6 +14,8 @@ extends Node2D
 @onready var timer = $Timer
 
 func _ready() -> void:
+	if _is_ally_saw_spawner() and max_active_pickups < 3:
+		max_active_pickups = 3
 	add_to_group("powerup_spawners")
 	timer.timeout.connect(_on_timer_timeout)
 	if not random_intervals.is_empty():
@@ -23,6 +25,12 @@ func _ready() -> void:
 	if interval != timer.wait_time:
 		timer.start(interval)
 
+func _is_ally_saw_spawner() -> bool:
+	if upgrade_stat == &"ally_saw":
+		return true
+	return reward_scene != null and "powerup1" in reward_scene.resource_path
+
+
 func _random_interval() -> float:
 	return ShopManager.get_powerup_interval(upgrade_stat, random_intervals.pick_random())
 
@@ -30,14 +38,16 @@ func stop() -> void:
 	timer.stop()
 
 func _on_timer_timeout():
-	spawn_locator.progress_ratio = randf()
-	var spawn_position = spawn_locator.global_position
+	if pickup_scene != null and spawn_locator != null and can_spawn_pickup():
+		spawn_locator.progress_ratio = randf()
+		var spawn_position = spawn_locator.global_position
 
-	var pickup_instance = pickup_scene.instantiate()
+		var pickup_instance = pickup_scene.instantiate()
 
-	pickup_instance.reward_scene = reward_scene
+		pickup_instance.reward_scene = reward_scene
 
-	add_child(pickup_instance)
-	pickup_instance.global_position = spawn_position
+		add_child(pickup_instance)
+		pickup_instance.global_position = spawn_position
+		register_pickup(pickup_instance)
 	if not random_intervals.is_empty() and not timer.is_stopped():
 		timer.start(_random_interval())
