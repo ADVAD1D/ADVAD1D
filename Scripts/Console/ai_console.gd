@@ -34,6 +34,10 @@ var back_scene: String = "res://Scenes/skin_selector.tscn"
 @export var achievement_codes: Dictionary = {
 	"6e9QhPsPapmHPv": &"death_arena_code",
 }
+## Secret code -> hidden scene path it launches via backdoor (case-sensitive, trimmed).
+@export var scene_codes: Dictionary = {
+	"A7VDxiY6TJEhQeH6EP": "res://Scenes/mental_control.tscn",
+}
 @export var code_accepted_reply: String = "ACCESS GRANTED. [wave]NEW SHIP UNLOCKED.[/wave]"
 @export var code_used_reply: String = "CODE ALREADY USED."
 ## Name shown before each reply.
@@ -68,6 +72,8 @@ var _arcade: ConsoleGame = null
 ## True while a command's output is printing: Enter is ignored until it ends. The field
 ## stays editable so the phone keyboard doesn't close between commands.
 var _busy: bool = false
+## True while a backdoor transmission is opening and transitioning to a secret scene.
+var _leaving_to_secret: bool = false
 
 @onready var close_button: TextureButton = %CloseButton
 @onready var chat_display: RichTextLabel = %ChatLog
@@ -119,6 +125,8 @@ func _center_frame() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
+		if _leaving_to_secret:
+			return
 		# Esc leaves a real-time game first, then the console
 		if _arcade != null:
 			_arcade.quit()
@@ -138,36 +146,76 @@ func send_message() -> void:
 	_busy = true
 	# What the player types is shown as plain text (no BBCode)
 	await add_message("You", SimTerminal.esc(text), COLOR_PLAYER)
-	await _respond(text)
+	var leaving: bool = await _respond(text)
+	if leaving or not is_inside_tree():
+		return
 	_busy = false
 	input_field.grab_focus()
 
 
 ## A running minigame first (it gets the raw text), then the secret codes (exact match),
 ## the minigame launchers, the shell commands and the predefined replies.
-func _respond(text: String) -> void:
+## Returns true when the console is leaving for a secret scene.
+func _respond(text: String) -> bool:
 	if games.is_active():
 		await _print_output(games.input(text))
 		_update_prompt()
-		return
+		return false
 	var code: String = text.strip_edges()
 	if achievement_codes.has(code):
 		await _reply(_run_code(code))
-		return
+		return false
+	if scene_codes.has(code):
+		await _launch_secret_transmission(String(scene_codes[code]))
+		return true
 	var args: PackedStringArray = _normalize(text).split(" ", false)
 	var game: String = games.find_game(args[0], terminal)
 	if ARCADE_GAMES.has(game):
 		await _run_arcade(game)
-		return
+		return false
 	if not game.is_empty():
 		await _print_output(games.start(game, args))
 		_update_prompt()
-		return
+		return false
 	if terminal.handles(args[0]):
 		await _print_output(terminal.run(args))
 		_update_prompt()
-		return
+		return false
 	await _reply(get_reply(text))
+	return false
+
+
+## Opens a covert backdoor in the terminal and transitions into the secret scene.
+func _launch_secret_transmission(scene_path: String) -> void:
+	_leaving_to_secret = true
+	input_field.release_focus()
+	input_field.editable = false
+	close_button.disabled = true
+	await _print_output([
+		"[color=#ffd36b][lb]::] %s[/color]" % SimTerminal.esc(
+			tr("Backdoor key accepted -> /dev/backdoor0 [UNLOCKED]")
+		),
+		0.45,
+		"[color=#7fd8d8][lb]::] %s[/color]" % SimTerminal.esc(
+			tr("Opening covert tunnel on ch-09...")
+		),
+		0.5,
+		"[color=#a2ffff][lb]::] %s[/color]" % SimTerminal.esc(
+			tr("Connecting to an external source...")
+		),
+		0.75,
+		"[color=#7dffb0][lb]OK] %s[/color]" % SimTerminal.esc(
+			tr("External handshake verified. Receiving secret communication...")
+		),
+		0.55,
+		"[color=#ff6b6b][lb]!] %s[/color]" % SimTerminal.esc(
+			tr("Simulator firewall bypassed. Hijacking feed...")
+		),
+		0.55,
+	])
+	if not is_inside_tree():
+		return
+	SceneTransition.change_scene_to_file(scene_path)
 
 
 ## Prints the game's intro, puts it over the log (hidden meanwhile, the input line off so
@@ -278,6 +326,8 @@ func _scroll_to_bottom() -> void:
 
 
 func _on_back_button_pressed() -> void:
+	if _leaving_to_secret:
+		return
 	SceneTransition.change_scene_to_file(back_scene)
 
 

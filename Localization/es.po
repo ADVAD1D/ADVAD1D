@@ -170,6 +170,22 @@ msgstr "¿Realmente quiere ayudar a un sistema diseñado para usar la fuerza en 
 msgid "We will shut it down now."
 msgstr "Nosotros lo apagaremos ahora."
 
+# Terminal backdoor (ai_console.gd -> mental_control.tscn)
+msgid "Backdoor key accepted -> /dev/backdoor0 [UNLOCKED]"
+msgstr "Clave backdoor aceptada -> /dev/backdoor0 [DESBLOQUEADO]"
+
+msgid "Opening covert tunnel on ch-09..."
+msgstr "Abriendo túnel encubierto en ch-09..."
+
+msgid "Connecting to an external source..."
+msgstr "Conectando con una fuente externa..."
+
+msgid "External handshake verified. Receiving secret communication..."
+msgstr "Enlace externo verificado. Recibiendo comunicación secreta..."
+
+msgid "Simulator firewall bypassed. Hijacking feed..."
+msgstr "Firewall del simulador vulnerado. Interceptando señal..."
+
 
 # --- Main menu, settings, pause --------------------------------------------------------
 
