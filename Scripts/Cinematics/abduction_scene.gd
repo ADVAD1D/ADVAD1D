@@ -26,19 +26,43 @@ extends Node2D
 ## printed itself, when it has a revealed signal like ascii_feed.gd).
 @export var dialogue_delay: float = 1.5
 @export var fade_out_duration: float = 1.5
+## Ask the player for their pilot name before the feed starts when none is saved yet.
+@export var ask_pilot_name_if_empty: bool = true
 
 ## The shared dialogue box script, by path, so it doesn't depend on the global class cache.
 const DialogueBox = preload("res://Scripts/UI/cinematic_dialogue.gd")
+const NamePrompt = preload("res://Scripts/UI/pilot_name_prompt.gd")
 
 var _finished: bool = false
+var _needs_name_prompt: bool = false
+var _prompt_open: bool = false
 
 @onready var illustration_sprite: Sprite2D = $Sprite2D
 @onready var dialogue: DialogueBox = $UILayer/Dialogue
+@onready var ui_layer: CanvasLayer = $UILayer
+@onready var crt_rect: ColorRect = get_node_or_null("UILayer/ColorRect")
+
+
+func _enter_tree() -> void:
+	_needs_name_prompt = ask_pilot_name_if_empty \
+			and GameManager.player_name.strip_edges().is_empty()
+	if _needs_name_prompt:
+		var feed_sprite: Node = get_node_or_null("Sprite2D")
+		if feed_sprite != null and "autostart" in feed_sprite:
+			feed_sprite.set("autostart", false)
 
 
 func _ready() -> void:
 	GameManager.can_pause = false
+	if is_instance_valid(crt_rect):
+		crt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dialogue.finished.connect(_finish)
+	if _needs_name_prompt:
+		await _show_name_prompt()
+		if _finished or not is_inside_tree():
+			return
+		if illustration_sprite.has_method("play"):
+			illustration_sprite.play()
 	if illustration_sprite.has_signal("revealed"):
 		await Signal(illustration_sprite, "revealed")
 	await get_tree().create_timer(dialogue_delay).timeout
@@ -46,7 +70,19 @@ func _ready() -> void:
 		dialogue.play(lines, speaker_name)
 
 
+func _show_name_prompt() -> void:
+	_prompt_open = true
+	var prompt: Control = NamePrompt.new()
+	ui_layer.add_child(prompt)
+	if is_instance_valid(crt_rect):
+		ui_layer.move_child(prompt, crt_rect.get_index())
+	await prompt.completed
+	_prompt_open = false
+
+
 func _input(event: InputEvent) -> void:
+	if _prompt_open:
+		return
 	if not _finished and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_finish()

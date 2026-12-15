@@ -13,6 +13,24 @@ msgid "COMMANDER"
 msgstr "COMANDANTE"
 
 # Abduction.tscn (abduction_scene.gd)
+msgid "SUBJECT IDENTIFICATION"
+msgstr "IDENTIFICACIÓN DEL SUJETO"
+
+msgid "What is your name, soldier?"
+msgstr "¿Cuál es tu nombre, soldado?"
+
+msgid "Enter your name..."
+msgstr "Escribe tu nombre..."
+
+msgid "CONFIRM"
+msgstr "CONFIRMAR"
+
+msgid "SKIP"
+msgstr "OMITIR"
+
+msgid "ENTER A NAME OR PRESS SKIP"
+msgstr "ESCRIBE UN NOMBRE O PULSA OMITIR"
+
 msgid "Welcome to the training program, soldier."
 msgstr "Bienvenido al programa de entrenamiento, soldado."
 
