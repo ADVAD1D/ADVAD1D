@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://bxkichke4oviv"]
+
+[ext_resource type="Script" uid="uid://danjosabpnv2n" path="res://Scripts/Enemies/machine_gun_enemy.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://r80k352ilvv5" path="res://Assets/Sprites/machinegun.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://drwkj4b838jx8" path="res://Scripts/Enemies/hitbox.gd" id="3_hitbox"]
+[ext_resource type="PackedScene" uid="uid://fcafgnv8sg0t" path="res://Scenes/Particles/enemy_ship_exp_particles.tscn" id="4_exp"]
+[ext_resource type="PackedScene" uid="uid://mvms73mx4k2i" path="res://Scenes/portal_animation.tscn" id="5_portal"]
+[ext_resource type="AudioStream" uid="uid://cyp3ijw40ky0n" path="res://Assets/Audio/laser_sound.wav" id="6_laser_sfx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(18, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 20)
+
+[sub_resource type="Gradient" id="Gradient_trail_init"]
+colors = PackedColorArray(1, 0.43481088, 0.36613947, 1, 1, 0, 0.3529412, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_trail_init"]
+gradient = SubResource("Gradient_trail_init")
+
+[sub_resource type="Gradient" id="Gradient_trail_ramp"]
+colors = PackedColorArray(1, 0.36778843, 0.3002166, 1, 0.82879096, 0, 0.012556447, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_trail_ramp"]
+gradient = SubResource("Gradient_trail_ramp")
+
+[sub_resource type="Curve" id="Curve_trail_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.99126637, 0.57303375), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_trail_scale"]
+curve = SubResource("Curve_trail_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trail"]
+particle_flag_disable_z = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 1.0
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+angle_min = 108.000015
+angle_max = 578.0
+radial_velocity_min = -2.2351742e-05
+radial_velocity_max = 16.449978
+gravity = Vector3(0, 0, 0)
+scale_min = 20.0
+scale_max = 30.0
+scale_curve = SubResource("CurveTexture_trail_scale")
+color_ramp = SubResource("GradientTexture1D_trail_ramp")
+color_initial_ramp = SubResource("GradientTexture1D_trail_init")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sep"]
+radius = 75.0
+
+[node name="MachineGunEnemy" type="CharacterBody2D" unique_id=2086839308 groups=["enemigos"]]
+z_index = 2
+scale = Vector2(2.5, 2.5)
+collision_layer = 265
+script = ExtResource("1_script")
+explosion_particles = ExtResource("4_exp")
+portal_scene = ExtResource("5_portal")
+metadata/_edit_group_ = true
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=352052842]
+script = ExtResource("3_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1699213030]
+z_index = 1
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_hitbox")
+debug_color = Color(0.998661, 0, 0.136085, 0.42)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=712737157]
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=996857820]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Muzzle" type="Marker2D" parent="." unique_id=812615054]
+position = Vector2(0, -21)
+
+[node name="ShootTimer" type="Timer" parent="." unique_id=1346200391]
+wait_time = 0.1
+one_shot = true
+
+[node name="EnemyLsrSound" type="AudioStreamPlayer2D" parent="." unique_id=142966934]
+stream = ExtResource("6_laser_sfx")
+volume_db = -18.32
+pitch_scale = 0.48
+bus = &"SFX"
+
+[node name="EngineTrail" type="GPUParticles2D" parent="." unique_id=827864617]
+position = Vector2(0, 20)
+amount = 10
+lifetime = 0.1
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_trail")
+
+[node name="SeparationArea" type="Area2D" parent="." unique_id=1829103843]
+collision_layer = 0
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SeparationArea" unique_id=1134622368]
+position = Vector2(0, 0.8)
+shape = SubResource("CircleShape2D_sep")
+debug_color = Color(0.904106, 0.000141889, 0.750942, 0.42)
+
+[connection signal="area_entered" from="Hitbox" to="Hitbox" method="_on_area_entered"]

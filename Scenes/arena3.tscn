@@ -33,6 +33,8 @@
 [ext_resource type="PackedScene" uid="uid://mjsfrhy7mt7v" path="res://Scenes/time_slow_pickup.tscn" id="42_jut3y"]
 [ext_resource type="PackedScene" uid="uid://cv6iiauo728sf" path="res://Scenes/laser_shield.tscn" id="42_nwwfm"]
 [ext_resource type="PackedScene" path="res://Scenes/time_slow.tscn" id="43_time_slow"]
+[ext_resource type="Script" uid="uid://dib5gyum8vvgy" path="res://Scripts/Enemies/machine_gun_spawner.gd" id="48_kmavh"]
+[ext_resource type="PackedScene" uid="uid://bxkichke4oviv" path="res://Scenes/Enemies/machine_gun_enemy.tscn" id="49_guykx"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/pause_menu.tscn" id="70_pausemenu"]
 [ext_resource type="PackedScene" path="res://Scenes/Enemies/gemela.tscn" id="80_gemela"]
 [ext_resource type="PackedScene" path="res://Scenes/Enemies/gemela_mini.tscn" id="81_gemela_mini"]
@@ -612,6 +614,13 @@ rotation = 0.9428196
 [node name="TriggerScene" parent="." unique_id=2123189546 instance=ExtResource("24_3pmx8")]
 position = Vector2(-15, 4436)
 target_scene_path = ExtResource("89_monitor")
+
+[node name="MachineGunSpawner" type="Node2D" parent="." unique_id=440854491 node_paths=PackedStringArray("player_node", "spawn_locator_node")]
+script = ExtResource("48_kmavh")
+enemy_scene = ExtResource("49_guykx")
+portal_scene = ExtResource("36_s8vy0")
+player_node = NodePath("../PlayerInstance")
+spawn_locator_node = NodePath("../EnemySpawnPath/EnemySpawnLocator")
 
 [connection signal="timeout" from="AsteroidSpawner/Timer" to="AsteroidSpawner" method="_on_timer_timeout"]
 [connection signal="area_entered" from="DeathZone" to="." method="_on_death_zone_area_entered"]
