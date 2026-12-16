@@ -8,6 +8,9 @@ extends Area2D
 @onready var spawn_time: float = 0.1
 @onready var metal_sound: AudioStreamPlayer2D = $BreakSound
 
+var last_impact_time: int = 0
+var _is_expired: bool = false
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void: 
 	duration_timer.timeout.connect(_on_timeout)
@@ -19,7 +22,13 @@ func _ready() -> void:
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	tween.tween_property(self, "scale", Vector2(1.5, 1.5), spawn_time)
 	
-func _on_timeout():
+func _on_timeout() -> void:
+	if _is_expired:
+		return
+	_is_expired = true
+	remove_from_group("player_shield")
+	if is_instance_valid(duration_timer):
+		duration_timer.stop()
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
 	hide()
@@ -35,10 +44,10 @@ func play_all(animation_name: String):
 	for sprite in animated_sprites:
 		if is_instance_valid(sprite):
 			sprite.play(animation_name)
-		
-var last_impact_time: int = 0
 
 func _on_area_entered(area: Area2D):
+	if _is_expired:
+		return
 	if area.is_in_group("enemy_laser"):
 		var current_time = Time.get_ticks_msec()
 		if current_time - last_impact_time > 50:
@@ -63,12 +72,16 @@ func _on_area_entered(area: Area2D):
 		Callable(area, "die_and_respawn").call_deferred()
 		
 func _spawn_laser_particles(spawn_pos: Vector2):
+	if not is_inside_tree() or get_parent() == null:
+		return
 	if laser_shield_particles:
 		var laser_shield_instance = laser_shield_particles.instantiate()
 		get_parent().add_sibling(laser_shield_instance)
 		laser_shield_instance.global_position = spawn_pos
 		
 func _spawn_break_particles(spawn_pos: Vector2):
+	if not is_inside_tree() or get_parent() == null:
+		return
 	var explosion = shield_break_particles.instantiate()
 	get_parent().add_sibling(explosion)
 	explosion.global_position = spawn_pos
