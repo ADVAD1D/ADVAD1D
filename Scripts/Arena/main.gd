@@ -1,5 +1,11 @@
 extends Node2D
 
+const MOBILE_LIT_ARENA_TEXTURES: Dictionary = {
+	0: "res://Assets/Sprites/gauntletdefinitivo5_lit.png",
+	1: "res://Assets/Sprites/arena2_lit.png",
+	2: "res://Assets/Sprites/arena3_lit.png",
+}
+
 @onready var player = $PlayerInstance
 @onready var crt_material: ShaderMaterial = $UILayer/ColorRect.material
 @onready var glitch_sound: AudioStreamPlayer2D = $GlitchSound
@@ -46,8 +52,8 @@ func _place_arcade_start() -> void:
 
 func _ready() -> void:
 	if GameManager.mobile_mode_active and not GameManager.ios_version:
-		main_light.hide()
-	else:
+		_apply_mobile_baked_lighting()
+	elif is_instance_valid(main_light):
 		main_light.show()
 	# Update deaths counter label in pause menu
 	if is_instance_valid(skull_icon_label):
@@ -114,6 +120,20 @@ func _ready() -> void:
 		GameManager.is_glitch_sound = false
 		
 	GameManager.unfreeze_frame()
+
+## Swaps the arena background to its pre-lit mobile sprite (loaded on demand so desktop never
+## keeps mobile textures in RAM) and frees MainLight2D along with its 5 child PointLight2D nodes.
+func _apply_mobile_baked_lighting() -> void:
+	var bg: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	var lit_path: String = MOBILE_LIT_ARENA_TEXTURES.get(arena_index, "")
+	if bg != null and not lit_path.is_empty():
+		var lit_texture: Texture2D = ResourceLoader.load(lit_path, "Texture2D") as Texture2D
+		if lit_texture != null:
+			bg.texture = lit_texture
+	if is_instance_valid(main_light):
+		main_light.hide()
+		main_light.queue_free()
+
 
 ## True once every phase is cleared, also after a reload (the arena stays grey). Arcade mode
 ## has no last phase. The time slow reads it too, so it doesn't hand the colour back.

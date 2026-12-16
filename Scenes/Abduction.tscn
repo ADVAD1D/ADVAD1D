@@ -57,6 +57,7 @@ shader_parameter/ripple_speed = 180.0
 shader_parameter/ripple_rings = 3.0
 shader_parameter/ripple_spacing = 24.0
 shader_parameter/ripple_life = 3.2
+shader_parameter/transparent_background = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_feed"]
 shader = ExtResource("2_feedshader")
