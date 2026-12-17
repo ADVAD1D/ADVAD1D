@@ -63,6 +63,7 @@ const WEBSITE_LIT_GLOW: Color = Color(0.0, 1.0, 1.0, 0.5)
 var is_scrolling: bool = true
 var feedback_tween: Tween
 var feedback_label_lifetime: float = 2.0
+var _reset_save_popup: ResetSaveConfirmPopup = null
 
 var original_positions = {}
 
@@ -163,6 +164,7 @@ func _setup_buttons() -> void:
 		settings_panel.credits_requested.connect(func():
 			SceneTransition.change_scene_to_file(credits_roll_path)
 		)
+		settings_panel.reset_save_requested.connect(_open_reset_save_confirm)
 
 	if has_node("AchievementsButton"):
 		var achievements_btn = get_node("AchievementsButton")
@@ -469,6 +471,8 @@ func _process(delta: float) -> void:
 		animated_background.position.y -= scroll_speed * delta
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_reset_save_popup):
+		return
 	# A click/touch outside an open popup (mode picker, settings) only closes it
 	if _is_press(event):
 		var point: Vector2 = event.position
@@ -527,6 +531,61 @@ func show_feedback_label(is_relative: bool):
 	feedback_tween = create_tween()
 	feedback_tween.tween_interval(feedback_label_lifetime)
 	feedback_tween.tween_property(target_label, "modulate:a", 0.0, 0.5)
+
+
+func _open_reset_save_confirm() -> void:
+	if is_instance_valid(_reset_save_popup):
+		return
+	_hide_settings_panel()
+	var popup := ResetSaveConfirmPopup.new()
+	_reset_save_popup = popup
+	var ui_layer: Node = get_node_or_null("UILayer")
+	var crt_rect: Node = ui_layer.get_node_or_null("ColorRect") if ui_layer else null
+	if ui_layer != null:
+		ui_layer.add_child(popup)
+		if crt_rect != null:
+			ui_layer.move_child(popup, crt_rect.get_index())
+	else:
+		add_child(popup)
+	popup.finished.connect(_on_reset_save_confirm_finished)
+
+
+func _on_reset_save_confirm_finished(did_confirm: bool) -> void:
+	_reset_save_popup = null
+	if not did_confirm:
+		return
+	GameManager.reset_save_progress()
+	# Rebuild arcade arena picker state so locked arenas disappear immediately
+	if is_instance_valid(arena_picker):
+		arena_picker.queue_free()
+		arena_picker = null
+		arena_buttons.clear()
+	_show_reset_feedback()
+
+
+func _show_reset_feedback() -> void:
+	var ui_layer: Node = get_node_or_null("UILayer")
+	var crt_rect: Node = ui_layer.get_node_or_null("ColorRect") if ui_layer else null
+	var banner := Label.new()
+	banner.text = tr("SAVE DATA DELETED")
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	banner.offset_top = -34.0
+	banner.offset_bottom = -12.0
+	if is_instance_valid(global_label) and global_label.label_settings != null:
+		banner.label_settings = global_label.label_settings
+	if ui_layer != null:
+		ui_layer.add_child(banner)
+		if crt_rect != null:
+			ui_layer.move_child(banner, crt_rect.get_index())
+	else:
+		add_child(banner)
+	var tween: Tween = banner.create_tween()
+	tween.tween_interval(feedback_label_lifetime)
+	tween.tween_property(banner, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(banner.queue_free)
 
 func _on_scroll_timer_timeout() -> void:
 	is_scrolling = false

@@ -319,9 +319,12 @@ func _set_record(arena: int, score: Variant, phase: Variant) -> void:
 	}
 
 
-## Clears the records (debug).
+## Clears arcade records and last selected arena.
 func reset_records() -> void:
 	records.clear()
+	arena_index = 0
+	last_results = {}
+	_summary_shown = false
 	save_records()
 
 

@@ -225,6 +225,25 @@ msgstr "ajustes"
 msgid "quit"
 msgstr "salir"
 
+msgid "DELETE SAVE DATA?"
+msgstr "¿BORRAR DATOS DE PARTIDA?"
+
+msgid ""
+"This will erase your progress, records, diamonds, shop items, achievements and pilot name.\n"
+"Settings will be kept. Are you sure?"
+msgstr ""
+"Se borrará tu progreso, récords, diamantes, compras de tienda, logros y nombre de piloto.\n"
+"Se conservarán tus ajustes. ¿Estás seguro?"
+
+msgid "CANCEL"
+msgstr "CANCELAR"
+
+msgid "DELETE"
+msgstr "BORRAR"
+
+msgid "SAVE DATA DELETED"
+msgstr "DATOS DE PARTIDA BORRADOS"
+
 # --- HUD -------------------------------------------------------------------------------
 
 msgid "PHASE"

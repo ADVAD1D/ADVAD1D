@@ -16,6 +16,8 @@ signal controls_changed(is_relative: bool)
 signal special_thanks_requested
 ## The credits button was pressed (the main menu opens the credits roll).
 signal credits_requested
+## The trash/reset-save button was pressed (the main menu opens the confirmation modal).
+signal reset_save_requested
 
 ## Played when the mouse enters a button.
 @export var hover_sound: AudioStream
@@ -25,6 +27,8 @@ signal credits_requested
 @export var show_special_thanks: bool = true
 ## Shows the credits button (hidden in the pause menu: it would leave the run).
 @export var show_credits: bool = true
+## Shows the reset-save trash button (hidden in the pause menu so a live run isn't wiped).
+@export var show_reset_save: bool = true
 ## The speedrun timer only starts with a run, so mid-run (pause menu) the toggle is locked.
 @export var allow_speedrun_toggle: bool = true
 
@@ -45,6 +49,7 @@ var _toggle_player: AudioStreamPlayer
 ## the movement keys, left click = Shoot and right click = dash (player.gd). Locked and
 ## dimmed in mobile mode.
 @onready var mouse_button: TextureButton = get_node_or_null("MouseButton")
+@onready var reset_save_button: TextureButton = get_node_or_null("ResetSaveButton")
 
 ## language -> [normal, hover] textures of the language button.
 const LANGUAGE_TEXTURES: Dictionary = {
@@ -117,6 +122,13 @@ func _ready() -> void:
 		credits_button.pressed.connect(func():
 			_play_toggle()
 			credits_requested.emit()
+		)
+
+	if reset_save_button:
+		reset_save_button.visible = show_reset_save
+		reset_save_button.pressed.connect(func():
+			_play_toggle()
+			reset_save_requested.emit()
 		)
 
 	if mouse_button:

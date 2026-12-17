@@ -509,6 +509,33 @@ func reset_game_state():
 	post_boss_phases = false
 	reset_score()
 
+
+## Wipes all saved player progress (pilot name, deaths, visited arenas, arcade records,
+## diamonds, shop purchases/upgrades, achievements and equipped ship/colours) while
+## preserving user preferences (language, audio volume, controls, shaders and mobile layout).
+func reset_save_progress() -> void:
+	ShopManager.reset_progress()
+	AchievementManager.reset_progress()
+	CurrencyManager.reset_wallet()
+	ArcadeManager.reset_records()
+
+	SkinManager.load_equipped_ship(0)
+	SkinManager.load_ship_colors(
+		SkinManager.PALETTE.default_color1,
+		SkinManager.PALETTE.default_color2
+	)
+	SkinManager.ship_selection_changed.emit(SkinManager.get_selected_ship_data())
+	SkinManager.ship_colors_changed.emit()
+
+	player_name = ""
+	deaths_count = 0
+	visited_arenas = [0]
+	reset_game_state()
+	reset_speedrun()
+	save_deaths_count()
+	save_data()
+	_log_message("Game Manager: Save progress cleared (settings preserved)")
+
 var _transition_layer: CanvasLayer
 var _transition_rect: TextureRect
 
