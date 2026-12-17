@@ -278,7 +278,7 @@ offset_left = 383.0
 offset_top = 246.0
 offset_right = 488.0
 offset_bottom = 269.0
-text = "ANGELUS11 - 2027"
+text = "BLUE ANGEL - 2027"
 label_settings = SubResource("LabelSettings_t1dhk")
 
 [node name="VersionLabel" type="Label" parent="." unique_id=1499426968]

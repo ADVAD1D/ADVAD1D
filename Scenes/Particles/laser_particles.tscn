@@ -62,14 +62,14 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_f7")
 }],
-"loop": false,
+"loop": 0,
 "name": &"impact",
 "speed": 24.0
 }]
 
 [node name="LaserImpactSprite" type="AnimatedSprite2D" unique_id=1334508096]
 texture_filter = 1
-scale = Vector2(3.2, 3.2)
+scale = Vector2(2.5, 2.5)
 sprite_frames = SubResource("SpriteFrames_impact")
 animation = &"impact"
 script = ExtResource("2_3rj2p")
