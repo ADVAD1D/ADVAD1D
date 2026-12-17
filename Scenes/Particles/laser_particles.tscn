@@ -1,29 +1,77 @@
 [gd_scene format=3 uid="uid://dohhwkxxtna34"]
 
-[ext_resource type="Texture2D" uid="uid://c4nc6xv4hc424" path="res://Assets/Sprites/shoot.png" id="1_bwm2k"]
+[ext_resource type="Texture2D" uid="uid://vpneb67y4dv8" path="res://Assets/Sprites/Particles/laser_impact_sheet.png" id="1_sheet"]
 [ext_resource type="Script" uid="uid://buu2wviubuh2m" path="res://Scripts/Particles/laser_particles.gd" id="2_3rj2p"]
 
-[sub_resource type="Gradient" id="Gradient_xx037"]
-colors = PackedColorArray(0.236528, 0.879723, 1, 1, 1, 1, 1, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="Gradient" id="Gradient_bwm2k"]
-offsets = PackedFloat32Array(0, 0.975524, 1)
-colors = PackedColorArray(0, 0.833333, 1, 1, 0.314206, 0.779662, 1, 1, 8.08597e-06, 0.976427, 0.917715, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 64, 64)
 
-[node name="GPUParticles2D" type="CPUParticles2D" unique_id=1334508096]
-emitting = false
-amount = 15
-texture = ExtResource("1_bwm2k")
-one_shot = true
-explosiveness = 1.0
-fixed_fps = 30
-draw_order = 1
-spread = 180.0
-gravity = Vector2(0, 98)
-initial_velocity_min = 60.0
-initial_velocity_max = 120.0
-color_ramp = SubResource("Gradient_xx037")
-color_initial_ramp = SubResource("Gradient_bwm2k")
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6"]
+atlas = ExtResource("1_sheet")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f7"]
+atlas = ExtResource("1_sheet")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_impact"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f7")
+}],
+"loop": false,
+"name": &"impact",
+"speed": 24.0
+}]
+
+[node name="LaserImpactSprite" type="AnimatedSprite2D" unique_id=1334508096]
+texture_filter = 1
+scale = Vector2(3.2, 3.2)
+sprite_frames = SubResource("SpriteFrames_impact")
+animation = &"impact"
 script = ExtResource("2_3rj2p")
 
-[connection signal="finished" from="." to="." method="_on_finished"]
+[connection signal="animation_finished" from="." to="." method="_on_animation_finished"]
