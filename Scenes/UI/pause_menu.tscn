@@ -1,19 +1,44 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bb1fgjelw8vit"]
 
-[ext_resource type="Script" path="res://Scripts/UI/pause_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ddfh71a7pcnjs" path="res://Scripts/UI/pause_menu.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://brqe7mn55rnpq" path="res://Assets/Fonts/Kenney Pixel.ttf" id="2_font"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/settings_panel.tscn" id="3_settings"]
 [ext_resource type="Texture2D" uid="uid://mxxth36bpaa3" path="res://Assets/Sprites/skull_icon.png" id="4_skull"]
 [ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="5_crt"]
 [ext_resource type="AudioStream" uid="uid://cymml2savhmwu" path="res://Assets/Audio/344297__musiclegends__blip_select46.wav" id="6_blip"]
 [ext_resource type="AudioStream" uid="uid://e74mglwo351x" path="res://Assets/Audio/610282__brickdeveloper171__activate-2.wav" id="7_select"]
-[ext_resource type="Script" path="res://Scripts/UI/pause_feed_overlay.gd" id="8_feed"]
+[ext_resource type="Script" uid="uid://xr121t6n3qn7" path="res://Scripts/UI/pause_feed_overlay.gd" id="8_feed"]
 [ext_resource type="Shader" uid="uid://d0cke751bkug8" path="res://Shaders/feed_waves.gdshader" id="9_waves"]
 [ext_resource type="Texture2D" uid="uid://br8ay7ah4nj05" path="res://Assets/Sprites/Feed/ascii_glyphs.png" id="10_glyphs"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
+shader = ExtResource("9_waves")
+shader_parameter/glyphs = ExtResource("10_glyphs")
+shader_parameter/cell_size = Vector2(4, 6)
+shader_parameter/pixel_size = 1.5
+shader_parameter/wave_color = Color(0, 1, 1, 1)
+shader_parameter/brightness = 0.2
+shader_parameter/row_spacing = 2.0
+shader_parameter/line_phase = 0.7
+shader_parameter/speed = 1.0
+shader_parameter/frame_rate = 12.0
+shader_parameter/view_height = 27.0
+shader_parameter/ripple_center = Vector2(0, 0)
+shader_parameter/ripple_time = -1.0
+shader_parameter/ripple_speed = 180.0
+shader_parameter/ripple_rings = 3.0
+shader_parameter/ripple_spacing = 24.0
+shader_parameter/ripple_life = 3.2
+shader_parameter/transparent_background = true
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plate"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
 [sub_resource type="LabelSettings" id="LabelSettings_header"]
 font = ExtResource("2_font")
-font_size = 16
 font_color = Color(0.25, 0.643, 0.957, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_arrow"]
@@ -22,12 +47,6 @@ font_size = 28
 font_color = Color(0.635, 1, 1, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_item"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plate"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_skull"]
 font = ExtResource("2_font")
@@ -61,22 +80,13 @@ shader_parameter/vignette_intensity = 0.3
 shader_parameter/vignette_opacity = 0.800000038
 shader_parameter/low_quality = false
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
-shader = ExtResource("9_waves")
-shader_parameter/glyphs = ExtResource("10_glyphs")
-shader_parameter/pixel_size = 1.5
-shader_parameter/wave_color = Color(0, 1, 1, 1)
-shader_parameter/brightness = 0.2
-shader_parameter/view_height = 27.0
-shader_parameter/transparent_background = true
-
-[node name="PauseMenu" type="CanvasLayer"]
+[node name="PauseMenu" type="CanvasLayer" unique_id=1398190522]
 process_mode = 3
 layer = 5
 visible = false
 script = ExtResource("1_script")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=2028553877]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -84,7 +94,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dim" type="ColorRect" parent="Root"]
+[node name="Dim" type="ColorRect" parent="Root" unique_id=2037325521]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -93,7 +103,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0.06, 0.075, 0.68)
 
-[node name="FeedOverlay" type="Control" parent="Root"]
+[node name="FeedOverlay" type="Control" parent="Root" unique_id=1213479684]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -103,7 +113,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_feed")
 
-[node name="Sea" type="ColorRect" parent="Root/FeedOverlay"]
+[node name="Sea" type="ColorRect" parent="Root/FeedOverlay" unique_id=1491072106]
 material = SubResource("ShaderMaterial_sea")
 layout_mode = 1
 anchors_preset = 10
@@ -115,7 +125,7 @@ offset_bottom = 64.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Center" type="CenterContainer" parent="Root"]
+[node name="Center" type="CenterContainer" parent="Root" unique_id=1822425565]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -124,108 +134,108 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Layout" type="HBoxContainer" parent="Root/Center"]
+[node name="Layout" type="HBoxContainer" parent="Root/Center" unique_id=1217746240]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="MenuPlate" type="PanelContainer" parent="Root/Center/Layout"]
+[node name="MenuPlate" type="PanelContainer" parent="Root/Center/Layout" unique_id=1155092556]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_plate")
 
-[node name="Menu" type="VBoxContainer" parent="Root/Center/Layout/MenuPlate"]
+[node name="Menu" type="VBoxContainer" parent="Root/Center/Layout/MenuPlate" unique_id=2040513986]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="Label" parent="Root/Center/Layout/MenuPlate/Menu"]
+[node name="Header" type="Label" parent="Root/Center/Layout/MenuPlate/Menu" unique_id=1737558025]
 unique_name_in_owner = true
 layout_mode = 2
 text = "advad@sim:~$ pause"
 label_settings = SubResource("LabelSettings_header")
 
-[node name="ResumeRow" type="HBoxContainer" parent="Root/Center/Layout/MenuPlate/Menu"]
+[node name="ResumeRow" type="HBoxContainer" parent="Root/Center/Layout/MenuPlate/Menu" unique_id=1450564629]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Arrow" type="Label" parent="Root/Center/Layout/MenuPlate/Menu/ResumeRow"]
+[node name="Arrow" type="Label" parent="Root/Center/Layout/MenuPlate/Menu/ResumeRow" unique_id=339647592]
 layout_mode = 2
 text = ">"
 label_settings = SubResource("LabelSettings_arrow")
 
-[node name="ResumeButton" type="Button" parent="Root/Center/Layout/MenuPlate/Menu/ResumeRow"]
+[node name="ResumeButton" type="Button" parent="Root/Center/Layout/MenuPlate/Menu/ResumeRow" unique_id=1965313871]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.56, 0.58, 1)
-theme_override_colors/font_hover_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.635, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.635, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_item")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
 text = "resume"
 alignment = 0
 
-[node name="SettingsRow" type="HBoxContainer" parent="Root/Center/Layout/MenuPlate/Menu"]
+[node name="SettingsRow" type="HBoxContainer" parent="Root/Center/Layout/MenuPlate/Menu" unique_id=1584260274]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Arrow" type="Label" parent="Root/Center/Layout/MenuPlate/Menu/SettingsRow"]
+[node name="Arrow" type="Label" parent="Root/Center/Layout/MenuPlate/Menu/SettingsRow" unique_id=377389470]
 layout_mode = 2
 text = ">"
 label_settings = SubResource("LabelSettings_arrow")
 
-[node name="SettingsButton" type="Button" parent="Root/Center/Layout/MenuPlate/Menu/SettingsRow"]
+[node name="SettingsButton" type="Button" parent="Root/Center/Layout/MenuPlate/Menu/SettingsRow" unique_id=1482963791]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.56, 0.58, 1)
-theme_override_colors/font_hover_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.635, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.635, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_item")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
 text = "settings"
 alignment = 0
 
-[node name="QuitRow" type="HBoxContainer" parent="Root/Center/Layout/MenuPlate/Menu"]
+[node name="QuitRow" type="HBoxContainer" parent="Root/Center/Layout/MenuPlate/Menu" unique_id=208265576]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Arrow" type="Label" parent="Root/Center/Layout/MenuPlate/Menu/QuitRow"]
+[node name="Arrow" type="Label" parent="Root/Center/Layout/MenuPlate/Menu/QuitRow" unique_id=1692288915]
 layout_mode = 2
 text = ">"
 label_settings = SubResource("LabelSettings_arrow")
 
-[node name="QuitButton" type="Button" parent="Root/Center/Layout/MenuPlate/Menu/QuitRow"]
+[node name="QuitButton" type="Button" parent="Root/Center/Layout/MenuPlate/Menu/QuitRow" unique_id=88695447]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.56, 0.58, 1)
-theme_override_colors/font_hover_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.635, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.635, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.635, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_item")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
 text = "quit"
 alignment = 0
 
-[node name="SettingsPanel" parent="Root/Center/Layout" instance=ExtResource("3_settings")]
+[node name="SettingsPanel" parent="Root/Center/Layout" unique_id=719107207 instance=ExtResource("3_settings")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -235,12 +245,12 @@ show_credits = false
 show_reset_save = false
 allow_speedrun_toggle = false
 
-[node name="skullIcon" type="Sprite2D" parent="."]
+[node name="skullIcon" type="Sprite2D" parent="." unique_id=393774169]
 position = Vector2(44.000004, 223.00002)
 scale = Vector2(2.2729185, 2.2729185)
 texture = ExtResource("4_skull")
 
-[node name="Label" type="Label" parent="skullIcon"]
+[node name="Label" type="Label" parent="skullIcon" unique_id=201166634]
 offset_left = 7.919334
 offset_top = -4.3996305
 offset_right = 47.919334
@@ -249,7 +259,7 @@ scale = Vector2(0.45356488, 0.45356488)
 text = "0"
 label_settings = SubResource("LabelSettings_skull")
 
-[node name="CRT" type="ColorRect" parent="."]
+[node name="CRT" type="ColorRect" parent="." unique_id=1258309]
 material = SubResource("ShaderMaterial_crt")
 anchors_preset = 15
 anchor_right = 1.0
@@ -262,11 +272,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="HoverSound" type="AudioStreamPlayer" parent="."]
+[node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=1259514914]
 stream = ExtResource("6_blip")
 pitch_scale = 0.5
 bus = &"SFX"
 
-[node name="SelectSound" type="AudioStreamPlayer" parent="."]
+[node name="SelectSound" type="AudioStreamPlayer" parent="." unique_id=1432168418]
 stream = ExtResource("7_select")
 bus = &"SFX"

@@ -37,7 +37,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/time_slow.tscn" id="43_time_slow"]
 [ext_resource type="Shader" uid="uid://dlmbsna58ilhl" path="res://Shaders/background_clouds.gdshader" id="46_clouds"]
 [ext_resource type="Script" uid="uid://c2lyghocuamhf" path="res://Scripts/Arena/background_waves.gd" id="47_clouds_script"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/pause_menu.tscn" id="70_pausemenu"]
+[ext_resource type="PackedScene" uid="uid://bb1fgjelw8vit" path="res://Scenes/UI/pause_menu.tscn" id="70_pausemenu"]
 [ext_resource type="Script" uid="uid://dlovhrfvxr6dm" path="res://Scripts/Powerups/scanner_spawner.gd" id="90_scanner_spawner"]
 [ext_resource type="PackedScene" path="res://Scenes/scanner_pickup.tscn" id="91_scanner_pickup"]
 [ext_resource type="PackedScene" path="res://Scenes/scanner.tscn" id="92_scanner"]
