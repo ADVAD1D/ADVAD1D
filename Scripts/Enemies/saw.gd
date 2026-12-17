@@ -26,6 +26,8 @@ const BOSS_STEER_ZONE: float = 150.0
 const BOSS_PUSH_STRENGTH: float = 1.5
 const EXPLOSION_SOUND: PackedScene = preload(
 		"res://Assets/Audio/AudioScenes/saw_explosion_sound.tscn")
+const MOBILE_LIT_TEXTURE_PATH: String = "res://Assets/Sprites/saw1_lit.png"
+static var _mobile_lit_texture: Texture2D
 
 signal died
 
@@ -44,6 +46,10 @@ func setup(config: Dictionary):
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
+	# Mobile only: swap to pre-lit sprite (before ArenaEnemySkin recolors it) and free PointLight2D.
+	# PC keeps saw1.png + live PointLight2D completely untouched.
+	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+		_apply_mobile_baked_light()
 	# The arena's enemy colour (sprite, trail and light)
 	ArenaEnemySkin.apply(self)
 	rotation_speed = randf_range(1400.0, 1600.0)
@@ -60,6 +66,20 @@ func _ready() -> void:
 	if GameManager.mobile_mode_active:
 		if has_node("Trail"):
 			trail.lifetime = 0.2
+
+
+func _apply_mobile_baked_light() -> void:
+	if _mobile_lit_texture == null:
+		_mobile_lit_texture = ResourceLoader.load(
+				MOBILE_LIT_TEXTURE_PATH, "Texture2D") as Texture2D
+	var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	if _mobile_lit_texture != null and sprite != null:
+		sprite.texture = _mobile_lit_texture
+	var light: PointLight2D = get_node_or_null("PointLight2D") as PointLight2D
+	if is_instance_valid(light):
+		light.enabled = false
+		light.hide()
+		light.queue_free()
 
 func _physics_process(delta: float) -> void:
 	rotation_degrees += rotation_speed * delta

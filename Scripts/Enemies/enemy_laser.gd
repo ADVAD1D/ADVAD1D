@@ -4,6 +4,9 @@ extends Area2D
 ## it is activated and deactivated, hiding and disabling its physics/collision processing 
 ## until it is needed again, drastically saving CPU overhead.
 
+const MOBILE_LIT_TEXTURE_PATH: String = "res://Assets/Sprites/enemy_laser_lit.png"
+static var _mobile_lit_texture: Texture2D
+
 @export var speed = 1400
 @export var enemy_laser_particles: PackedScene
 var direction = Vector2.ZERO
@@ -11,6 +14,7 @@ var is_active: bool = false
 ## The enemy that fired it (set by ship_enemy after acquire; null for others). Lets a
 ## ship hit by its own laser, deflected by the player's shield, count for an achievement.
 var shooter: Node = null
+var _mobile_lit_applied: bool = false
 
 ## Wakes up the laser from the pool. Resets its position, direction, and colors,
 ## and turns on its physics processing and collision monitoring.
@@ -24,8 +28,13 @@ func activate(spawn_position: Vector2, start_direction: Vector2) -> void:
 	# anterior (el color de la arena lo pone ArenaEnemySkin justo debajo)
 	if has_node("Sprite2D"):
 		get_node("Sprite2D").material = null
-	if has_node("PointLight2D"):
-		get_node("PointLight2D").color = Color.WHITE
+	# Mobile only: swap to pre-lit sprite (before ArenaEnemySkin) and free PointLight2D.
+	# PC keeps enemy_laser.png + live PointLight2D completely untouched.
+	if not _mobile_lit_applied and (GameManager.mobile_mode_active or OS.has_feature("mobile")):
+		_apply_mobile_baked_light()
+	var light: PointLight2D = get_node_or_null("PointLight2D") as PointLight2D
+	if is_instance_valid(light) and not light.is_queued_for_deletion():
+		light.color = Color.WHITE
 	# The arena's enemy colour (pooled lasers move between arenas; arena 3 = original red)
 	ArenaEnemySkin.apply(self)
 
@@ -62,13 +71,34 @@ func _ready() -> void:
 	_ray_query.collide_with_areas = false
 	_ray_query.collision_mask = 1
 	
-	# OPTIMIZATION: Disable PointLight2D shadows and force nearest filtering on mobile/web.
-	# Prevents massive GPU fill-rate drops during bullet-hell phases.
-	if GameManager.mobile_mode_active or OS.has_feature("mobile") or OS.has_feature("web") or GameManager.force_web_mode:
+	# OPTIMIZATION: Disable PointLight2D shadows and force nearest filtering on web.
+	# Mobile swaps to enemy_laser_lit*.png and frees PointLight2D completely.
+	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+		_apply_mobile_baked_light()
+	elif OS.has_feature("web") or GameManager.force_web_mode:
 		var light = get_node_or_null("PointLight2D")
 		if light:
 			light.shadow_enabled = false
 			light.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func _apply_mobile_baked_light() -> void:
+	if _mobile_lit_applied:
+		return
+	_mobile_lit_applied = true
+	if _mobile_lit_texture == null:
+		_mobile_lit_texture = ResourceLoader.load(
+				MOBILE_LIT_TEXTURE_PATH, "Texture2D") as Texture2D
+	var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	if _mobile_lit_texture != null and sprite != null:
+		if sprite.has_meta(ArenaEnemySkin.META_ORIGINAL):
+			sprite.remove_meta(ArenaEnemySkin.META_ORIGINAL)
+		sprite.texture = _mobile_lit_texture
+	var light: PointLight2D = get_node_or_null("PointLight2D") as PointLight2D
+	if is_instance_valid(light):
+		light.enabled = false
+		light.hide()
+		light.queue_free()
 
 ## Raycasts the current->next segment so fast bullets can't tunnel through the
 ## thin arena walls (StaticBody2D, which Area2D never physically stops against).

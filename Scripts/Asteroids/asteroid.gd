@@ -1,5 +1,8 @@
 extends Area2D
 
+const MOBILE_LIT_TEXTURE_PATH: String = "res://Assets/Sprites/Asteroidbad_lit.png"
+static var _mobile_lit_texture: Texture2D
+
 var speed: float
 var direction: Vector2
 var speed_multiplier: float = 1.0
@@ -12,12 +15,29 @@ var speed_asteroids: float
 var _exploded: bool = false
 
 func _ready() -> void:
+	# Mobile only: swap to pre-lit sprite and free PointLight2D; PC stays untouched.
+	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+		_apply_mobile_baked_light()
 	speed = randf_range(500.0, 1000.0) * speed_multiplier
 	speed_asteroids = randf_range(150.0, 300.0)
 	scale = Vector2.ZERO
 	var tween = create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	tween.tween_property(self, "scale", Vector2(1.5, 1.5), 0.2)
+
+
+func _apply_mobile_baked_light() -> void:
+	if _mobile_lit_texture == null:
+		_mobile_lit_texture = ResourceLoader.load(
+				MOBILE_LIT_TEXTURE_PATH, "Texture2D") as Texture2D
+	var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	if _mobile_lit_texture != null and sprite != null:
+		sprite.texture = _mobile_lit_texture
+	var light: PointLight2D = get_node_or_null("PointLight2D") as PointLight2D
+	if is_instance_valid(light):
+		light.enabled = false
+		light.hide()
+		light.queue_free()
 	
 func start(target_position):
 	direction = (target_position - position).normalized()

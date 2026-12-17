@@ -16,7 +16,9 @@ extends RefCounted
 const TEXTURES: Array[String] = [
 	"res://Assets/Sprites/ship_enemy.png",
 	"res://Assets/Sprites/saw1.png",
+	"res://Assets/Sprites/saw1_lit.png",
 	"res://Assets/Sprites/enemy_laser.png",
+	"res://Assets/Sprites/enemy_laser_lit.png",
 	"res://Assets/Sprites/ship_enemy_particles.png",
 	"res://Assets/Sprites/sawparticle.png",
 ]

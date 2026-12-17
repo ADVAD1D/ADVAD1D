@@ -40,7 +40,6 @@ CurrencyManager="*res://Autoloads/currency_manager.gd"
 ArcadeManager="*res://Autoloads/arcade_manager.gd"
 MusicPlayer="*res://Autoloads/music_player.tscn"
 SfxManager="*res://Autoloads/sfx_manager.gd"
-DiscordRPCLoader="*res://addons/discord-rpc-gd/nodes/discord_autoload.gd"
 MainManager="*uid://hhs0k5eaobg1"
 WebOptimizer="*res://Autoloads/web_optimizer.gd"
 EnemyLaserPool="*res://Autoloads/enemy_laser_pool.gd"
@@ -52,6 +51,7 @@ CursorManager="*res://Autoloads/cursor_manager.gd"
 SceneTransition="*res://Autoloads/scene_transition.gd"
 SteamManager="*res://Autoloads/steam_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+DiscordRPCLoader="*res://Autoloads/discord_rpc_loader.gd"
 
 [display]
 
