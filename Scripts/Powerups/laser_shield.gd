@@ -1,10 +1,9 @@
 extends Area2D
 
-const MOBILE_IMPACT_SCENE_PATH: String = "res://Scenes/Particles/laser_particles.tscn"
-const IMPACT_COOLDOWN_PC_MS: int = 50
-const IMPACT_COOLDOWN_MOBILE_MS: int = 120
-const MOBILE_IMPACT_SCALE: Vector2 = Vector2(1.5, 1.5)
-static var _mobile_impact_scene: PackedScene
+const IMPACT_SCENE_PATH: String = "res://Scenes/Particles/laser_particles.tscn"
+const IMPACT_COOLDOWN_MS: int = 120
+const IMPACT_SCALE: Vector2 = Vector2(1.5, 1.5)
+static var _impact_scene: PackedScene
 
 @export var animated_sprites: Array[AnimatedSprite2D]
 @export var duration_timer: Timer
@@ -60,10 +59,8 @@ func _on_area_entered(area: Area2D):
 			return
 		area.set("is_reflected", true)
 
-		var is_mobile: bool = GameManager.mobile_mode_active or OS.has_feature("mobile")
-		var cooldown_ms: int = IMPACT_COOLDOWN_MOBILE_MS if is_mobile else IMPACT_COOLDOWN_PC_MS
 		var current_time: int = Time.get_ticks_msec()
-		if current_time - last_impact_time > cooldown_ms:
+		if current_time - last_impact_time > IMPACT_COOLDOWN_MS:
 			play_all("break")
 			call_deferred("_spawn_laser_particles", area.global_position)
 			metal_sound.play()
@@ -89,20 +86,14 @@ func _on_area_entered(area: Area2D):
 func _spawn_laser_particles(spawn_pos: Vector2):
 	if not is_inside_tree() or get_parent() == null:
 		return
-	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
-		if _mobile_impact_scene == null:
-			_mobile_impact_scene = ResourceLoader.load(
-					MOBILE_IMPACT_SCENE_PATH, "PackedScene") as PackedScene
-		if _mobile_impact_scene != null:
-			var fx: Node2D = _mobile_impact_scene.instantiate()
-			fx.scale = MOBILE_IMPACT_SCALE
-			get_parent().add_sibling(fx)
-			fx.global_position = spawn_pos
-		return
-	if laser_shield_particles:
-		var laser_shield_instance = laser_shield_particles.instantiate()
-		get_parent().add_sibling(laser_shield_instance)
-		laser_shield_instance.global_position = spawn_pos
+	if _impact_scene == null:
+		_impact_scene = ResourceLoader.load(
+				IMPACT_SCENE_PATH, "PackedScene") as PackedScene
+	if _impact_scene != null:
+		var fx: Node2D = _impact_scene.instantiate()
+		fx.scale = IMPACT_SCALE
+		get_parent().add_sibling(fx)
+		fx.global_position = spawn_pos
 		
 func _spawn_break_particles(spawn_pos: Vector2):
 	if not is_inside_tree() or get_parent() == null:
