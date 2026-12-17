@@ -14,12 +14,14 @@ var is_active: bool = false
 ## The enemy that fired it (set by ship_enemy after acquire; null for others). Lets a
 ## ship hit by its own laser, deflected by the player's shield, count for an achievement.
 var shooter: Node = null
+var is_reflected: bool = false
 var _mobile_lit_applied: bool = false
 
 ## Wakes up the laser from the pool. Resets its position, direction, and colors,
 ## and turns on its physics processing and collision monitoring.
 func activate(spawn_position: Vector2, start_direction: Vector2) -> void:
 	shooter = null
+	is_reflected = false
 	global_position = spawn_position
 	set_direction(start_direction)
 	modulate = Color.WHITE # Resetear el color general
@@ -54,6 +56,7 @@ func activate(spawn_position: Vector2, start_direction: Vector2) -> void:
 ## Used by `EnemyLaserPool` when recycling.
 func deactivate() -> void:
 	is_active = false
+	is_reflected = false
 	direction = Vector2.ZERO
 	set_physics_process(false)
 	set_deferred("monitoring", false)

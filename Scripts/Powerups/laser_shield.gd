@@ -1,5 +1,11 @@
 extends Area2D
 
+const MOBILE_IMPACT_SCENE_PATH: String = "res://Scenes/Particles/laser_particles.tscn"
+const IMPACT_COOLDOWN_PC_MS: int = 50
+const IMPACT_COOLDOWN_MOBILE_MS: int = 120
+const MOBILE_IMPACT_SCALE: Vector2 = Vector2(1.5, 1.5)
+static var _mobile_impact_scene: PackedScene
+
 @export var animated_sprites: Array[AnimatedSprite2D]
 @export var duration_timer: Timer
 @export var laser_shield_particles: PackedScene
@@ -49,30 +55,49 @@ func _on_area_entered(area: Area2D):
 	if _is_expired:
 		return
 	if area.is_in_group("enemy_laser"):
-		var current_time = Time.get_ticks_msec()
-		if current_time - last_impact_time > 50:
+		# Guard synchronously against multi-collider double bounces before deferred group swap.
+		if area.get("is_reflected"):
+			return
+		area.set("is_reflected", true)
+
+		var is_mobile: bool = GameManager.mobile_mode_active or OS.has_feature("mobile")
+		var cooldown_ms: int = IMPACT_COOLDOWN_MOBILE_MS if is_mobile else IMPACT_COOLDOWN_PC_MS
+		var current_time: int = Time.get_ticks_msec()
+		if current_time - last_impact_time > cooldown_ms:
 			play_all("break")
 			call_deferred("_spawn_laser_particles", area.global_position)
 			metal_sound.play()
 			last_impact_time = current_time
-		
+
 		if area.has_method("set_direction"):
-			# OPTIMIZATION (Mobile/Web): We use native C++ math (bounce) synchronously 
-			# instead of Callable(area, "set_direction").call_deferred(). 
-			# Creating dynamic Callables for dozens of lasers simultaneously saturates memory 
-			# and causes severe lag/stuttering on mobile and web CPUs.
-			var normal = (area.global_position - global_position).normalized()
-			area.set_direction(area.direction.bounce(normal))
-			
+			# Synchronous bounce avoids per-laser Callable allocation spikes under heavy fire.
+			var normal: Vector2 = (area.global_position - global_position).normalized()
+			if normal == Vector2.ZERO:
+				normal = Vector2.UP
+			var reflected: Vector2 = area.direction.bounce(normal)
+			if reflected.dot(normal) < 0.0:
+				reflected = normal
+			area.set_direction(reflected)
+
 			# Groups MUST be changed deferred to avoid corrupting the physics engine state.
 			area.call_deferred("remove_from_group", "enemy_laser")
 			area.call_deferred("add_to_group", "lasers")
-			
+
 	elif area.is_in_group("saws"):
 		Callable(area, "die_and_respawn").call_deferred()
-		
+
 func _spawn_laser_particles(spawn_pos: Vector2):
 	if not is_inside_tree() or get_parent() == null:
+		return
+	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+		if _mobile_impact_scene == null:
+			_mobile_impact_scene = ResourceLoader.load(
+					MOBILE_IMPACT_SCENE_PATH, "PackedScene") as PackedScene
+		if _mobile_impact_scene != null:
+			var fx: Node2D = _mobile_impact_scene.instantiate()
+			fx.scale = MOBILE_IMPACT_SCALE
+			get_parent().add_sibling(fx)
+			fx.global_position = spawn_pos
 		return
 	if laser_shield_particles:
 		var laser_shield_instance = laser_shield_particles.instantiate()

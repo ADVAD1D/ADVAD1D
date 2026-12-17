@@ -11,7 +11,7 @@ extends Control
 ## middle in steps, then the face prints from the top. Everything is drawn in celeste and
 ## turned to the arena's colour (the frame here, the face in Shaders/adnex_face.gdshader,
 ## which adds the neon halo too); both have their own material, so the HUD's ArenaTint
-## leaves them alone. PC only: freed with mobile_mode_active and on web.
+## leaves them alone. Active on PC and mobile; freed only on web.
 ##
 ## The art is drawn in tools/adnex_face/adnex_face.ase (one row per reaction, one cell per
 ## frame, each cell the face plus a 2 px black margin for the halo).
@@ -64,9 +64,8 @@ var _frame_rgb: Color = Color.WHITE
 
 
 func _ready() -> void:
-	# Phones (and forced mobile mode) have the touch controls in the corners; the web build
-	# is kept light
-	if GameManager.mobile_mode_active or OS.has_feature("web") or GameManager.force_web_mode:
+	# Keep the web build light; enabled on both PC and mobile.
+	if OS.has_feature("web") or GameManager.force_web_mode:
 		set_process(false)
 		queue_free()
 		return
