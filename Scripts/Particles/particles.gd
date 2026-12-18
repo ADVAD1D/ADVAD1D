@@ -1,12 +1,12 @@
-extends CPUParticles2D
+extends AnimatedSprite2D
+## Asteroid explosion spritesheet animation (replaces CPUParticles2D on both PC and mobile).
+
 
 func _ready() -> void:
-	if GameManager.mobile_mode_active or OS.has_feature("web") or GameManager.force_web_mode:
-		lifetime = 0.4
-		amount = 8
-	fixed_fps = 0
-	fract_delta = true
-	emitting = true
+	rotation = randf() * TAU
+	flip_h = randf() < 0.5
+	play(&"explode")
 
-func _on_finished() -> void:
+
+func _on_animation_finished() -> void:
 	queue_free()

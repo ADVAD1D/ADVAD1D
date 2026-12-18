@@ -5,6 +5,8 @@ const MOBILE_LIT_ARENA_TEXTURES: Dictionary = {
 	1: "res://Assets/Sprites/arena2_lit.png",
 	2: "res://Assets/Sprites/arena3_lit.png",
 }
+const MOBILE_ENEMY_LASER_IMPACT_SCENE_PATH: String = "res://Scenes/Particles/enemy_laser_impact.tscn"
+static var _mobile_enemy_laser_impact_scene: PackedScene
 
 @onready var player = $PlayerInstance
 @onready var crt_material: ShaderMaterial = $UILayer/ColorRect.material
@@ -180,8 +182,17 @@ func _on_laser_zone_area_entered(area: Area2D) -> void:
 		area.queue_free()
 	
 	elif area.is_in_group("enemy_laser"):
-		if enemy_laser_explosion:
-			var enemy_laser_exp_instance = enemy_laser_explosion.instantiate()
+		var impact_scene: PackedScene = enemy_laser_explosion
+		# Mobile only: swap LaserZone enemy-laser impacts to the lightweight AnimatedSprite2D
+		# spritesheet (player-laser vs enemy-laser collisions in laser.gd keep CPUParticles2D).
+		if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+			if _mobile_enemy_laser_impact_scene == null:
+				_mobile_enemy_laser_impact_scene = ResourceLoader.load(
+						MOBILE_ENEMY_LASER_IMPACT_SCENE_PATH, "PackedScene") as PackedScene
+			if _mobile_enemy_laser_impact_scene != null:
+				impact_scene = _mobile_enemy_laser_impact_scene
+		if impact_scene:
+			var enemy_laser_exp_instance = impact_scene.instantiate()
 			enemy_laser_exp_instance.global_position = area.global_position
 			call_deferred("add_child", enemy_laser_exp_instance)
 

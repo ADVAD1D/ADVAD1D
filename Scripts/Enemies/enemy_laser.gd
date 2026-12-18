@@ -5,7 +5,9 @@ extends Area2D
 ## until it is needed again, drastically saving CPU overhead.
 
 const MOBILE_LIT_TEXTURE_PATH: String = "res://Assets/Sprites/enemy_laser_lit.png"
+const MOBILE_WALL_IMPACT_SCENE_PATH: String = "res://Scenes/Particles/enemy_laser_impact.tscn"
 static var _mobile_lit_texture: Texture2D
+static var _mobile_wall_impact_scene: PackedScene
 
 @export var speed = 1400
 @export var enemy_laser_particles: PackedScene
@@ -122,10 +124,19 @@ func _physics_process(delta: float) -> void:
 
 ## Spawns the impact burst at the wall hit point. Parented to the arena so it
 ## outlives this bullet when it gets recycled back into the pool.
+## Mobile uses the lightweight AnimatedSprite2D spritesheet on wall hits (while
+## player-laser vs enemy-laser collisions in laser.gd keep CPUParticles2D).
 func _spawn_impact_particles(at: Vector2) -> void:
-	if not enemy_laser_particles:
+	var impact_scene: PackedScene = enemy_laser_particles
+	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+		if _mobile_wall_impact_scene == null:
+			_mobile_wall_impact_scene = ResourceLoader.load(
+					MOBILE_WALL_IMPACT_SCENE_PATH, "PackedScene") as PackedScene
+		if _mobile_wall_impact_scene != null:
+			impact_scene = _mobile_wall_impact_scene
+	if not impact_scene:
 		return
-	var particles = enemy_laser_particles.instantiate()
+	var particles = impact_scene.instantiate()
 	particles.global_position = at
 	get_parent().call_deferred("add_child", particles)
 
