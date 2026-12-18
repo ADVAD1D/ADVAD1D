@@ -59,16 +59,17 @@ func _ready() -> void:
 	# The saved pilot name (local only)
 	name_line_edit.text = GameManager.player_name
 
-	if GameManager.mobile_mode_active:
-		_save_original_positions()
-		get_tree().root.size_changed.connect(_on_window_resized)
-		_on_window_resized()
+	# Re-center the selector frame and widgets on every platform so widening the viewport
+	# (ultrawide phones or desktop resize) expands only the brick Background without stretching UI.
+	_save_original_positions()
+	get_tree().root.size_changed.connect(_on_window_resized)
+	_on_window_resized()
 
 func _save_original_positions() -> void:
 	for child in get_children():
 		if "position" in child:
-			# Ignore the background so it can stretch naturally
-			if child.name == "SkinPanel":
+			# Background covers the full viewport via anchors; HBoxContainer is already center-anchored.
+			if child.name == "Background" or child.name == "HBoxContainer":
 				continue
 			original_positions[child] = child.position
 

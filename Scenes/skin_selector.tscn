@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dep7b8vk1sfv" path="res://Scripts/Menus/skin_selector.gd" id="1_43pbt"]
 [ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="2_g6083"]
-[ext_resource type="Texture2D" uid="uid://cb2g0qyvdtse" path="res://Assets/Sprites/skinpanel3.png" id="2_qwen4"]
+[ext_resource type="Texture2D" uid="uid://r4fe8yixjq1y" path="res://Assets/Sprites/console_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://fx8w27n67y2s" path="res://Assets/Sprites/skin_selector_frame.png" id="2_qwen4"]
 [ext_resource type="Texture2D" uid="uid://cmpdvtbmkrfq2" path="res://Assets/Sprites/ship_icon.png" id="3_qwen4"]
 [ext_resource type="FontFile" uid="uid://brqe7mn55rnpq" path="res://Assets/Fonts/Kenney Pixel.ttf" id="3_sum1o"]
 [ext_resource type="Texture2D" uid="uid://dw1h7frdt4jf" path="res://Assets/Sprites/nextbutton1.png" id="4_mh730"]
@@ -93,19 +94,27 @@ grow_vertical = 2
 script = ExtResource("1_43pbt")
 chat_console_scene = ExtResource("14_chatscene")
 
-[node name="SkinPanel" type="TextureRect" parent="." unique_id=1965574484]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -33.0
-offset_top = -16.0
-offset_right = -33.0
-offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
-scale = Vector2(1.1162976, 1.1162976)
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SkinPanel" type="TextureRect" parent="." unique_id=1965574484]
+layout_mode = 0
+offset_left = 65.68
+offset_top = 7.44
+offset_right = 448.79
+offset_bottom = 295.45
+mouse_filter = 2
 texture = ExtResource("2_qwen4")
+expand_mode = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=481073188]
 position = Vector2(345.00003, 67)

@@ -3,7 +3,7 @@
 [ext_resource type="Theme" uid="uid://kovmblbm60fu" path="res://Resources/font_pixel.tres" id="1_00ofu"]
 [ext_resource type="Script" uid="uid://dw6cbe0t2sfem" path="res://Scripts/Console/ai_console.gd" id="2_i8r7y"]
 [ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="2_imyuk"]
-[ext_resource type="Texture2D" uid="uid://cb2g0qyvdtse" path="res://Assets/Sprites/skinpanel3.png" id="3_bg"]
+[ext_resource type="Texture2D" uid="uid://r4fe8yixjq1y" path="res://Assets/Sprites/console_bg.png" id="3_bg"]
 [ext_resource type="FontFile" uid="uid://brqe7mn55rnpq" path="res://Assets/Fonts/Kenney Pixel.ttf" id="3_font"]
 [ext_resource type="Texture2D" uid="uid://c82v2u11001rd" path="res://Assets/Sprites/credits_panel.png" id="3_panel"]
 [ext_resource type="Texture2D" uid="uid://r5kd276mo4px" path="res://Assets/Sprites/generalad.png" id="3_vch6u"]
