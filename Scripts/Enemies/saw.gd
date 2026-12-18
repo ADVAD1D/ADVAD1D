@@ -46,15 +46,23 @@ func setup(config: Dictionary):
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
+	var is_mobile: bool = GameManager.mobile_mode_active or OS.has_feature("mobile")
+	var arena: int = GameManager.current_arena_index
 	# Mobile only: swap to pre-lit sprite (before ArenaEnemySkin recolors it) and free PointLight2D.
 	# PC keeps saw1.png + live PointLight2D completely untouched.
-	if GameManager.mobile_mode_active or OS.has_feature("mobile"):
+	if is_mobile:
 		_apply_mobile_baked_light()
+		# Arena 3 mobile: free the continuous Trail GPUParticles2D to reduce GPU load.
+		if arena == 2 and is_instance_valid(trail):
+			trail.emitting = false
+			trail.hide()
+			remove_child(trail)
+			trail.queue_free()
+			trail = null
 	# The arena's enemy colour (sprite, trail and light)
 	ArenaEnemySkin.apply(self)
 	rotation_speed = randf_range(1400.0, 1600.0)
 	speed = randf_range(900.0, 1000.0)
-	var arena: int = GameManager.current_arena_index
 	if arena >= 0 and arena < proximity_max_multiplier_by_arena.size():
 		proximity_max_multiplier = proximity_max_multiplier_by_arena[arena]
 
@@ -62,10 +70,9 @@ func _ready() -> void:
 	var tween = create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.2)
-	
-	if GameManager.mobile_mode_active:
-		if has_node("Trail"):
-			trail.lifetime = 0.2
+
+	if is_mobile and is_instance_valid(trail):
+		trail.lifetime = 0.2
 
 
 func _apply_mobile_baked_light() -> void:
