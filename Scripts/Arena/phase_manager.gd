@@ -673,11 +673,20 @@ func apply_difficulty():
 	var cur_min_ship = config["min_ship"]
 	var cur_max_ship = config["max_ship"]
 	var cur_max_saw = config["max_saw"]
+
+	# Arena 2 mobile performance tuning: fewer ships and slower minimum fire rate.
+	# PC keeps the table values (min_shoot = 0.4, max_ship = 6.0) completely untouched.
+	if GameManager.current_arena_index == 1 \
+			and (GameManager.mobile_mode_active or OS.has_feature("mobile")):
+		cur_min_shoot = 0.5
+		cur_max_ship = 4.0
+		cur_min_ship = minf(cur_min_ship, cur_max_ship)
 	
 	if relative_control_active:
 		cur_max_shoot = 0.9
 		cur_min_shoot = 0.6
 		cur_max_ship = 4.0
+		cur_min_ship = minf(cur_min_ship, cur_max_ship)
 	
 	var cur_min_ship_spd = config.get("min_ship_spd", 250.0)
 	var cur_max_ship_spd = config.get("max_ship_spd", 500.0)
