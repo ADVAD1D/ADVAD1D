@@ -678,8 +678,9 @@ func apply_difficulty():
 	# PC keeps the table values (min_shoot = 0.4, max_ship = 6.0) completely untouched.
 	if GameManager.current_arena_index == 1 \
 			and (GameManager.mobile_mode_active or OS.has_feature("mobile")):
-		cur_min_shoot = 0.5
-		cur_max_ship = 4.0
+		cur_max_shoot = 0.8
+		cur_min_shoot = 0.6
+		cur_max_ship = 3.0
 		cur_min_ship = minf(cur_min_ship, cur_max_ship)
 	
 	if relative_control_active:

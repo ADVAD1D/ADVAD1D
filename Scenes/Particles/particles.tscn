@@ -148,7 +148,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"explode",
-"speed": 36.0
+"speed": 66.67
 }]
 
 [node name="AsteroidsExplosion" type="AnimatedSprite2D" unique_id=1921612897]
