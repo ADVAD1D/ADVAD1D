@@ -1,6 +1,6 @@
 # Spanish translation of ADVAD. The key (msgid) is the English text exactly as it appears
 # in the scenes, scripts and resources; English is the default and needs no file.
-# Names (ships, authors, GEMELA, ADNEX, achievement and shop item titles, colour names)
+# Names (ships, authors, GEMELA, ADNEX, MOLBOT, achievement and shop item titles, colour names)
 # are not translated on purpose. The secret chat console stays in English.
 msgid ""
 msgstr ""
@@ -370,9 +370,6 @@ msgstr "SUPERA LA ARENA 01 EN MENOS DE 8:00"
 
 # --- Shop ------------------------------------------------------------------------------
 
-msgid "SHOPKEEPER"
-msgstr "TENDERO"
-
 msgid "HI, HERE YOU CAN GET UPGRADES\nAND SHIP DESIGNS."
 msgstr "HOLA, AQUÍ PUEDES CONSEGUIR MEJORAS\nY DISEÑOS DE NAVES."
 
@@ -558,3 +555,61 @@ msgstr "Código abierto del juego"
 
 msgid "Made with Godot Engine"
 msgstr "Hecho con Godot Engine"
+
+# --- Arcade Roguelike Skill Menu ---
+msgid "ARCADE SKILLS"
+msgstr "HABILIDADES ARCADE"
+
+msgid "PHASE %d - CHECKPOINT"
+msgstr "FASE %d - CHECKPOINT"
+
+msgid "ALLY SAW"
+msgstr "SIERRA ALIADA"
+
+msgid "LASER SHIELD"
+msgstr "ESCUDO LÁSER"
+
+msgid "TIMEWARP"
+msgstr "TIMEWARP"
+
+msgid "QUAD LASER"
+msgstr "QUAD LASER"
+
+msgid "BEAMS"
+msgstr "RAYOS"
+
+msgid "TRIPLE SHOT"
+msgstr "TIRO TRIPLE"
+
+msgid "SCANNER"
+msgstr "ESCÁNER"
+
+msgid "FIRE RATE"
+msgstr "CADENCIA"
+
+msgid "DURATION"
+msgstr "DURACIÓN"
+
+msgid "LASERS"
+msgstr "LÁSERES"
+
+msgid "SCAN RADIUS"
+msgstr "RADIO ESCANEO"
+
+msgid "CONTINUE"
+msgstr "CONTINUAR"
+
+msgid "UPGRADED"
+msgstr "MEJORADO"
+
+msgid "UPGRADED!"
+msgstr "¡MEJORADO!"
+
+msgid "TIME'S UP!"
+msgstr "¡TIEMPO AGOTADO!"
+
+msgid "NOT ENOUGH DIAMONDS"
+msgstr "DIAMANTES INSUFICIENTES"
+
+msgid "MAX 1 LEVEL PER POWERUP"
+msgstr "MÁX. 1 NIVEL POR POWERUP"

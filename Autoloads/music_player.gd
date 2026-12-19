@@ -10,6 +10,8 @@ var linear_volume: float = max_linear_volume
 var is_fading: bool = false
 var _current_track_path: String = ""
 var _fade_tween: Tween = null
+var _pitch_tween: Tween = null
+var _skill_slow_active: bool = false
 
 var no_music_scenes = [
 	"res://Scenes/tutorial.tscn",
@@ -161,6 +163,8 @@ func _on_music_finished():
 	call_deferred("play_next_shuffled_song")
 	
 func _on_scene_changed():
+	if _skill_slow_active:
+		set_skill_menu_slow_mode(false)
 	if get_tree().current_scene == null:
 		return
 	var current_scene_path = get_tree().current_scene.scene_file_path
@@ -270,6 +274,32 @@ func _song_db() -> float:
 
 func _emit_volume_changed():
 	volume_changed.emit(get_volume_percent())
+
+
+## Keeps arena music playing in smooth slow-motion while the Arcade Skill Menu pauses gameplay,
+## then glides pitch back to normal and restores pause behavior when the menu closes.
+func set_skill_menu_slow_mode(active: bool, slow_pitch: float = 0.64) -> void:
+	if _pitch_tween and _pitch_tween.is_valid():
+		_pitch_tween.kill()
+		_pitch_tween = null
+
+	if active:
+		_skill_slow_active = true
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		_pitch_tween = create_tween() \
+				.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+		_pitch_tween.tween_property(self, "pitch_scale", slow_pitch, 0.24) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		_skill_slow_active = false
+		process_mode = Node.PROCESS_MODE_INHERIT
+		if is_inside_tree():
+			_pitch_tween = create_tween() \
+					.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+			_pitch_tween.tween_property(self, "pitch_scale", 1.0, 0.24) \
+					.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		else:
+			pitch_scale = 1.0
 	
 func _log_message(message):
 	if GameManager.is_debug_text == true:

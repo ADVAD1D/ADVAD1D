@@ -8,6 +8,8 @@
 # and UI updates between phases.
 extends Node
 
+const ARCADE_SKILL_MENU_SCRIPT: GDScript = preload("res://Scripts/UI/arcade_skill_menu.gd")
+
 signal phase_started(phase_number, score_requirement)
 signal timer_updated(time_left_string)
 
@@ -57,6 +59,8 @@ signal timer_updated(time_left_string)
 ## From this phase on the number of enemy ships stops growing (more ships every phase
 ## becomes unplayable). Speed and fire rate keep scaling.
 @export var arcade_ship_count_cap_phase: int = 8
+## Arcade mode only: open the roguelike skill upgrade menu every N cleared phases (0 disables).
+@export var arcade_skill_menu_interval: int = 5
 @export_group("")
 
 @export_group("Phase glitch")
@@ -381,6 +385,16 @@ func start_new_phase():
 	if _phase_glitch_armed:
 		_play_phase_glitch()
 	_phase_glitch_armed = true
+	# Arcade roguelike draft & checkpoint: opens ONCE when first reaching Phase 5, 10, 15...
+	# (before enemies spawn and before the phase timer starts). Dying later respawns at this
+	# phase WITHOUT re-opening the menu; the player must reach the next multiple of 5 to upgrade.
+	if GameManager.arcade_mode_active and arcade_skill_menu_interval > 0 \
+			and current_phase > 0 and current_phase % arcade_skill_menu_interval == 0 \
+			and ArcadeManager.can_open_skill_menu_for_phase(current_phase):
+		ArcadeManager.claim_checkpoint_phase(current_phase)
+		await _open_arcade_skill_menu()
+		if not is_inside_tree() or (is_instance_valid(player_node) and player_node.get("player_died")):
+			return
 	apply_difficulty()
 	is_phase_active = true
 
@@ -587,6 +601,55 @@ func _on_phase_success():
 	await clear_the_board()
 	GameManager.phase_to_start = current_phase + 1
 	start_new_phase()
+
+
+## Pauses gameplay at the start of every 5th Arcade phase (5, 10, 15...) and opens the
+## roguelike 3-choice skill menu INSIDE UILayer (underneath the CRT shader).
+func _open_arcade_skill_menu() -> void:
+	await get_tree().create_timer(0.18, false, false, true).timeout
+	if not is_inside_tree() or not GameManager.arcade_mode_active:
+		return
+	if is_instance_valid(player_node) and player_node.get("player_died"):
+		return
+	# If the player opened the pause menu during the brief beat, wait until they close it.
+	while is_inside_tree() and get_tree().paused:
+		await get_tree().process_frame
+	if not is_inside_tree() or not GameManager.arcade_mode_active:
+		return
+	if is_instance_valid(player_node) and player_node.get("player_died"):
+		return
+
+	var scene: Node = get_tree().current_scene
+	if not ArcadeManager.has_upgradable_skills_in_scene(scene):
+		return
+
+	var prev_can_pause: bool = GameManager.can_pause
+	GameManager.can_pause = false
+	get_tree().paused = true
+	MusicPlayer.set_skill_menu_slow_mode(true)
+
+	var offered: Array[Dictionary] = ArcadeManager.pick_random_skills_for_scene(scene, 3)
+	var menu: Control = ARCADE_SKILL_MENU_SCRIPT.new()
+	menu.setup(current_phase, offered)
+
+	# Mount inside UILayer right BEFORE ColorRect so the CRT / scanlines shader renders over it.
+	var ui_layer: Node = scene.get_node_or_null("UILayer") if scene != null else null
+	if ui_layer != null:
+		ui_layer.add_child(menu)
+		var crt_rect: Node = ui_layer.get_node_or_null("ColorRect")
+		if crt_rect != null:
+			ui_layer.move_child(menu, crt_rect.get_index())
+	elif scene != null:
+		scene.add_child(menu)
+	else:
+		add_child(menu)
+
+	await menu.closed
+
+	MusicPlayer.set_skill_menu_slow_mode(false)
+	if is_inside_tree():
+		get_tree().paused = false
+	GameManager.can_pause = prev_can_pause
 		
 ## Called when the timer runs out before reaching the required score.
 ## Kills the player, triggers a screen glitch, and restarts the current phase.

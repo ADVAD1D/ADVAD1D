@@ -35,6 +35,29 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func get_shot_count() -> int:
+	return ArcadeManager.get_triple_shot_count()
+
+
+## Symmetrical fan of laser angles (radians) around the ship's forward vector.
+## Base is 3 shots (-12, 0, +12 deg); Arcade upgrades scale to 4, 5 and 6 shots.
+func get_shot_angles() -> Array[float]:
+	var count: int = maxi(get_shot_count(), 3)
+	var step_deg: float = maxf(spread_degrees - float(count - 3) * 1.2, 8.0)
+	var half: float = float(count - 1) * 0.5
+	var angles: Array[float] = []
+	for i in range(count):
+		angles.append(deg_to_rad((float(i) - half) * step_deg))
+	return angles
+
+
 func _draw() -> void:
-	for dot in DOTS:
+	var count: int = maxi(get_shot_count(), 3)
+	if count == 3:
+		for dot in DOTS:
+			draw_rect(Rect2(dot - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), DOT_COLOR)
+		return
+	var angles: Array[float] = get_shot_angles()
+	for angle in angles:
+		var dot: Vector2 = Vector2(0.0, -20.5).rotated(angle * 1.25)
 		draw_rect(Rect2(dot - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), DOT_COLOR)

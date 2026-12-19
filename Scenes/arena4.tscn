@@ -47,6 +47,9 @@
 [ext_resource type="Script" uid="uid://dlovhrfvxr6dm" path="res://Scripts/Powerups/scanner_spawner.gd" id="90_scanner_spawner"]
 [ext_resource type="PackedScene" path="res://Scenes/scanner_pickup.tscn" id="91_scanner_pickup"]
 [ext_resource type="PackedScene" path="res://Scenes/scanner.tscn" id="92_scanner"]
+[ext_resource type="Script" path="res://Scripts/Powerups/mystery_box_spawner.gd" id="95_mystery_spawner"]
+[ext_resource type="PackedScene" path="res://Scenes/mystery_box_pickup.tscn" id="96_mystery_pickup"]
+[ext_resource type="PackedScene" path="res://Scenes/mystery_box_roulette.tscn" id="97_mystery_roulette"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_room"]
 shader = ExtResource("5_room")
@@ -514,6 +517,12 @@ autostart = true
 script = ExtResource("90_scanner_spawner")
 pickup_scene = ExtResource("91_scanner_pickup")
 reward_scene = ExtResource("92_scanner")
+spawn_locator = NodePath("../EnemySpawnPath/EnemySpawnLocator")
+
+[node name="MysteryBoxSpawner" type="Node2D" parent="." node_paths=PackedStringArray("spawn_locator")]
+script = ExtResource("95_mystery_spawner")
+pickup_scene = ExtResource("96_mystery_pickup")
+roulette_scene = ExtResource("97_mystery_roulette")
 spawn_locator = NodePath("../EnemySpawnPath/EnemySpawnLocator")
 
 [node name="EnemySpawnPath" type="Path2D" parent="." unique_id=1796877938]

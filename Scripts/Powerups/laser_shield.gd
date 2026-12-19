@@ -18,14 +18,23 @@ var _is_expired: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void: 
+	duration_timer.wait_time += ArcadeManager.get_shield_bonus_duration()
 	duration_timer.timeout.connect(_on_timeout)
 	duration_timer.start()
+	if not ArcadeManager.skill_upgraded.is_connected(_on_arcade_skill_upgraded):
+		ArcadeManager.skill_upgraded.connect(_on_arcade_skill_upgraded)
 	area_entered.connect(_on_area_entered)
 	
 	scale = Vector2.ZERO
 	var tween = create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	tween.tween_property(self, "scale", Vector2(1.5, 1.5), spawn_time)
+
+
+func _on_arcade_skill_upgraded(skill_id: StringName, _new_level: int) -> void:
+	if skill_id == &"shield" and not _is_expired and is_instance_valid(duration_timer):
+		var new_left: float = duration_timer.time_left + ArcadeManager.SHIELD_DURATION_STEP
+		duration_timer.start(new_left)
 	
 func _on_timeout() -> void:
 	if _is_expired:

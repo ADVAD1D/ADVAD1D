@@ -166,7 +166,7 @@ func _on_area_entered(area: Area2D) -> void:
 				EnemyLaserPool.release(area)
 			else:
 				area.queue_free()
-			GameManager.add_score(200)
+			GameManager.add_score(200, global_position)
 			GameManager.report_enemy_shot()
 		# Only saws the player destroys count (the arena's death zone doesn't)
 		if not area.is_in_group("enemies_death"):

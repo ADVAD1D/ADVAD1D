@@ -52,7 +52,7 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	if area.is_in_group("lasers"):
 		# Only the player's lasers give score
-		GameManager.add_score(50)
+		GameManager.add_score(50, global_position)
 		explode()
 	elif area.is_in_group("enemy_laser"):
 		EnemyLaserPool.release(area)

@@ -216,12 +216,15 @@ func shoot():
 	lsrsound.play()
 	var fire_direction = Vector2.UP.rotated(rotation)
 	# Triple shot powerup (triple_shot.gd, a child of the player while it lasts): three
-	# lasers fanned out from the muzzle instead of one
+	# lasers fanned out from the muzzle instead of one (up to 6 with Arcade skills).
 	var angles: Array[float] = [0.0]
 	var triple_shot: Node = _get_triple_shot()
 	if triple_shot:
-		var spread: float = deg_to_rad(float(triple_shot.get("spread_degrees")))
-		angles = [-spread, 0.0, spread]
+		if triple_shot.has_method("get_shot_angles"):
+			angles = triple_shot.get_shot_angles()
+		else:
+			var spread: float = deg_to_rad(float(triple_shot.get("spread_degrees")))
+			angles = [-spread, 0.0, spread]
 	for angle in angles:
 		var laser_instance = laser_scene.instantiate()
 		laser_instance.global_position = muzzle.global_position

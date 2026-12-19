@@ -47,8 +47,9 @@ func _ready() -> void:
 			if node is CanvasItem:
 				tween.parallel().tween_property(node, "modulate", Color(0.2, 0.2, 0.2), 0.5)
 	
-	# Wait for duration (ignoring time_scale)
-	await get_tree().create_timer(slow_duration, false, false, true).timeout
+	# Wait for duration (ignoring time_scale), including any Arcade roguelike bonus.
+	var effective_duration: float = slow_duration + ArcadeManager.get_timewarp_bonus_duration()
+	await get_tree().create_timer(effective_duration, false, false, true).timeout
 	
 	Engine.time_scale = 1.0
 	if OS.has_feature("web") or GameManager.force_web_mode:

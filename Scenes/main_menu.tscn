@@ -25,9 +25,6 @@
 [ext_resource type="Texture2D" uid="uid://b18vj48q8gtf6" path="res://Assets/Sprites/Achievements/achievements_button.png" id="29_achbtn"]
 [ext_resource type="Texture2D" uid="uid://dfxn02dppe7jq" path="res://Assets/Sprites/Achievements/achievements_button_hover.png" id="30_achbtnh"]
 [ext_resource type="PackedScene" path="res://Scenes/achievements.tscn" id="31_achscene"]
-[ext_resource type="Texture2D" uid="uid://ckd0t086s4rrg" path="res://Assets/Sprites/Arcade/play_arrow.png" id="32_parrow"]
-[ext_resource type="Texture2D" uid="uid://b2k4olyweqc71" path="res://Assets/Sprites/Arcade/play_arrow_hover.png" id="33_parrowh"]
-[ext_resource type="Texture2D" uid="uid://cd014nwegucd3" path="res://Assets/Sprites/Arcade/play_arrow_open.png" id="34_parrowo"]
 [ext_resource type="Texture2D" uid="uid://cwajte3tbeilc" path="res://Assets/Sprites/Arcade/mode_panel.png" id="35_mpanel"]
 [ext_resource type="Texture2D" uid="uid://bdr0mxmccp5f0" path="res://Assets/Sprites/Arcade/mode_normal.png" id="36_mnormal"]
 [ext_resource type="Texture2D" uid="uid://b5tt68glgirp0" path="res://Assets/Sprites/Arcade/mode_normal_hover.png" id="37_mnormalh"]
@@ -372,18 +369,6 @@ normal = ExtResource("es_quit")
 hover = ExtResource("es_quit_h")
 pressed = ExtResource("es_quit_h")
 focused = ExtResource("es_quit_h")
-
-[node name="PlayModeArrow" type="TextureButton" parent="." unique_id=803568040]
-layout_mode = 0
-offset_left = 278.7
-offset_top = 170.1
-offset_right = 285.7
-offset_bottom = 180.1
-scale = Vector2(1.829739, 1.829739)
-toggle_mode = true
-texture_normal = ExtResource("32_parrow")
-texture_pressed = ExtResource("34_parrowo")
-texture_hover = ExtResource("33_parrowh")
 
 [node name="PlayModePanel" type="TextureRect" parent="." unique_id=1625409006]
 visible = false

@@ -106,7 +106,7 @@ var sfx_volume_percent: float = 100.0
 
 # mobile compatibility bool
 var ios_version: bool = false
-var mobile_mode_active: bool = true
+var mobile_mode_active: bool = false
 var using_touch_controls: bool = true
 var disable_auto_hide_mobile_controls: bool = false # Set to true to test mobile UI on PC with keyboard
 var mobile_layout: Dictionary = {}
@@ -161,6 +161,7 @@ const deaths_path: String = "user://deaths_count.txt"
 
 const SHADER_WARMUP_SCRIPT: GDScript = preload("res://Scripts/Core/shader_warmup.gd")
 const ARCADE_HUD_SCRIPT: GDScript = preload("res://Scripts/UI/arcade_hud.gd")
+const SCORE_POPUP_SCRIPT: GDScript = preload("res://Scripts/UI/score_popup.gd")
 ## True once the gameplay shaders were compiled ahead of time (see shader_warmup.gd).
 var shader_warmup_done: bool = false
 
@@ -430,12 +431,17 @@ func toggle_pause() -> void:
 ## so a laser still flying after the death can't reach the phase goal and skip the restart
 ## from phase 1 (the death ends the run). The main mode keeps counting it on purpose: a
 ## last laser that clears the phase after the death gives the player that chance.
-func add_score(points):
+func add_score(points, world_position: Vector2 = Vector2.INF):
 	if arcade_mode_active and not can_add_score:
 		return
 	score += points
 	score_updated.emit(score)
 	points_added.emit(points)
+	if world_position != Vector2.INF and points > 0:
+		var display_points: int = int(points)
+		if arcade_mode_active and ArcadeManager.is_run_active():
+			display_points = int(points) * maxi(ArcadeManager.multiplier, 1)
+		SCORE_POPUP_SCRIPT.spawn(get_tree(), world_position, display_points)
 
 ## Called where the player's shots destroy an enemy (ship_enemy, saw, laser_gun, saw_boss,
 ## quad_laser, scanner), for ADNEX's HUD face (Scripts/UI/adnex_face.gd).

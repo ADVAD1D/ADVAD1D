@@ -18,7 +18,7 @@ extends Control
 @onready var credits_panel: Control = $CreditsPanel
 @onready var special_thanks_panel: Control = $SpecialThanksPanel
 
-@onready var play_mode_arrow: TextureButton = get_node_or_null("PlayModeArrow")
+@onready var play_button: TextureButton = get_node_or_null("VBoxContainer/PlayButton")
 @onready var play_mode_panel: Control = get_node_or_null("PlayModePanel")
 
 # Arcade arena picker: built in code beside the play-mode panel, only when more than one
@@ -123,13 +123,11 @@ func _setup_buttons() -> void:
 	_connect_audio_to_buttons(self)
 	
 	# Connect specific functionalities manually, eliminating the need for 20+ variables
-	# The big PLAY button always starts the main mode; its arrow opens the mode picker
-	if has_node("VBoxContainer/PlayButton"):
-		get_node("VBoxContainer/PlayButton").pressed.connect(_start_normal_mode)
+	# Pressing PLAY opens the NORMAL / ARCADE mode picker so Arcade mode is always discoverable.
+	if is_instance_valid(play_button):
+		play_button.pressed.connect(_on_play_button_pressed)
 
-	if is_instance_valid(play_mode_arrow) and is_instance_valid(play_mode_panel):
-		play_mode_arrow.visible = GameManager.arcade_enabled
-		play_mode_arrow.toggled.connect(_set_play_mode_panel_open)
+	if is_instance_valid(play_mode_panel):
 		play_mode_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		play_mode_panel.get_node("NormalButton").pressed.connect(_start_normal_mode)
 		play_mode_panel.get_node("ArcadeButton").pressed.connect(_on_arcade_button_pressed)
@@ -208,6 +206,13 @@ func _setup_website_label() -> void:
 				and event.button_index == MOUSE_BUTTON_LEFT:
 			OS.shell_open(WEBSITE_URL)
 	)
+
+func _on_play_button_pressed() -> void:
+	if GameManager.arcade_enabled and is_instance_valid(play_mode_panel):
+		_set_play_mode_panel_open(not _is_play_mode_panel_open())
+		return
+	_start_normal_mode()
+
 
 func _start_normal_mode() -> void:
 	GameManager.reset_game_state()
@@ -393,16 +398,6 @@ func _setup_main_buttons() -> void:
 			if not _is_play_mode_panel_open() and not _is_settings_panel_open():
 				button.grab_focus()
 		)
-	# The arcade arrow sits on PLAY's screen: it lights up with PLAY so the screen looks whole
-	var play_button: TextureButton = get_node_or_null("VBoxContainer/PlayButton")
-	if is_instance_valid(play_button) and is_instance_valid(play_mode_arrow):
-		var arrow_idle: Texture2D = play_mode_arrow.texture_normal
-		play_button.focus_entered.connect(func():
-			play_mode_arrow.texture_normal = play_mode_arrow.texture_hover
-		)
-		play_button.focus_exited.connect(func():
-			play_mode_arrow.texture_normal = arrow_idle
-		)
 
 func _set_arena_picker_open(open: bool) -> void:
 	if not is_instance_valid(arena_picker):
@@ -418,7 +413,6 @@ func _is_arena_picker_open() -> bool:
 
 func _set_play_mode_panel_open(open: bool) -> void:
 	play_mode_panel.visible = open
-	play_mode_arrow.set_pressed_no_signal(open)
 	_set_arena_picker_open(false)
 	if open:
 		_hide_settings_panel()
@@ -426,6 +420,8 @@ func _set_play_mode_panel_open(open: bool) -> void:
 		play_mode_panel.get_node("NormalButton").grab_focus()
 	else:
 		back_sound.play()
+		if is_instance_valid(play_button):
+			play_button.grab_focus()
 
 func _is_play_mode_panel_open() -> bool:
 	return is_instance_valid(play_mode_panel) and play_mode_panel.visible
@@ -439,7 +435,7 @@ func _set_settings_panel_open(open: bool) -> void:
 	# Only one popup at a time
 	if open and _is_play_mode_panel_open():
 		play_mode_panel.visible = false
-		play_mode_arrow.set_pressed_no_signal(false)
+		_set_arena_picker_open(false)
 
 ## Closes the settings panel without a sound (another popup is opening).
 func _hide_settings_panel() -> void:
@@ -478,7 +474,7 @@ func _input(event: InputEvent) -> void:
 		var point: Vector2 = event.position
 		var on_arena_picker: bool = _is_arena_picker_open() and arena_picker.get_global_rect().has_point(point)
 		if _is_play_mode_panel_open() and not on_arena_picker \
-				and not _is_on_popup(point, play_mode_panel, play_mode_arrow):
+				and not _is_on_popup(point, play_mode_panel, play_button):
 			_set_play_mode_panel_open(false)
 			get_viewport().set_input_as_handled()
 			return

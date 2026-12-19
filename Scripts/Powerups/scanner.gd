@@ -60,6 +60,7 @@ var _time_scale_before: float = 1.0
 ## The value this scan set, to notice when something else changes it.
 var _applied_time_scale: float = 1.0
 var _overlay: ScannerOverlay
+var _base_scan_radius: float = 600.0
 
 @onready var scan_sound: AudioStreamPlayer = $ScanSound
 @onready var lock_sound: AudioStreamPlayer = $LockSound
@@ -69,6 +70,10 @@ var _overlay: ScannerOverlay
 
 func _ready() -> void:
 	add_to_group("player_scanner")
+	_base_scan_radius = scan_radius
+	scan_radius = _base_scan_radius + ArcadeManager.get_scanner_bonus_radius()
+	if not ArcadeManager.skill_upgraded.is_connected(_on_arcade_skill_upgraded):
+		ArcadeManager.skill_upgraded.connect(_on_arcade_skill_upgraded)
 	charges += ShopManager.get_upgrade_levels(upgrade_stat)
 	max_charges = charges
 	var scene: Node = get_tree().current_scene
@@ -77,6 +82,11 @@ func _ready() -> void:
 		_overlay = ScannerOverlay.new()
 		_overlay.scanner = self
 		hud.add_child(_overlay)
+
+
+func _on_arcade_skill_upgraded(skill_id: StringName, _new_level: int) -> void:
+	if skill_id == &"scanner":
+		scan_radius = _base_scan_radius + ArcadeManager.get_scanner_bonus_radius()
 
 
 func _process(_delta: float) -> void:
@@ -260,22 +270,23 @@ func _use_charge() -> void:
 func _destroy(node: Node) -> void:
 	if not node.is_in_group("asteroides"):
 		GameManager.report_enemy_shot()
+	var pos: Vector2 = (node as Node2D).global_position if node is Node2D else Vector2.INF
 	if node.is_in_group("bosses"):
-		GameManager.add_score(int(node.get("score_value")))
+		GameManager.add_score(int(node.get("score_value")), pos)
 		node.die_and_respawn()
 	elif node.is_in_group("laser_guns"):
-		GameManager.add_score(int(node.get("score_value")))
+		GameManager.add_score(int(node.get("score_value")), pos)
 		AchievementManager.add_stat(&"laser_guns_destroyed")
 		node.die_and_respawn()
 	elif node.is_in_group("saws"):
-		GameManager.add_score(SAW_SCORE)
+		GameManager.add_score(SAW_SCORE, pos)
 		AchievementManager.add_stat(&"saws_destroyed")
 		node.die_and_respawn()
 	elif node.is_in_group("asteroides"):
-		GameManager.add_score(ASTEROID_SCORE)
+		GameManager.add_score(ASTEROID_SCORE, pos)
 		node.explode()
 	elif node.has_method("die_and_respawn"):
-		GameManager.add_score(SHIP_SCORE)
+		GameManager.add_score(SHIP_SCORE, pos)
 		node.die_and_respawn()
 
 

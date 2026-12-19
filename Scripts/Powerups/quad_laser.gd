@@ -70,7 +70,7 @@ func _ready() -> void:
 	get_parent().move_child.call_deferred(self, 0)
 	charge_sound.pitch_scale = CHARGE_SOUND_LENGTH / charge_time
 	fire_sound.pitch_scale = FIRE_SOUND_LENGTH / fire_time
-	for angle in ANGLES:
+	for angle in _get_beam_angles():
 		_build_cannon(deg_to_rad(angle))
 	_hide_lines()
 
@@ -237,17 +237,17 @@ func _destroy_targets(from: Vector2, to: Vector2) -> void:
 			continue
 		if node.is_in_group("asteroides") and node.has_method("explode"):
 			if not node.get("_exploded"):
-				GameManager.add_score(50)
+				GameManager.add_score(50, (node as Node2D).global_position)
 				node.explode()
 		elif node.is_in_group("saws") and node.has_method("die_and_respawn"):
 			if not node.get("is_dying"):
-				GameManager.add_score(200)
+				GameManager.add_score(200, (node as Node2D).global_position)
 				GameManager.report_enemy_shot()
 				AchievementManager.add_stat(&"saws_destroyed")
 				node.die_and_respawn()
 		elif node.is_in_group("enemigos") and node.has_method("die_and_respawn"):
 			if not node.get("is_dying"):
-				GameManager.add_score(100)
+				GameManager.add_score(100, (node as Node2D).global_position)
 				GameManager.report_enemy_shot()
 				node.die_and_respawn()
 		elif node.is_in_group("enemy_laser") and node.get("is_active"):
@@ -263,6 +263,19 @@ func _destroy_targets(from: Vector2, to: Vector2) -> void:
 
 
 # --- Building -----------------------------------------------------------------
+
+## Beam angles (degrees from the ship's nose). Base is 4 diagonal beams (X);
+## Arcade roguelike upgrades expand it symmetrically to 5 (quintuple) and 6 (sextuple).
+func _get_beam_angles() -> Array[float]:
+	var count: int = clampi(ArcadeManager.get_quad_laser_beam_count(), 4, 6)
+	if count == 4:
+		return ANGLES
+	var step: float = 360.0 / float(count)
+	var angles: Array[float] = []
+	for i in range(count):
+		angles.append(float(i) * step)
+	return angles
+
 
 ## One cannon on a pivot turned `angle` from the nose: a small barrel pointing outwards
 ## (drawn under the ship, so only its end sticks out), its RayCast2D and its lines.

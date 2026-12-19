@@ -26,16 +26,31 @@ var rotation_speed: float
 var current_velocity: Vector2 = Vector2.ZERO
 var is_dying: bool = false
 var spawn_time: float = 0.1
+var _base_shoot_wait_time: float = 0.5
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	rotation_speed = randf_range(1200.0, 1500.0)
 	speed = randf_range(900.0, 1000.0)
+	_base_shoot_wait_time = shoot_timer.wait_time
+	apply_arcade_upgrades()
+	if not ArcadeManager.skill_upgraded.is_connected(_on_arcade_skill_upgraded):
+		ArcadeManager.skill_upgraded.connect(_on_arcade_skill_upgraded)
 	
 	scale = Vector2.ZERO
 	var tween = create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	tween.tween_property(self, "scale", Vector2(1.5, 1.5), spawn_time)
+
+
+func apply_arcade_upgrades() -> void:
+	if is_instance_valid(shoot_timer):
+		shoot_timer.wait_time = ArcadeManager.get_ally_saw_fire_interval(_base_shoot_wait_time)
+
+
+func _on_arcade_skill_upgraded(skill_id: StringName, _new_level: int) -> void:
+	if skill_id == &"ally_saw":
+		apply_arcade_upgrades()
 
 func _physics_process(delta: float) -> void:
 	rotation_degrees += rotation_speed * delta

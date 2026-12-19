@@ -192,7 +192,7 @@ func _on_hit(area_collided: Area2D) -> void:
 	if is_dying:
 		return
 	if area_collided.is_in_group("lasers"):
-		GameManager.add_score(100)
+		GameManager.add_score(100, global_position)
 		GameManager.report_enemy_shot()
 		# Its own laser, sent back by the player's shield (RETURN TO SENDER achievement)
 		if area_collided.get("shooter") == self:

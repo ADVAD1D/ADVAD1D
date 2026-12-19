@@ -341,7 +341,7 @@ func _on_hit(area_collided: Area2D) -> void:
 	if is_dying:
 		return
 	if area_collided.is_in_group("lasers"):
-		GameManager.add_score(score_value)
+		GameManager.add_score(score_value, global_position)
 		GameManager.report_enemy_shot()
 		if area_collided.get("shooter") == self:
 			AchievementManager.add_stat(&"own_laser_kills")

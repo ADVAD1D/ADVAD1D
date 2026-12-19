@@ -879,7 +879,7 @@ func take_damage(amount: int, hit_position: Vector2 = Vector2.INF) -> void:
 			and health <= max_health * checkpoint_at:
 		_reach_checkpoint()
 	if health <= 0:
-		GameManager.add_score(score_value)
+		GameManager.add_score(score_value, global_position)
 		_die(true)
 	elif not _phase_two and phase_two_at > 0.0 and health <= max_health * phase_two_at:
 		_enter_phase_two()

@@ -22,6 +22,7 @@ signal multiplier_changed(multiplier: int)
 signal diamonds_earned(amount: int, run_diamonds: int)
 signal run_started
 signal run_ended(results: Dictionary)
+signal skill_upgraded(skill_id: StringName, new_level: int)
 
 const SAVE_PATH: String = "user://arcade.json"
 ## Arena indices that have an arcade scene (see get_arena_scene_path), in menu order.
@@ -44,6 +45,71 @@ const ARENA_PREVIEW_PATHS: Dictionary = {
 }
 ## ...cropped to the room at the top of the texture (both backgrounds are 400x600).
 const PREVIEW_REGION: Rect2i = Rect2i(0, 0, 400, 280)
+
+## Arcade-only roguelike skill catalog (offered every 5 cleared phases).
+## Upgrades persist across deaths within the same arcade session and reset when leaving arcade.
+const ALLY_SAW_RATE_STEP: float = 0.08
+const ALLY_SAW_MIN_RATE: float = 0.14
+const SHIELD_DURATION_STEP: float = 2.0
+const TIMEWARP_DURATION_STEP: float = 1.0
+const SCANNER_RADIUS_STEP: float = 100.0
+
+const ARCADE_SKILLS: Array[Dictionary] = [
+	{
+		"id": &"ally_saw",
+		"title": "ALLY SAW",
+		"stat_label": "FIRE RATE",
+		"icon_path": "res://Assets/Sprites/Arcade/Skills/icon_ally_saw.png",
+		"spawner_name": "PowerUp1Spawner",
+		"max_level": 4,
+		"costs": [15, 30, 50, 75],
+	},
+	{
+		"id": &"shield",
+		"title": "LASER SHIELD",
+		"stat_label": "DURATION",
+		"icon_path": "res://Assets/Sprites/Arcade/Skills/icon_laser_shield.png",
+		"spawner_name": "LaserShieldSpawner",
+		"max_level": 4,
+		"costs": [15, 30, 50, 75],
+	},
+	{
+		"id": &"timewarp",
+		"title": "TIMEWARP",
+		"stat_label": "DURATION",
+		"icon_path": "res://Assets/Sprites/Arcade/Skills/icon_timewarp.png",
+		"spawner_name": "TimeSlowSpawner",
+		"max_level": 4,
+		"costs": [15, 30, 50, 75],
+	},
+	{
+		"id": &"quad_laser",
+		"title": "QUAD LASER",
+		"stat_label": "BEAMS",
+		"icon_path": "res://Assets/Sprites/Arcade/Skills/icon_quad_laser.png",
+		"spawner_name": "QuadLaserSpawner",
+		"max_level": 2,
+		"costs": [25, 55],
+	},
+	{
+		"id": &"triple_shot",
+		"title": "TRIPLE SHOT",
+		"stat_label": "LASERS",
+		"icon_path": "res://Assets/Sprites/Arcade/Skills/icon_triple_shot.png",
+		"spawner_name": "TripleShotSpawner",
+		"max_level": 3,
+		"costs": [20, 40, 70],
+	},
+	{
+		"id": &"scanner",
+		"title": "SCANNER",
+		"stat_label": "SCAN RADIUS",
+		"icon_path": "res://Assets/Sprites/Arcade/Skills/icon_scanner.png",
+		"spawner_name": "ScannerSpawner",
+		"max_level": 4,
+		"costs": [15, 30, 50, 75],
+	},
+]
 
 # --- Tuning ---------------------------------------------------------------------
 ## Seconds a kill keeps the combo alive.
@@ -72,6 +138,18 @@ var records: Dictionary = {}
 
 ## Results of the run that just ended. The HUD shows them once after the reload.
 var last_results: Dictionary = {}
+
+## Roguelike skill levels bought during the current arcade session: {skill_id: int}.
+## Kept across deaths/reloads so returning to high phases feels easier; cleared on leave_arcade()
+## or when starting a fresh arcade session from the main menu.
+var session_skills: Dictionary = {}
+## Highest skill-menu checkpoint phase reached in this arcade session (1 before Phase 5,
+## then 5, 10, 15...). Dying in Arcade respawns here instead of Phase 1.
+var session_checkpoint_phase: int = 1
+## Skill-menu phases already visited in this arcade session ({5: true, 10: true, ...}).
+## Respawning on a checkpoint phase never re-opens its skill menu; the player must reach
+## the next skill-menu phase (e.g. Phase 10) to upgrade again.
+var session_menu_claimed_phases: Dictionary = {}
 
 var _run_active: bool = false
 ## The run summary only shows after the first death of each arcade session.
@@ -103,6 +181,9 @@ func start_run(arena: int = 0) -> void:
 	arena_index = arena
 	GameManager.current_arena_index = arena
 	GameManager.arcade_mode_active = true
+	reset_session_skills()
+	run_score = 0
+	run_diamonds = 0
 	last_results = {}
 	_summary_shown = false
 	_begin_run()
@@ -171,9 +252,10 @@ func on_phase_cleared(phase: int) -> void:
 
 
 ## Called on death or when the phase timer runs out. Saves the records, keeps the
-## results for the HUD and makes the next load start from phase 1.
+## results for the HUD and makes the next load start from the session checkpoint phase
+## (Phase 1 before reaching the first skill menu, then Phase 5, 10, 15...).
 func end_run() -> void:
-	GameManager.phase_to_start = 1
+	GameManager.phase_to_start = maxi(session_checkpoint_phase, 1)
 	if not _run_active:
 		return
 	_run_active = false
@@ -203,6 +285,10 @@ func end_run() -> void:
 func leave_arcade() -> void:
 	if GameManager.arcade_mode_active:
 		end_run()
+	reset_session_skills()
+	run_score = 0
+	run_diamonds = 0
+	GameManager.phase_to_start = 1
 	last_results = {}
 	GameManager.arcade_mode_active = false
 
@@ -230,8 +316,8 @@ func get_combo_ratio() -> float:
 
 
 func _begin_run() -> void:
-	run_score = 0
-	run_diamonds = 0
+	# Keep run_score (TOTAL) and run_diamonds persistent across deaths/reloads within
+	# the same Arcade session; only combo state resets on respawn.
 	current_phase = 0
 	chain = 0
 	combo_time_left = 0.0
@@ -323,9 +409,182 @@ func _set_record(arena: int, score: Variant, phase: Variant) -> void:
 func reset_records() -> void:
 	records.clear()
 	arena_index = 0
+	run_score = 0
+	run_diamonds = 0
 	last_results = {}
 	_summary_shown = false
+	reset_session_skills()
 	save_records()
+
+
+# --- Roguelike session skills (Arcade only) ------------------------------------------
+
+## Clears all roguelike skill upgrades, checkpoint and claimed menus for this arcade session.
+func reset_session_skills() -> void:
+	session_skills.clear()
+	session_checkpoint_phase = 1
+	session_menu_claimed_phases.clear()
+
+
+## True if this checkpoint phase hasn't opened its skill menu yet during the current session.
+func can_open_skill_menu_for_phase(phase: int) -> bool:
+	if not GameManager.arcade_mode_active or phase <= 0:
+		return false
+	return not session_menu_claimed_phases.has(phase)
+
+
+## Saves `phase` as the current Arcade respawn checkpoint and marks its skill menu as used
+## so dying and respawning here does not allow re-opening the upgrade menu.
+func claim_checkpoint_phase(phase: int) -> void:
+	if not GameManager.arcade_mode_active or phase <= 0:
+		return
+	session_checkpoint_phase = maxi(session_checkpoint_phase, phase)
+	session_menu_claimed_phases[phase] = true
+	_log_message(["Arcade checkpoint claimed: Phase", session_checkpoint_phase])
+
+
+## Current upgrade level of a skill (always 0 outside arcade mode so Normal mode stays untouched).
+func get_skill_level(skill_id: StringName) -> int:
+	if not GameManager.arcade_mode_active:
+		return 0
+	return int(session_skills.get(skill_id, 0))
+
+
+func get_skill_def(skill_id: StringName) -> Dictionary:
+	for entry in ARCADE_SKILLS:
+		if entry["id"] == skill_id:
+			return entry
+	return {}
+
+
+func get_skill_max_level(skill_id: StringName) -> int:
+	var def: Dictionary = get_skill_def(skill_id)
+	return int(def.get("max_level", 0))
+
+
+func is_skill_maxed(skill_id: StringName) -> bool:
+	var max_lv: int = get_skill_max_level(skill_id)
+	return max_lv <= 0 or get_skill_level(skill_id) >= max_lv
+
+
+## Cost in diamonds for the next level of skill_id, or -1 if already maxed/invalid.
+func get_skill_cost(skill_id: StringName) -> int:
+	var def: Dictionary = get_skill_def(skill_id)
+	if def.is_empty():
+		return -1
+	var level: int = get_skill_level(skill_id)
+	var costs: Array = def.get("costs", [])
+	if level < 0 or level >= costs.size():
+		return -1
+	return int(costs[level])
+
+
+## Buys one level of skill_id using CurrencyManager diamonds. Returns true on success.
+func buy_skill(skill_id: StringName) -> bool:
+	if not GameManager.arcade_mode_active:
+		return false
+	if is_skill_maxed(skill_id):
+		return false
+	var cost: int = get_skill_cost(skill_id)
+	if cost <= 0:
+		return false
+	if not CurrencyManager.spend_diamonds(cost):
+		return false
+	var new_level: int = get_skill_level(skill_id) + 1
+	session_skills[skill_id] = new_level
+	_log_message(["Arcade skill upgraded:", skill_id, "-> Lv.", new_level])
+	skill_upgraded.emit(skill_id, new_level)
+	return true
+
+
+## Returns only the skills whose powerup spawner exists in the current arena scene.
+func get_available_skills_for_scene(scene: Node) -> Array[Dictionary]:
+	var available: Array[Dictionary] = []
+	if scene == null:
+		for entry in ARCADE_SKILLS:
+			available.append(entry)
+		return available
+
+	var spawner_names: Dictionary = {}
+	for node in scene.get_tree().get_nodes_in_group("powerup_spawners"):
+		if is_instance_valid(node):
+			spawner_names[node.name] = true
+
+	for entry in ARCADE_SKILLS:
+		var spawner_name: String = String(entry.get("spawner_name", ""))
+		if spawner_names.has(spawner_name) or scene.get_node_or_null(spawner_name) != null:
+			available.append(entry)
+
+	if available.is_empty():
+		for entry in ARCADE_SKILLS:
+			available.append(entry)
+	return available
+
+
+## Picks up to `count` random skills available in `scene` for the roguelike draft menu.
+## Prioritizes non-maxed skills so already-maxed upgrades don't crowd out active choices.
+func pick_random_skills_for_scene(scene: Node, count: int = 3) -> Array[Dictionary]:
+	var available: Array[Dictionary] = get_available_skills_for_scene(scene)
+	var upgradable: Array[Dictionary] = []
+	var maxed: Array[Dictionary] = []
+	for entry in available:
+		if is_skill_maxed(entry["id"]):
+			maxed.append(entry)
+		else:
+			upgradable.append(entry)
+	upgradable.shuffle()
+	maxed.shuffle()
+	var picked: Array[Dictionary] = []
+	for entry in upgradable:
+		if picked.size() >= count:
+			break
+		picked.append(entry)
+	for entry in maxed:
+		if picked.size() >= count:
+			break
+		picked.append(entry)
+	return picked
+
+
+## True if at least one powerup available in `scene` can still be upgraded.
+func has_upgradable_skills_in_scene(scene: Node) -> bool:
+	for entry in get_available_skills_for_scene(scene):
+		if not is_skill_maxed(entry["id"]):
+			return true
+	return false
+
+
+## Effective ShootTimer wait_time for Ally Saw (lower = faster shooting).
+func get_ally_saw_fire_interval(base_wait_time: float = 0.5) -> float:
+	var level: int = get_skill_level(&"ally_saw")
+	if level <= 0:
+		return base_wait_time
+	return maxf(base_wait_time - float(level) * ALLY_SAW_RATE_STEP, ALLY_SAW_MIN_RATE)
+
+
+## Bonus duration (seconds) added to Laser Shield.
+func get_shield_bonus_duration() -> float:
+	return float(get_skill_level(&"shield")) * SHIELD_DURATION_STEP
+
+
+## Bonus duration (seconds) added to TimeWarp.
+func get_timewarp_bonus_duration() -> float:
+	return float(get_skill_level(&"timewarp")) * TIMEWARP_DURATION_STEP
+
+
+## Total radial beams fired by Quad Laser (4 base -> 5 quintuple, 6 sextuple in Arcade).
+func get_quad_laser_beam_count() -> int:
+	return 4 + get_skill_level(&"quad_laser")
+
+
+## Total lasers fired per shot while Triple Shot is active (3 base -> 4, 5, 6 in Arcade).
+func get_triple_shot_count() -> int:
+	return 3 + get_skill_level(&"triple_shot")
+
+
+## Bonus scan radius (world pixels) added to Scanner.
+func get_scanner_bonus_radius() -> float:
+	return float(get_skill_level(&"scanner")) * SCANNER_RADIUS_STEP
 
 
 func _log_message(message) -> void:

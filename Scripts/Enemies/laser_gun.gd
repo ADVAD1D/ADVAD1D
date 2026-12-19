@@ -290,7 +290,7 @@ func _on_area_entered(area: Area2D) -> void:
 			area.queue_free()
 		health -= 1
 		if health <= 0:
-			GameManager.add_score(score_value)
+			GameManager.add_score(score_value, global_position)
 			GameManager.report_enemy_shot()
 			# Only guns the player shoots down count (GUN BREAKER achievement)
 			AchievementManager.add_stat(&"laser_guns_destroyed")

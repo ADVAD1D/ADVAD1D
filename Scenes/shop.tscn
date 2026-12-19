@@ -226,7 +226,7 @@ offset_left = 8.0
 offset_top = 1.0
 offset_right = 108.0
 offset_bottom = 13.0
-text = "SHOPKEEPER"
+text = "MOLBOT"
 label_settings = SubResource("LabelSettings_speaker")
 horizontal_alignment = 1
 
