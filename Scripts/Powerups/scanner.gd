@@ -25,6 +25,7 @@ const SHIP_SCORE: int = 100
 const ASTEROID_SCORE: int = 50
 ## Achievement stat: the most enemies one blast destroyed (Resources/Achievements/overload.tres).
 const BLAST_STAT: StringName = &"scanner_best_blast"
+const TIME_SCALE_SOURCE: StringName = &"scanner"
 
 ## Uses (each press of Shoot) in the main mode. Arcade adds one per level bought of the
 ## shop upgrades whose upgrade_stat matches (Resources/Shop/scanner_uses.tres, 2 levels).
@@ -55,10 +56,6 @@ var _next_lock_msec: int = 0
 ## After a lost use: the next scan needs Shoot released and pressed again.
 var _wait_for_release: bool = false
 var _paused_msec: int = -1
-## Engine.time_scale before the scan (the time warp powerup may have it slowed already).
-var _time_scale_before: float = 1.0
-## The value this scan set, to notice when something else changes it.
-var _applied_time_scale: float = 1.0
 var _overlay: ScannerOverlay
 var _base_scan_radius: float = 600.0
 
@@ -107,7 +104,6 @@ func _process(_delta: float) -> void:
 		targets.clear()
 		state = State.ARMED
 		return
-	_keep_slow_motion()
 	_prune_targets()
 	var now: int = Time.get_ticks_msec()
 	if not Input.is_action_pressed("Shoot"):
@@ -121,8 +117,7 @@ func _process(_delta: float) -> void:
 
 ## A scene reload (death) or the arena changing mid-scan: time back to normal.
 func _exit_tree() -> void:
-	if state == State.SCANNING:
-		_restore_time_scale()
+	_restore_time_scale()
 
 
 ## The pause menu runs at normal speed and doesn't eat into the scan's time.
@@ -159,7 +154,6 @@ func _start_scan() -> void:
 	targets.clear()
 	scan_start_msec = Time.get_ticks_msec()
 	_next_lock_msec = scan_start_msec + int(lock_interval * 1000.0)
-	_time_scale_before = Engine.time_scale
 	_apply_slow_motion()
 	scan_sound.play()
 	# The first lock right away, so a quick tap still hits the nearest threat
@@ -293,20 +287,11 @@ func _destroy(node: Node) -> void:
 # --- Slow motion ------------------------------------------------------------------------
 
 func _apply_slow_motion() -> void:
-	Engine.time_scale = minf(_time_scale_before, slow_time_scale)
-	_applied_time_scale = Engine.time_scale
-
-
-## The time warp powerup starting or ending mid-scan changes Engine.time_scale: that becomes
-## the value to go back to, and the scan's slow motion is put back on top.
-func _keep_slow_motion() -> void:
-	if not is_equal_approx(Engine.time_scale, _applied_time_scale):
-		_time_scale_before = Engine.time_scale
-		_apply_slow_motion()
+	GameManager.request_time_scale(TIME_SCALE_SOURCE, slow_time_scale)
 
 
 func _restore_time_scale() -> void:
-	Engine.time_scale = _time_scale_before
+	GameManager.release_time_scale(TIME_SCALE_SOURCE)
 
 
 # --- Targets ----------------------------------------------------------------------------

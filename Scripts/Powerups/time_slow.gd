@@ -12,13 +12,17 @@ extends Node2D
 ## Real seconds it takes to go back when the slow ends (soft start and soft landing).
 @export var zoom_out_time: float = 0.9
 
+const TIME_SCALE_SOURCE: StringName = &"time_warp"
+
 var _camera: Camera2D
 var _camera_base_zoom: Vector2
 var _zoom_tween: Tween
+var _slow_active: bool = false
 
 func _ready() -> void:
 	add_to_group("time_slow_effect")
-	Engine.time_scale = slow_factor
+	_slow_active = true
+	GameManager.request_time_scale(TIME_SCALE_SOURCE, slow_factor)
 	_zoom_camera(true)
 
 	# Pitch logic
@@ -51,15 +55,7 @@ func _ready() -> void:
 	var effective_duration: float = slow_duration + ArcadeManager.get_timewarp_bonus_duration()
 	await get_tree().create_timer(effective_duration, false, false, true).timeout
 	
-	Engine.time_scale = 1.0
-	if OS.has_feature("web") or GameManager.force_web_mode:
-		AudioServer.playback_speed_scale = 1.0
-	else:
-		var master_bus = AudioServer.get_bus_index("Master")
-		var pitch_idx = _get_or_add_pitch_effect(master_bus)
-		if pitch_idx != -1:
-			AudioServer.get_bus_effect(master_bus, pitch_idx).pitch_scale = 1.0
-			AudioServer.set_bus_effect_enabled(master_bus, pitch_idx, false)
+	_release_slow_effect()
 	
 	# Scene gone or being reloaded (a death during the slow): time and pitch are back to
 	# normal above, and out of the tree get_tree() would be null
@@ -88,6 +84,25 @@ func _ready() -> void:
 				
 	await revert_tween.finished
 	queue_free()
+
+
+func _exit_tree() -> void:
+	_release_slow_effect()
+
+
+func _release_slow_effect() -> void:
+	if not _slow_active:
+		return
+	_slow_active = false
+	GameManager.release_time_scale(TIME_SCALE_SOURCE)
+	if OS.has_feature("web") or GameManager.force_web_mode:
+		AudioServer.playback_speed_scale = 1.0
+	else:
+		var master_bus = AudioServer.get_bus_index("Master")
+		var pitch_idx = _get_or_add_pitch_effect(master_bus)
+		if pitch_idx != -1:
+			AudioServer.get_bus_effect(master_bus, pitch_idx).pitch_scale = 1.0
+			AudioServer.set_bus_effect_enabled(master_bus, pitch_idx, false)
 
 ## Closes the camera in (on) or takes it back to the zoom it had (off). The tween belongs to
 ## the camera, not to this node, which frees itself before the zoom-out ends; it ignores

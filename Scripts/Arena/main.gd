@@ -143,7 +143,7 @@ func is_arena_won() -> bool:
 	return GameManager.phase_to_start > 10 and not GameManager.arcade_mode_active
 
 func reset_shader_parameters():
-	Engine.time_scale = 1.0
+	GameManager.clear_all_time_scale_requests()
 	var bg = get_node_or_null("Sprite2D")
 	if not is_arena_won():
 		if bg and bg.material:
@@ -198,7 +198,7 @@ func _on_laser_zone_area_entered(area: Area2D) -> void:
 		EnemyLaserPool.release(area)
 		
 func _on_player_died() -> void:
-	Engine.time_scale = 1.0
+	GameManager.clear_all_time_scale_requests()
 	# Arcade: a death ends the run and the reload starts again from phase 1
 	if GameManager.arcade_mode_active:
 		ArcadeManager.end_run()

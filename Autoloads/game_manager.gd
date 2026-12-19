@@ -505,8 +505,40 @@ func get_arena_ui_hue_shift() -> float:
 		return 0.0
 	return arena_ui_hue_shifts[current_arena_index]
 
+## Active slow-motion sources: {source_id: float time_scale}.
+## Engine.time_scale is always the minimum active request, or 1.0 when none remain.
+var _time_scale_requests: Dictionary = {}
+
+
+func request_time_scale(source: StringName, scale_value: float) -> void:
+	_time_scale_requests[source] = clampf(scale_value, 0.05, 1.0)
+	_apply_effective_time_scale()
+
+
+func release_time_scale(source: StringName) -> void:
+	if _time_scale_requests.erase(source):
+		_apply_effective_time_scale()
+
+
+func has_time_scale_request(source: StringName) -> bool:
+	return _time_scale_requests.has(source)
+
+
+func clear_all_time_scale_requests() -> void:
+	_time_scale_requests.clear()
+	Engine.time_scale = 1.0
+
+
+func _apply_effective_time_scale() -> void:
+	var effective: float = 1.0
+	for val in _time_scale_requests.values():
+		effective = minf(effective, float(val))
+	Engine.time_scale = effective
+
+
 func reset_game_state():
 	_log_message("Game Manager: Restart Game State...")
+	clear_all_time_scale_requests()
 	phase_to_start = 1
 	# A new run starts from arena 1 (the tutorial doesn't set the index itself)
 	current_arena_index = 0

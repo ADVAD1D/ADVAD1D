@@ -5,6 +5,8 @@ extends Node2D
 ## one comes back after respawn_delay. It appears at a random point of spawn_locator's path
 ## (the enemies' spawn path), away from the player.
 
+const MINI_INDICATOR_SCRIPT: GDScript = preload("res://Scripts/UI/mini_gemela_indicator.gd")
+
 @export var mini_scene: PackedScene
 @export var player_node: Node2D
 @export var spawn_locator: PathFollow2D
@@ -18,16 +20,37 @@ var is_active: bool = true
 var _alive: int = 0
 ## Bumped every phase, so one from the previous phase dying late doesn't count.
 var _generation: int = 0
+var _indicator: Control = null
 
 
 func configure_for_phase(new_max: int, new_config: Dictionary) -> void:
 	max_minis = new_max
 	mini_config = new_config
+	if max_minis > 0 and GameManager.current_arena_index == 2:
+		_ensure_indicator()
 	get_tree().call_group("mini_bosses", "die_silently")
 	_alive = 0
 	_generation += 1
 	for i in max_minis:
 		_spawn()
+
+
+func _ensure_indicator() -> void:
+	if is_instance_valid(_indicator):
+		return
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return
+	var indicator: Control = MINI_INDICATOR_SCRIPT.new()
+	var ui_layer: Node = scene.get_node_or_null("UILayer")
+	if ui_layer != null:
+		ui_layer.add_child(indicator)
+		var crt_rect: Node = ui_layer.get_node_or_null("ColorRect")
+		if crt_rect != null:
+			ui_layer.move_child(indicator, crt_rect.get_index())
+	else:
+		scene.add_child(indicator)
+	_indicator = indicator
 
 
 func stop() -> void:

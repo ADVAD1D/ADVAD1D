@@ -11,6 +11,8 @@ const TEXT_DARK: Color = Color(0, 0.1457, 0.1457)
 const CYAN: Color = Color(0, 1, 1)
 const LIGHT: Color = Color(0.635, 1.0, 1.0)
 const DIM: Color = Color(0.553, 0.706, 0.682)
+const GOLD: Color = Color(1.0, 0.80, 0.28)
+const GOLD_DARK: Color = Color(0.22, 0.14, 0.02)
 const PINK: Color = Color(1.0, 0.184, 0.69)
 const PINK_DARK: Color = Color(0.165, 0.05, 0.14)
 const PINK_SHADOW: Color = Color(0.32, 0.02, 0.2)
@@ -18,8 +20,12 @@ const PINK_SHADOW: Color = Color(0.32, 0.02, 0.2)
 ## Every [font size, outlined] _label() is called with. The shader warm-up rasterizes their
 ## glyphs during the splash (text_styles()): labels built in code are in no scene it reads,
 ## and the first arcade entry spent ~8 ms of one frame on them. Keep it in sync.
-const TEXT_STYLES: Array = [[10, false], [12, false], [14, true], [16, true], [20, true],
-		[22, true]]
+const TEXT_STYLES: Array = [[10, false], [12, false], [12, true], [14, true], [16, true],
+		[20, true], [22, true]]
+
+const SKILL_BADGE_SIZE: Vector2 = Vector2(26.0, 26.0)
+const SKILL_ICON_SIZE: Vector2 = Vector2(20.0, 20.0)
+const SKILL_COLUMNS: int = 3
 
 ## Distance from the HUD's top-right corner to the panel's top-right corner
 ## (x = 30 lines it up with the score label).
@@ -38,6 +44,9 @@ var _combo_fill: ColorRect
 var _diamond_icon: TextureRect
 var _diamond_label: Label
 var _sound: AudioStreamPlayer
+var _skills_grid: GridContainer
+var _skill_badges: Dictionary = {}
+var _skill_textures: Dictionary = {}
 
 
 func _ready() -> void:
@@ -47,12 +56,15 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_build_panel()
+	_build_skills_tray()
 	ArcadeManager.run_score_changed.connect(_on_run_score_changed)
 	ArcadeManager.multiplier_changed.connect(_on_multiplier_changed)
 	ArcadeManager.diamonds_earned.connect(_on_diamonds_earned)
+	ArcadeManager.skill_upgraded.connect(_on_skill_upgraded)
 	_on_run_score_changed(ArcadeManager.run_score)
 	_on_multiplier_changed(ArcadeManager.multiplier)
 	_diamond_label.text = str(CurrencyManager.diamonds)
+	_refresh_skills_tray()
 	_show_results(ArcadeManager.take_last_results())
 
 
@@ -116,6 +128,136 @@ func _build_panel() -> void:
 	add_child(_sound)
 
 
+# --- Bottom-right active roguelike skills tray ----------------------------------
+
+## Shows upgraded Arcade powerups in the bottom-right corner (hidden/clean until at least
+## one skill has been upgraded). Uses up to 3 columns so it never overlaps the bottom timer.
+func _build_skills_tray() -> void:
+	_skills_grid = GridContainer.new()
+	_skills_grid.columns = SKILL_COLUMNS
+	_skills_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skills_grid.add_theme_constant_override("h_separation", 4)
+	_skills_grid.add_theme_constant_override("v_separation", 4)
+	_skills_grid.anchor_left = 1.0
+	_skills_grid.anchor_right = 1.0
+	_skills_grid.anchor_top = 1.0
+	_skills_grid.anchor_bottom = 1.0
+	_skills_grid.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_skills_grid.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_skills_grid.offset_left = -24.0
+	_skills_grid.offset_right = -24.0
+	_skills_grid.offset_top = -28.0
+	_skills_grid.offset_bottom = -28.0
+	_skills_grid.visible = false
+	add_child(_skills_grid)
+
+
+func _refresh_skills_tray(highlight_skill: StringName = &"") -> void:
+	if not is_instance_valid(_skills_grid):
+		return
+	var active_count: int = 0
+	for entry in ArcadeManager.ARCADE_SKILLS:
+		var skill_id: StringName = entry["id"]
+		var level: int = ArcadeManager.get_skill_level(skill_id)
+		if level <= 0:
+			if _skill_badges.has(skill_id):
+				var old_badge: Control = _skill_badges[skill_id]["root"]
+				if is_instance_valid(old_badge):
+					old_badge.queue_free()
+				_skill_badges.erase(skill_id)
+			continue
+		active_count += 1
+		var maxed: bool = ArcadeManager.is_skill_maxed(skill_id)
+		if not _skill_badges.has(skill_id):
+			_create_skill_badge(entry)
+		_update_skill_badge(skill_id, level, maxed)
+		if skill_id == highlight_skill and _skill_badges.has(skill_id):
+			var root: Control = _skill_badges[skill_id]["root"]
+			if is_instance_valid(root):
+				_pop_pausable(root, 1.35)
+	_skills_grid.visible = active_count > 0
+	if active_count > 0:
+		var min_sz: Vector2 = _skills_grid.get_combined_minimum_size()
+		_skills_grid.offset_left = _skills_grid.offset_right - min_sz.x
+		_skills_grid.offset_top = _skills_grid.offset_bottom - min_sz.y
+
+
+func _create_skill_badge(entry: Dictionary) -> void:
+	var skill_id: StringName = entry["id"]
+
+	var badge: Panel = Panel.new()
+	badge.custom_minimum_size = SKILL_BADGE_SIZE
+	badge.size = SKILL_BADGE_SIZE
+	badge.pivot_offset = SKILL_BADGE_SIZE * 0.5
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skills_grid.add_child(badge)
+
+	var icon: TextureRect = TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = (SKILL_BADGE_SIZE - SKILL_ICON_SIZE) * 0.5 + Vector2(-1.0, -1.0)
+	icon.size = SKILL_ICON_SIZE
+	var tex: Texture2D = _get_skill_texture(entry)
+	if tex != null:
+		icon.texture = tex
+	badge.add_child(icon)
+
+	var lv_label: Label = _label("x1", 12, CYAN)
+	lv_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lv_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	lv_label.position = Vector2(0.0, SKILL_BADGE_SIZE.y - 12.0)
+	lv_label.size = Vector2(SKILL_BADGE_SIZE.x - 1.0, 12.0)
+	badge.add_child(lv_label)
+
+	_skill_badges[skill_id] = {
+		"root": badge,
+		"label": lv_label,
+	}
+
+
+func _update_skill_badge(skill_id: StringName, level: int, maxed: bool) -> void:
+	if not _skill_badges.has(skill_id):
+		return
+	var refs: Dictionary = _skill_badges[skill_id]
+	var badge: Panel = refs["root"]
+	var lv_label: Label = refs["label"]
+
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.045, 0.015, 0.88) if maxed else Color(0.01, 0.04, 0.055, 0.88)
+	style.border_color = GOLD if maxed else CYAN
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(2)
+	style.anti_aliasing = false
+	badge.add_theme_stylebox_override("panel", style)
+
+	lv_label.text = "x%d" % level
+	lv_label.label_settings.outline_color = GOLD if maxed else CYAN
+	lv_label.label_settings.font_color = GOLD_DARK if maxed else TEXT_DARK
+
+
+func _get_skill_texture(entry: Dictionary) -> Texture2D:
+	var skill_id: StringName = entry["id"]
+	if _skill_textures.has(skill_id):
+		return _skill_textures[skill_id]
+	var path: String = String(entry.get("icon_path", ""))
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var tex: Texture2D = ResourceLoader.load(path, "Texture2D") as Texture2D
+		_skill_textures[skill_id] = tex
+		return tex
+	return null
+
+
+func _pop_pausable(node: Control, peak: float = 1.35) -> void:
+	node.pivot_offset = SKILL_BADGE_SIZE * 0.5
+	var tween: Tween = node.create_tween() \
+			.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	tween.tween_property(node, "scale", Vector2(peak, peak), 0.08)
+	tween.tween_property(node, "scale", Vector2.ONE, 0.14) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func _row(parent: Control) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
@@ -164,6 +306,10 @@ func _pop(node: Control, peak: float = 1.35) -> void:
 
 func _on_run_score_changed(run_score: int) -> void:
 	_total_label.text = str(run_score)
+
+
+func _on_skill_upgraded(skill_id: StringName, _new_level: int) -> void:
+	_refresh_skills_tray(skill_id)
 
 
 func _on_multiplier_changed(multiplier: int) -> void:

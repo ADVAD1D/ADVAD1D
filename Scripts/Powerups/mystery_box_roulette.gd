@@ -6,6 +6,7 @@ extends Node2D
 ## powerup, and grants it to the player.
 
 const ROULETTE_GROUP: StringName = &"mystery_box_active"
+const TIME_SCALE_SOURCE: StringName = &"mystery_box"
 const SPIN_BLUR_FRAME: int = 6
 ## World-space offset above the player ship (camera zoom is 0.25 -> ~45 screen px above).
 const FOLLOW_OFFSET: Vector2 = Vector2(0.0, -175.0)
@@ -87,8 +88,6 @@ const STEP_DELAYS: Array[float] = [
 
 var _player: Node2D = null
 var _did_slow_time: bool = false
-var _saved_time_scale: float = 1.0
-var _applied_time_scale: float = 1.0
 var _reward_granted: bool = false
 
 @onready var reel_sprite: AnimatedSprite2D = $ReelSprite
@@ -116,11 +115,9 @@ func _ready() -> void:
 	reel_sprite.stop()
 	reel_sprite.scale = Vector2.ZERO
 
-	# Only slow down time if TimeWarp is NOT already active (and Scanner isn't slowing time).
-	if not _is_timewarp_active() and not _is_scanner_slowing():
-		_saved_time_scale = Engine.time_scale
-		Engine.time_scale = minf(_saved_time_scale, roulette_time_scale)
-		_applied_time_scale = Engine.time_scale
+	# Only slow down time if TimeWarp is NOT already active.
+	if not _is_timewarp_active() and not GameManager.has_time_scale_request(&"time_warp"):
+		GameManager.request_time_scale(TIME_SCALE_SOURCE, roulette_time_scale)
 		_did_slow_time = true
 
 	_run_roulette()
@@ -240,16 +237,10 @@ func _on_winner_locked(winner: Dictionary) -> void:
 	lbl_tween.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	lbl_tween.tween_property(result_label, "modulate:a", 1.0, 0.10)
 
-	# Restore time (unless TimeWarp was already active or the prize itself is TimeWarp),
-	# then grant the winning powerup right away so combat flows seamlessly.
-	var won_timewarp: bool = winner["id"] == &"timewarp"
-	if won_timewarp:
-		# TimeSlow takes ownership of Engine.time_scale (0.4 -> 1.0)
-		_did_slow_time = false
-	else:
-		_restore_time_scale()
-
+	# Grant the winning powerup first (so if it's TimeWarp, it registers its own time_scale
+	# request immediately), then ALWAYS release MysteryBox's own time_scale request.
 	_grant_powerup(winner)
+	_restore_time_scale()
 
 	# Hold jackpot display briefly, then shrink out cleanly
 	await get_tree().create_timer(0.45, false, false, true).timeout
@@ -374,10 +365,4 @@ func _restore_time_scale() -> void:
 	if not _did_slow_time:
 		return
 	_did_slow_time = false
-	# Never overwrite TimeWarp if it became active meanwhile, or Scanner if currently scanning.
-	if is_inside_tree() and (_is_timewarp_active() or _is_scanner_slowing()):
-		return
-	if is_equal_approx(Engine.time_scale, _applied_time_scale):
-		Engine.time_scale = _saved_time_scale
-	elif Engine.time_scale < 1.0:
-		Engine.time_scale = 1.0
+	GameManager.release_time_scale(TIME_SCALE_SOURCE)
