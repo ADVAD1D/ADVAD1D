@@ -566,6 +566,9 @@ msgstr "FASE %d - CHECKPOINT"
 msgid "PHASE %d INCOMING"
 msgstr "FASE %d EN CAMINO"
 
+msgid "ARCADE PHASE BREAK"
+msgstr "DESCANSO ENTRE FASES (ARCADE)"
+
 msgid "ALLY SAW"
 msgstr "SIERRA ALIADA"
 

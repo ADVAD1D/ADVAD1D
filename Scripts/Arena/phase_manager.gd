@@ -619,9 +619,10 @@ func _on_phase_success():
 	await clear_the_board()
 	var next_phase: int = current_phase + 1
 	GameManager.phase_to_start = next_phase
-	# Arcade breather: 5s slow-mo B&W rest between phases, skipped when the next phase
-	# opens the skill upgrade menu (which already serves as the breather).
-	if GameManager.arcade_mode_active and arcade_phase_break_duration > 0.0 \
+	# Arcade breather (opt-in in Settings, OFF by default): 3s slow-mo B&W rest between phases,
+	# skipped when the next phase opens the skill upgrade menu (which already serves as the breather).
+	if GameManager.arcade_mode_active and GameManager.arcade_phase_break_enabled \
+			and arcade_phase_break_duration > 0.0 \
 			and not _will_open_skill_menu(next_phase):
 		await _run_arcade_phase_break(next_phase)
 		if not is_inside_tree() or (is_instance_valid(player_node) and player_node.get("player_died")):

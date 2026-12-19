@@ -144,6 +144,9 @@ var relative_control_active: bool = false
 ## the ship follows the cursor instead of the movement keys, left/right click = Shoot/dash,
 ## see player.gd.
 var mouse_controls_enabled: bool = false
+## Arcade between-phase slow-mo B&W breather (settings panel's hourglass button, OFF by default
+## so phases transition immediately like before unless the player enables it).
+var arcade_phase_break_enabled: bool = false
 
 # --- Speedrun Tracking ---
 var speedrun_mode_active: bool = false
@@ -269,6 +272,7 @@ func save_data():
 			"ship_color2": SkinManager.color2_index,
 			"controls_mode": relative_control_active,
 			"mouse_controls": mouse_controls_enabled,
+			"arcade_phase_break": arcade_phase_break_enabled,
 			"fps_mode": show_fps,
 			"speedrun_mode_state": speedrun_mode_active,
 			"scroll_bar_state": is_scroll_active,
@@ -338,6 +342,9 @@ func load_data():
 
 	if data and "mouse_controls" in data:
 		mouse_controls_enabled = bool(data["mouse_controls"])
+
+	if data and "arcade_phase_break" in data:
+		arcade_phase_break_enabled = bool(data["arcade_phase_break"])
 		
 	if data and "fps_mode" in data:
 		show_fps = bool(data["fps_mode"])

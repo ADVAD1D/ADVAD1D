@@ -28,6 +28,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/mouse_button_pressed.png" id="60_mousep"]
 [ext_resource type="Texture2D" uid="uid://vyq8pwymw7v4" path="res://Assets/Sprites/Settings/reset_save_button.png" id="61_reset"]
 [ext_resource type="Texture2D" uid="uid://ddtdl4ksk1xoq" path="res://Assets/Sprites/Settings/reset_save_button_hover.png" id="62_reseth"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/phase_break_button.png" id="63_break"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Settings/phase_break_button_pressed.png" id="64_breakp"]
 [ext_resource type="Texture2D" uid="uid://cp0lyic4v7nia" path="res://Assets/Sprites/music_icon.png" id="49_musicicon"]
 [ext_resource type="Texture2D" uid="uid://b21nbsy1pvanx" path="res://Assets/Sprites/sound_icon.png" id="50_soundicon"]
 [ext_resource type="Texture2D" uid="uid://wewd0rykgbgq" path="res://Assets/Sprites/dereasebutton.png" id="51_dec"]
@@ -165,6 +167,18 @@ offset_right = 98.65
 offset_bottom = 99.0
 scale = Vector2(0.7886959, 0.7886959)
 focus_mode = 0
+
+[node name="PhaseBreakButton" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 97.0
+offset_right = 33.0
+offset_bottom = 127.0
+focus_mode = 0
+toggle_mode = true
+texture_normal = ExtResource("63_break")
+texture_pressed = ExtResource("64_breakp")
+texture_hover = ExtResource("64_breakp")
 
 [node name="MouseButton" type="TextureButton" parent="."]
 layout_mode = 0

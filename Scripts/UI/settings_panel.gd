@@ -49,6 +49,7 @@ var _toggle_player: AudioStreamPlayer
 ## the movement keys, left click = Shoot and right click = dash (player.gd). Locked and
 ## dimmed in mobile mode.
 @onready var mouse_button: TextureButton = get_node_or_null("MouseButton")
+@onready var phase_break_button: TextureButton = get_node_or_null("PhaseBreakButton")
 @onready var reset_save_button: TextureButton = get_node_or_null("ResetSaveButton")
 
 ## language -> [normal, hover] textures of the language button.
@@ -138,6 +139,14 @@ func _ready() -> void:
 			_save()
 		)
 
+	if phase_break_button:
+		phase_break_button.tooltip_text = tr("ARCADE PHASE BREAK")
+		phase_break_button.pressed.connect(_play_toggle)
+		phase_break_button.toggled.connect(func(on: bool):
+			GameManager.arcade_phase_break_enabled = on
+			_save()
+		)
+
 	if language_button:
 		language_button.pressed.connect(func():
 			_play_toggle()
@@ -168,6 +177,9 @@ func sync_with_settings() -> void:
 		# No mouse in mobile mode (forced on desktop its touch buttons take the clicks)
 		mouse_button.disabled = GameManager.mobile_mode_active
 		mouse_button.modulate.a = 0.4 if GameManager.mobile_mode_active else 1.0
+	if phase_break_button:
+		phase_break_button.set_pressed_no_signal(GameManager.arcade_phase_break_enabled)
+		phase_break_button.tooltip_text = tr("ARCADE PHASE BREAK")
 
 
 func _update_language_button() -> void:
