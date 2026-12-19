@@ -53,6 +53,9 @@ const ALLY_SAW_MIN_RATE: float = 0.14
 const SHIELD_DURATION_STEP: float = 2.0
 const TIMEWARP_DURATION_STEP: float = 1.0
 const SCANNER_RADIUS_STEP: float = 100.0
+## Every 5-phase checkpoint reached in Arcade increases enemy score drops by +25%.
+const CHECKPOINT_PHASE_STEP: int = 5
+const CHECKPOINT_SCORE_BONUS_PER_STEP: float = 0.25
 
 const ARCADE_SKILLS: Array[Dictionary] = [
 	{
@@ -441,6 +444,23 @@ func claim_checkpoint_phase(phase: int) -> void:
 	session_checkpoint_phase = maxi(session_checkpoint_phase, phase)
 	session_menu_claimed_phases[phase] = true
 	_log_message(["Arcade checkpoint claimed: Phase", session_checkpoint_phase])
+
+
+## Number of 5-phase checkpoints reached in this Arcade session (0 for Ph 1-4, 1 at Ph 5+,
+## 2 at Ph 10+, 3 at Ph 15+...). Always 0 outside Arcade mode.
+func get_checkpoint_tier() -> int:
+	if not GameManager.arcade_mode_active:
+		return 0
+	@warning_ignore("integer_division")
+	return maxi(session_checkpoint_phase / CHECKPOINT_PHASE_STEP, 0)
+
+
+## Enemy score multiplier from Arcade checkpoints: 1.0x (Ph 1-4), 1.25x (Ph 5+),
+## 1.50x (Ph 10+), 1.75x (Ph 15+)... Always 1.0 outside Arcade mode.
+func get_checkpoint_score_multiplier() -> float:
+	if not GameManager.arcade_mode_active:
+		return 1.0
+	return 1.0 + float(get_checkpoint_tier()) * CHECKPOINT_SCORE_BONUS_PER_STEP
 
 
 ## Current upgrade level of a skill (always 0 outside arcade mode so Normal mode stays untouched).

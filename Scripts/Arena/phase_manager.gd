@@ -54,8 +54,9 @@ signal timer_updated(time_left_string)
 ## Arcade mode only: past the last table phase, difficulty progress keeps growing this
 ## much per phase (1.0 = the last table phase), so enemies get more numerous and faster.
 @export var arcade_overdrive_per_phase: float = 0.05
-## Cap for that growth (1.5 is reached at phase 20 with the default step).
-@export var arcade_max_progress: float = 1.5
+## Cap for that growth (1.0 = Phase 10, the last table phase; enemy speed, fire rate
+## and saw speed peak at phase 10 so later Arcade phases stay fair).
+@export var arcade_max_progress: float = 1.0
 ## From this phase on the number of enemy ships stops growing (more ships every phase
 ## becomes unplayable). Speed and fire rate keep scaling.
 @export var arcade_ship_count_cap_phase: int = 8

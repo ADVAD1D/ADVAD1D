@@ -275,7 +275,12 @@ func _build_ui() -> void:
 	var title_lbl: Label = _make_label(tr("ARCADE SKILLS"), 15, COL_CYAN_LIGHT)
 	title_col.add_child(title_lbl)
 
-	var sub_lbl: Label = _make_label(tr("PHASE %d - CHECKPOINT") % target_phase, 10, COL_CYAN)
+	var bonus_pct: int = ArcadeManager.get_checkpoint_tier() * int(roundf(
+			ArcadeManager.CHECKPOINT_SCORE_BONUS_PER_STEP * 100.0))
+	var sub_text: String = tr("PHASE %d - CHECKPOINT") % target_phase
+	if bonus_pct > 0:
+		sub_text += "  (+%d%% PTS)" % bonus_pct
+	var sub_lbl: Label = _make_label(sub_text, 10, COL_CYAN)
 	title_col.add_child(sub_lbl)
 
 	# Countdown readout

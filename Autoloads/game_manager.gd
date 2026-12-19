@@ -434,13 +434,16 @@ func toggle_pause() -> void:
 func add_score(points, world_position: Vector2 = Vector2.INF):
 	if arcade_mode_active and not can_add_score:
 		return
-	score += points
+	var awarded: int = int(points)
+	if arcade_mode_active and awarded > 0:
+		awarded = int(roundf(float(awarded) * ArcadeManager.get_checkpoint_score_multiplier()))
+	score += awarded
 	score_updated.emit(score)
-	points_added.emit(points)
-	if world_position != Vector2.INF and points > 0:
-		var display_points: int = int(points)
+	points_added.emit(awarded)
+	if world_position != Vector2.INF and awarded > 0:
+		var display_points: int = awarded
 		if arcade_mode_active and ArcadeManager.is_run_active():
-			display_points = int(points) * maxi(ArcadeManager.multiplier, 1)
+			display_points = awarded * maxi(ArcadeManager.multiplier, 1)
 		SCORE_POPUP_SCRIPT.spawn(get_tree(), world_position, display_points)
 
 ## Called where the player's shots destroy an enemy (ship_enemy, saw, laser_gun, saw_boss,
