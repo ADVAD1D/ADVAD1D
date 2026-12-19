@@ -12,6 +12,7 @@ var _current_track_path: String = ""
 var _fade_tween: Tween = null
 var _pitch_tween: Tween = null
 var _skill_slow_active: bool = false
+var _break_slow_active: bool = false
 
 var no_music_scenes = [
 	"res://Scenes/tutorial.tscn",
@@ -165,6 +166,8 @@ func _on_music_finished():
 func _on_scene_changed():
 	if _skill_slow_active:
 		set_skill_menu_slow_mode(false)
+	if _break_slow_active:
+		set_phase_break_slow_mode(false)
 	if get_tree().current_scene == null:
 		return
 	var current_scene_path = get_tree().current_scene.scene_file_path
@@ -300,6 +303,25 @@ func set_skill_menu_slow_mode(active: bool, slow_pitch: float = 0.64) -> void:
 					.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		else:
 			pitch_scale = 1.0
+
+
+## Smoothly slows music pitch during the Arcade between-phase breather while keeping
+## normal pause behavior (unlike the skill menu, pressing Esc still pauses the music).
+func set_phase_break_slow_mode(active: bool, slow_pitch: float = 0.68) -> void:
+	if _skill_slow_active:
+		return
+	if _pitch_tween and _pitch_tween.is_valid():
+		_pitch_tween.kill()
+		_pitch_tween = null
+
+	_break_slow_active = active
+	var target_pitch: float = slow_pitch if active else 1.0
+	if is_inside_tree():
+		_pitch_tween = create_tween().set_ignore_time_scale(true)
+		_pitch_tween.tween_property(self, "pitch_scale", target_pitch, 0.28) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		pitch_scale = target_pitch
 	
 func _log_message(message):
 	if GameManager.is_debug_text == true:

@@ -563,6 +563,9 @@ msgstr "HABILIDADES ARCADE"
 msgid "PHASE %d - CHECKPOINT"
 msgstr "FASE %d - CHECKPOINT"
 
+msgid "PHASE %d INCOMING"
+msgstr "FASE %d EN CAMINO"
+
 msgid "ALLY SAW"
 msgstr "SIERRA ALIADA"
 
