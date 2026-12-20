@@ -848,6 +848,10 @@ func _on_area_entered(area: Area2D) -> void:
 		if _player.has_method("die"):
 			_player.die()
 		return
+	# Mini GEMELAs crush asteroids on contact, matching normal saws' behavior.
+	if is_mini and area.is_in_group("asteroides") and area.has_method("explode"):
+		area.explode()
+		return
 	if area.is_in_group("lasers"):
 		# Enemy lasers deflected by the shield belong to EnemyLaserPool
 		if area.has_method("deactivate"):
