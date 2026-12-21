@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xy0iuk8w6ung"
-path="res://.godot/imported/Ship2scaled.png-45005d9cfa82318474fe34aa237f519e.ctex"
+uid="uid://dmamevwd185v1"
+path="res://.godot/imported/icon.svg-09d416435436552b2aea0678a49c720c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Ship2scaled.png"
-dest_files=["res://.godot/imported/Ship2scaled.png-45005d9cfa82318474fe34aa237f519e.ctex"]
+source_file="res://Assets/Icons/icon.svg"
+dest_files=["res://.godot/imported/icon.svg-09d416435436552b2aea0678a49c720c.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false
