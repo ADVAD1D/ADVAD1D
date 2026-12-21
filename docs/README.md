@@ -1,8 +1,12 @@
 # ADVAD
 
 ![Banner](../Images/ADVADLOGODEF.png)
-![Preview](../Images/backgroundconcept.png)
-![Preview](../Images/skins.png)
+
+![Arena 01 Gameplay](../Images/arena-01.jpg)
+![Combat in Arena 03](../Images/combat.jpg)
+![Ship Selector](../Images/ship-selector.jpg)
+![The Shop](../Images/shop.jpg)
+![Secret Holo Feed](../Images/holo-feed.jpg)
 
 Advad is a fast-paced 2D space shooter game prototype developed with the Godot 4.5 / 4.6 engine. Pilot your ship through dangerous asteroid fields and confront enemies as you dodge, shoot, and survive to achieve the highest score.
 
