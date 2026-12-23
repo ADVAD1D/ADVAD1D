@@ -1,7 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://kovmblbm60fu"]
 
 [ext_resource type="FontFile" uid="uid://brqe7mn55rnpq" path="res://Assets/Fonts/Kenney Pixel.ttf" id="1_kwbp0"]
-[ext_resource type="Texture2D" uid="uid://cbprjc0w041n6" path="res://Assets/Sprites/skinaipanel.png" id="1_s0vao"]
 [ext_resource type="Texture2D" uid="uid://2p3js3sm8vw" path="res://Assets/Sprites/checkedicon.png" id="2_u7p27"]
 [ext_resource type="Texture2D" uid="uid://blljwddrv7qlc" path="res://Assets/Sprites/mininextbutton.png" id="2_x0f22"]
 [ext_resource type="Texture2D" uid="uid://dexbjstgmxx8r" path="res://Assets/Sprites/checked_disabled_sprite.png" id="3_p60k7"]
@@ -11,8 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://bux677bnwxfqj" path="res://Assets/Sprites/minipreviousbutton.png" id="7_k614w"]
 [ext_resource type="Texture2D" uid="uid://bqdvoi55tkkxm" path="res://Assets/Sprites/uncheckedsprite_disabled.png" id="9_t4v0s"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_x0f22"]
-texture = ExtResource("1_s0vao")
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_x0f22"]
+bg_color = Color(0.03, 0.08, 0.09, 0.92)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x0f22"]
 bg_color = Color(0, 0.51854384, 0.37570426, 1)

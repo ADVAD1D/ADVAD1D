@@ -38,10 +38,8 @@ const RESULT_OK: int = 1
 ## ADVAD has its own App ID. Sent only while GameManager.test_steam_enable is on; ignored with
 ## the real ID. clear_test_achievements() resets them.
 const TEST_ACHIEVEMENTS: Dictionary = {
-	"death_arena_code": "ACH_WIN_ONE_GAME", # chat console code 6e9QhPsPapmHPv
 	"saw_breaker": "ACH_WIN_100_GAMES", # destroy 5 saws
 	"arena_1_clear": "ACH_TRAVEL_FAR_ACCUM", # win arena 1
-	"arena_2_reached": "ACH_TRAVEL_FAR_SINGLE", # reach arena 2 (game started from the splash)
 }
 
 var _steam: Object = null

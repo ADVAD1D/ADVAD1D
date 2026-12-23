@@ -16,9 +16,6 @@ var _break_slow_active: bool = false
 
 var no_music_scenes = [
 	"res://Scenes/tutorial.tscn",
-	"res://Scenes/tutorial_arena2.tscn",
-	"res://Scenes/tutorial_arena3.tscn",
-	"res://Scenes/tutorial_arena4.tscn",
 	"res://Scenes/spash_screen.tscn"
 ]
 
@@ -26,17 +23,11 @@ var no_music_scenes = [
 # Tracks are loaded on demand one at a time and released as soon as playback changes or stops.
 var scene1_specific_playlist: Dictionary = {
 	"res://Scenes/Abduction.tscn": "res://Assets/Audio/Music/circuit-pathway-387799.ogg",
-	"res://Scenes/ending.tscn": "res://Assets/Audio/Music/star-runner-411375.ogg",
-	"res://Scenes/credits_roll.tscn": "res://Assets/Audio/Music/psychronic-moon-rider-481779.ogg",
 	"res://Scenes/main_menu.tscn": "res://Assets/Audio/Music/in-time-all-hope-was-lost-411362.ogg",
+	"res://Scenes/demo_thanks.tscn": "res://Assets/Audio/Music/in-time-all-hope-was-lost-411362.ogg",
 	"res://Scenes/skin_selector.tscn": "res://Assets/Audio/Music/where-we-used-to-be-415885.ogg",
 	"res://Scenes/achievements.tscn": "res://Assets/Audio/Music/psychronic-ascension-theory-520113.ogg",
 	"res://Scenes/shop.tscn": "res://Assets/Audio/Music/psychronic-steel-dragon-371006.ogg",
-	"res://Scenes/ai_console.tscn": "res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg",
-	"res://Scenes/UI/ai_console_subviewport.tscn": "res://Assets/Audio/Music/psychronic-hypnotic-crystals-415889.ogg",
-	"res://Scenes/test_room_cinematic.tscn": "res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg",
-	"res://Scenes/monitor_cinematic.tscn": "res://Assets/Audio/Music/psychronic-somber-monolith-408777.ogg",
-	"res://Scenes/mental_control.tscn": "res://Assets/Audio/Music/psychronic-signal-from-the-deep-281013.ogg",
 }
 
 @onready var sfx_player: AudioStreamPlayer = $SFXPlayer
@@ -45,9 +36,7 @@ var scene1_specific_playlist: Dictionary = {
 ## "psychronic-high-alert-21859.ogg": -4.0). Negative = quieter (-3 is a little, -10 sounds
 ## about half as loud).
 ## Songs not listed play at the player's volume.
-var song_volume_offsets_db: Dictionary = {
-	"naboz-arcade-rider-_audio_-_UPaxou7mXsQ_.ogg": -8.0,
-}
+var song_volume_offsets_db: Dictionary = {}
 
 #the max size for game resource(music) for itchio browser support is 200mb on index.pck
 #ogg format is better for this
@@ -63,43 +52,6 @@ var arena_playlists = {
 		"res://Assets/Audio/Music/psychronic-breakpoint-triumph-468746.ogg",
 		"res://Assets/Audio/Music/ascending-data-418712.ogg",
 		"res://Assets/Audio/Music/digital-disconnect-454806.ogg",
-	],
-	1: [
-		"res://Assets/Audio/Music/psychronic-the-stars-donx27t-wait-for-you-481769.ogg",
-		"res://Assets/Audio/Music/psychronic-breach-vector-521613.ogg",
-		"res://Assets/Audio/Music/psychronic-the-architectx27s-gaze-521611.ogg",
-		"res://Assets/Audio/Music/psychronic-carrier-signal-468740.ogg",
-		"res://Assets/Audio/Music/psychronic-hyperspace-hustle-448682.ogg",
-		"res://Assets/Audio/Music/psychronic-plasma-stream-415882.ogg",
-		"res://Assets/Audio/Music/psychronic-obsidian-surge-382255.ogg",
-		"res://Assets/Audio/Music/psychronic-cyber-spider-407852.ogg",
-	],
-	2: [
-		"res://Assets/Audio/Music/psychronic-alien-commandos-147564.ogg",
-		"res://Assets/Audio/Music/psychronic-sewer-nightclub-21429.ogg",
-		"res://Assets/Audio/Music/psychronic-high-alert-21859.ogg",
-		"res://Assets/Audio/Music/psychronic-night-prowler-21321.ogg",
-		"res://Assets/Audio/Music/psychronic-cracked-out-robot-21431.ogg",
-		"res://Assets/Audio/Music/psychronic-continued-investigation-21863.ogg",
-		"res://Assets/Audio/Music/psychronic-internal-reflection-21325.ogg",
-		"res://Assets/Audio/Music/psychronic-futuristic-resources-21861.ogg",
-		"res://Assets/Audio/Music/naboz-arcade-rider-_audio_-_UPaxou7mXsQ_.ogg",
-		"res://Assets/Audio/Music/psychronic-let-the-games-begin-21858.ogg",
-	],
-	# Arena 4 (glitch, the final arena): its own themes, made for the game (synthesized,
-	# 150-186 BPM, each one ends in a tape stop like a reboot)
-	3: [
-		"res://Assets/Audio/Music/adnex-final-breach.ogg",
-		"res://Assets/Audio/Music/adnex-kernel-panic.ogg",
-		"res://Assets/Audio/Music/adnex-segfault.ogg",
-		"res://Assets/Audio/Music/adnex-buffer-overflow.ogg",
-		"res://Assets/Audio/Music/adnex-null-pointer.ogg",
-		"res://Assets/Audio/Music/adnex-stack-trace.ogg",
-		"res://Assets/Audio/Music/adnex-root-access.ogg",
-		"res://Assets/Audio/Music/adnex-signal-lost.ogg",
-		# Three that don't share the others' template (own form, meter and instruments)
-		"res://Assets/Audio/Music/adnex-memory-leak.ogg",
-		"res://Assets/Audio/Music/adnex-last-protocol.ogg",
 	]
 }
 

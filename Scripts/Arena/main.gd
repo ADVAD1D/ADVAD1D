@@ -2,8 +2,6 @@ extends Node2D
 
 const MOBILE_LIT_ARENA_TEXTURES: Dictionary = {
 	0: "res://Assets/Sprites/gauntletdefinitivo5_lit.png",
-	1: "res://Assets/Sprites/arena2_lit.png",
-	2: "res://Assets/Sprites/arena3_lit.png",
 }
 const MOBILE_ENEMY_LASER_IMPACT_SCENE_PATH: String = "res://Scenes/Particles/enemy_laser_impact.tscn"
 static var _mobile_enemy_laser_impact_scene: PackedScene
@@ -76,12 +74,6 @@ func _ready() -> void:
 	# (GameManager turns arena_2_reached into a visit to arena 2 at boot, for old saves).
 	if GameManager.is_main_mode_playthrough():
 		GameManager.mark_arena_visited(arena_index)
-		# NEW GROUND: reaching arena 2 (normally after clearing arena 1)
-		if arena_index == 1:
-			AchievementManager.unlock(&"arena_2_reached")
-		# FINAL FRONTIER: reaching arena 3 (ship 31)
-		elif arena_index == 2:
-			AchievementManager.unlock(&"arena_3_reached")
 	base_zoom = cam.zoom
 	player.died.connect(_on_player_died) # Replace with function body.
 	player.connect("dash", Callable(self, "_on_player_dashed"))

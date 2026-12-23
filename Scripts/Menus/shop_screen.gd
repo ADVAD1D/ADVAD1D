@@ -15,10 +15,10 @@ const CARD_Y: float = 46.0
 const TYPE_CPS: float = 40.0
 const MOUTH_FRAME_TIME: float = 0.07
 
-const LINE_WELCOME: String = "HI, HERE YOU CAN GET UPGRADES\nAND SHIP DESIGNS."
+const LINE_WELCOME: String = "TO ACCESS ARCADE MODE AND EARN DIAMONDS\nTO BUY ITEMS, PLAY THE FULL VERSION."
 const LINE_CONFIRM: String = "%s FOR %d DIAMONDS.\nPRESS AGAIN TO CONFIRM."
-const LINE_PRICE: String = "%s FOR %d DIAMONDS.\nPRESS BUY TO GET IT."
-const LINE_NOT_ENOUGH: String = "YOU NEED MORE DIAMONDS.\nTHEY ARE EARNED IN ARCADE MODE."
+const LINE_PRICE: String = "TO ACCESS ARCADE MODE AND EARN DIAMONDS\nTO BUY ITEMS, PLAY THE FULL VERSION."
+const LINE_NOT_ENOUGH: String = "TO ACCESS ARCADE MODE AND EARN DIAMONDS\nTO BUY ITEMS, PLAY THE FULL VERSION."
 const LINE_MAXED: String = "THIS UPGRADE IS FULLY INSTALLED."
 const LINE_SOLD_OUT: String = "NO SHIP DESIGNS LEFT."
 const LINE_OWNED: String = "THIS COLOR IS ALREADY\nIN YOUR PALETTE."
@@ -424,13 +424,9 @@ func _activate(index: int) -> void:
 	_purchase(index)
 
 
-## Mobile: tapping a card only selects it and the shopkeeper quotes the price.
-func _quote(index: int) -> void:
-	var item: ShopItem = ShopManager.items[index]
-	if ShopManager.is_maxed(item):
-		_say(_maxed_line(item))
-	else:
-		_say(tr(LINE_PRICE) % [item.title, ShopManager.get_price(item)])
+## Mobile: tapping a card only selects it and the shopkeeper shows the demo message.
+func _quote(_index: int) -> void:
+	_say(LINE_PRICE)
 
 
 ## Mobile BUY button: buys the selected card in one press.
@@ -439,18 +435,12 @@ func _on_buy_pressed() -> void:
 		_purchase(_selected)
 
 
-## False (with the shopkeeper's reason and a card shake) when it can't be bought now.
+## Steam Demo: buying is locked because diamonds are only earned in Arcade (full version).
 func _can_buy(index: int) -> bool:
 	if index < 0 or index >= ShopManager.items.size():
 		return false
-	var item: ShopItem = ShopManager.items[index]
-	if ShopManager.is_maxed(item):
-		_refuse(index, _maxed_line(item))
-		return false
-	if not CurrencyManager.can_afford(ShopManager.get_price(item)):
-		_refuse(index, LINE_NOT_ENOUGH)
-		return false
-	return true
+	_refuse(index, LINE_NOT_ENOUGH)
+	return false
 
 
 func _purchase(index: int) -> void:

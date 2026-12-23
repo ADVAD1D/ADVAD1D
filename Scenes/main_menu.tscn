@@ -14,12 +14,9 @@
 [ext_resource type="Texture2D" uid="uid://ce683kepvl856" path="res://Assets/Sprites/MainMenu/quit_button.svg" id="7_yhxw7"]
 [ext_resource type="Texture2D" uid="uid://c80ak2c0el2pn" path="res://Assets/Sprites/discordpixeliconhover.png" id="8_4nkqq"]
 [ext_resource type="Texture2D" uid="uid://dw5gwsiisqm35" path="res://Assets/Sprites/MainMenu/quit_button_hover.svg" id="8_trj04"]
-[ext_resource type="Texture2D" uid="uid://bjw8jrqpnrc5r" path="res://Assets/Sprites/MainMenu/credits_button.svg" id="9_5egv6"]
 [ext_resource type="AudioStream" uid="uid://cymml2savhmwu" path="res://Assets/Audio/344297__musiclegends__blip_select46.wav" id="10_16hvj"]
-[ext_resource type="Texture2D" uid="uid://dqloviuv7d5t1" path="res://Assets/Sprites/MainMenu/credits_button_hover.svg" id="10_vtepg"]
 [ext_resource type="Texture2D" uid="uid://b5cdor227lduo" path="res://Assets/Sprites/ship_button.png" id="12_84iac"]
 [ext_resource type="Texture2D" uid="uid://dkfi27m653fqi" path="res://Assets/Sprites/ship_button_hover.png" id="13_5n0dv"]
-[ext_resource type="PackedScene" uid="uid://cj563pbrl44fc" path="res://Scenes/credits.tscn" id="14_vtepg"]
 [ext_resource type="PackedScene" uid="uid://ctpfllc068qt6" path="res://Scenes/special_thanks.tscn" id="17_wyh8j"]
 [ext_resource type="AudioStream" uid="uid://e74mglwo351x" path="res://Assets/Audio/610282__brickdeveloper171__activate-2.wav" id="18_4nkqq"]
 [ext_resource type="Texture2D" uid="uid://b18vj48q8gtf6" path="res://Assets/Sprites/Achievements/achievements_button.png" id="29_achbtn"]
@@ -36,8 +33,6 @@
 [ext_resource type="Texture2D" uid="uid://ca1ci560uhe23" path="res://Assets/Sprites/Settings/settings_button.png" id="43_setbtn"]
 [ext_resource type="Texture2D" uid="uid://ccudbe2inl76b" path="res://Assets/Sprites/Settings/settings_button_hover.png" id="44_setbtnh"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/settings_panel.tscn" id="60_settings"]
-[ext_resource type="Texture2D" uid="uid://b1t4or03kewca" path="res://Assets/Sprites/MainMenu/credits_button_es.svg" id="es_credits"]
-[ext_resource type="Texture2D" uid="uid://ct8uxgwgs1hl0" path="res://Assets/Sprites/MainMenu/credits_button_hover_es.svg" id="es_credits_h"]
 [ext_resource type="Texture2D" uid="uid://drhtrxiq1hnf6" path="res://Assets/Sprites/MainMenu/play_button_es.svg" id="es_play"]
 [ext_resource type="Texture2D" uid="uid://4ukjg67y18fx" path="res://Assets/Sprites/MainMenu/play_button_hover_es.svg" id="es_play_h"]
 [ext_resource type="Texture2D" uid="uid://b05livo8ofvp" path="res://Assets/Sprites/MainMenu/quit_button_es.svg" id="es_quit"]
@@ -342,20 +337,6 @@ hover = ExtResource("es_play_h")
 pressed = ExtResource("es_play_h")
 focused = ExtResource("es_play_h")
 
-[node name="CreditsButton" type="TextureButton" parent="VBoxContainer" unique_id=2114862343]
-layout_mode = 2
-texture_normal = ExtResource("9_5egv6")
-texture_pressed = ExtResource("10_vtepg")
-texture_hover = ExtResource("10_vtepg")
-texture_focused = ExtResource("10_vtepg")
-
-[node name="Spanish" type="Node" parent="VBoxContainer/CreditsButton" unique_id=1781979477]
-script = ExtResource("es_script")
-normal = ExtResource("es_credits")
-hover = ExtResource("es_credits_h")
-pressed = ExtResource("es_credits_h")
-focused = ExtResource("es_credits_h")
-
 [node name="QuitButton" type="TextureButton" parent="VBoxContainer" unique_id=111436286]
 layout_mode = 2
 texture_normal = ExtResource("7_yhxw7")
@@ -421,10 +402,6 @@ bus = &"SFX"
 wait_time = 34.0
 one_shot = true
 autostart = true
-
-[node name="CreditsPanel" parent="." unique_id=1404742361 instance=ExtResource("14_vtepg")]
-visible = false
-layout_mode = 1
 
 [node name="SpecialThanksPanel" parent="." unique_id=339202290 instance=ExtResource("17_wyh8j")]
 visible = false

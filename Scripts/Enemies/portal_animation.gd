@@ -1,13 +1,7 @@
 extends AnimatedSprite2D
 
-## Spritesheet of each arena's portals (arena index -> texture); arenas without an entry
-## (arena 1) keep the original cyan one, PortalAnimation.png.
-const ARENA_SHEETS: Dictionary = {
-	1: preload("res://Assets/Sprites/PortalAnimation_green.png"),
-	2: preload("res://Assets/Sprites/PortalAnimation_red.png"),
-	# Arena 4's enemies are green (GameManager.arena_enemy_colors)
-	3: preload("res://Assets/Sprites/PortalAnimation_green.png"),
-}
+## Demo build only includes Arena 1 (cyan PortalAnimation.png).
+const ARENA_SHEETS: Dictionary = {}
 
 ## The original cyan sheet, read once from the frames.
 static var _original_sheet: Texture2D

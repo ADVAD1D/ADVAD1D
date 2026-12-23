@@ -8,10 +8,6 @@
 # and UI updates between phases.
 extends Node
 
-const ARCADE_SKILL_MENU_SCRIPT: GDScript = preload("res://Scripts/UI/arcade_skill_menu.gd")
-const BREAK_TIME_SCALE_SOURCE: StringName = &"arcade_phase_break"
-const BREAK_TICK_SOUND: AudioStream = preload("res://Assets/Audio/344297__musiclegends__blip_select46.wav")
-
 signal phase_started(phase_number, score_requirement)
 signal timer_updated(time_left_string)
 
@@ -106,18 +102,6 @@ var _phase_label_shows_phase: bool = false
 @onready var asteroids_spawner: Marker2D = $"../AsteroidSpawner"
 
 var arena_enemy_configs = {
-	#0: { "min_shoot": 0.5, 
-		#"max_shoot": 0.8, 
-		#"min_ship": 2.0, 
-		#"max_ship": 5.0, 
-		#"max_saw": 2.0, 
-		#"min_ship_spd": 250.0, 
-		#"max_ship_spd": 500.0, 
-		#"sep_radius": 75.0, 
-		#"sep_strength": 100.0, 
-		#"can_retreat": true, 
-		#"fire_range": 1500.0 },
-		
 	0: { "min_shoot": 0.5,
 		"max_shoot": 0.8,
 		"min_ship": 2.0, 
@@ -128,55 +112,7 @@ var arena_enemy_configs = {
 		"sep_radius": 75.0, 
 		"sep_strength": 100.0, 
 		"can_retreat": true, 
-		"fire_range": 1500.0 },
-		
-		
-#writw new timeouts values (no change)
-	1: { "min_shoot": 0.4, #0.4
-		"max_shoot": 0.6, #0.6
-		"min_ship": 5.0, #5.0
-		"max_ship": 6.0, #6.0
-		"max_saw": 3.0, #3.0
-		"min_ship_spd": 400.0, 
-		"max_ship_spd": 500.0, 
-		"sep_radius": 300.0, 
-		"sep_strength": 300.0,
-		"can_retreat": false,
-		"fire_range": 3500.0,
-		# Laser guns on the walls: {from phase: how many}
-		"laser_guns": {3: 1, 5: 2, 7: 3, 10: 4} },
-		
-	2: { "min_shoot": 0.3, 
-		"max_shoot": 0.5, 
-		"min_ship": 2.0, 
-		"max_ship": 3.0, 
-		"max_saw": 4.0, 
-		"min_ship_spd": 300.0, 
-		"max_ship_spd": 600.0, 
-		"sep_radius": 150.0, 
-		"sep_strength": 300.0, 
-		"can_retreat": true, 
-		"fire_range": 2000.0,
-		# Arcade and the phases after the boss (the main mode starts with the boss fight):
-		# small GEMELAs {from phase: how many}
-		"mini_boss": {1: 1, 6: 2} },
-
-	# Arena 4 (glitch hexagon): everything at once, the simulation breaking apart
-	3: { "min_shoot": 0.3,
-		"max_shoot": 0.55,
-		"min_ship": 3.0,
-		"max_ship": 5.0,
-		"max_saw": 3.0,
-		"min_ship_spd": 350.0,
-		"max_ship_spd": 600.0,
-		"sep_radius": 200.0,
-		"sep_strength": 300.0,
-		"can_retreat": true,
-		"fire_range": 2500.0,
-		# Laser guns on the hexagon's two vertical walls: {from phase: how many}
-		"laser_guns": {3: 1, 6: 2, 9: 3},
-		# Small GEMELAs: {from phase: how many}
-		"mini_boss": {5: 1, 8: 2} }
+		"fire_range": 1500.0 }
 }
 
 var arena_phase_requirements = {
@@ -190,43 +126,7 @@ var arena_phase_requirements = {
 		7: 3500, 
 		8: 4000, 
 		9: 4500, 
-		10: 5000 },
-	
-	1: { 
-		1: 1000, 
-		2: 2000, 
-		3: 3000, 
-		4: 4000, 
-		5: 5000, 
-		6: 6000, 
-		7: 7000, 
-		8: 8000, 
-		9: 9000, 
-		10: 10000 },
-	
-	2: { 
-		1: 1500, 
-		2: 2500, 
-		3: 3500, 
-		4: 4500, 
-		5: 5500, 
-		6: 6500, 
-		7: 7500, 
-		8: 8500, 
-		9: 9500,
-		10: 10500 },
-
-	3: {
-		1: 2000,
-		2: 3000,
-		3: 4000,
-		4: 5000,
-		5: 6000,
-		6: 7000,
-		7: 8000,
-		8: 9000,
-		9: 10000,
-		10: 11000 }
+		10: 5000 }
 }
 
 var arena_phase_durations = {
@@ -240,43 +140,7 @@ var arena_phase_durations = {
 		7: 60.0, 
 		8: 70.0, 
 		9: 80.0, 
-		10: 100.0 },
-		
-	1: { 
-		1: 15.0, 
-		2: 20.0, 
-		3: 25.0, 
-		4: 35.0, 
-		5: 45.0, 
-		6: 55.0, 
-		7: 65.0, 
-		8: 75.0, 
-		9: 85.0, 
-		10: 105.0 },
-		
-	2: { 
-		1: 25.0, 
-		2: 30.0, 
-		3: 40.0, 
-		4: 50.0, 
-		5: 60.0, 
-		6: 70.0, 
-		7: 80.0, 
-		8: 90.0, 
-		9: 100.0,
-		10: 110.0 },
-
-	3: {
-		1: 25.0,
-		2: 30.0,
-		3: 40.0,
-		4: 50.0,
-		5: 60.0,
-		6: 70.0,
-		7: 80.0,
-		8: 90.0,
-		9: 100.0,
-		10: 115.0 }
+		10: 100.0 }
 }
 
 var current_phase: int = 0
@@ -288,14 +152,6 @@ var last_seconds_int: int = -1
 var restart_from_phase: bool = true
 var _countdown_timer: Timer
 var _countdown_label: Label
-var _break_active: bool = false
-var _break_time_left: float = 0.0
-var _break_overlay: Control
-var _break_number_label: Label
-var _break_bar_fill: ColorRect
-var _break_bar_width: float = 88.0
-var _break_last_sec: int = -1
-var _break_tick_player: AudioStreamPlayer
 
 func _ready() -> void:
 	GameManager.score_updated.connect(_on_score_updated)
@@ -332,9 +188,6 @@ func _process(delta: float) -> void:
 
 	if is_instance_valid(_countdown_label) and is_instance_valid(_countdown_timer):
 		_countdown_label.text = "%0.1f" % _countdown_timer.time_left
-
-	if _break_active:
-		_update_arcade_phase_break(delta)
 
 	if not is_phase_active:
 		return
@@ -403,16 +256,6 @@ func start_new_phase():
 	if _phase_glitch_armed:
 		_play_phase_glitch()
 	_phase_glitch_armed = true
-	# Arcade roguelike draft & checkpoint: opens ONCE when first reaching Phase 5, 10, 15...
-	# (before enemies spawn and before the phase timer starts). Dying later respawns at this
-	# phase WITHOUT re-opening the menu; the player must reach the next multiple of 5 to upgrade.
-	if GameManager.arcade_mode_active and arcade_skill_menu_interval > 0 \
-			and current_phase > 0 and current_phase % arcade_skill_menu_interval == 0 \
-			and ArcadeManager.can_open_skill_menu_for_phase(current_phase):
-		ArcadeManager.claim_checkpoint_phase(current_phase)
-		await _open_arcade_skill_menu()
-		if not is_inside_tree() or (is_instance_valid(player_node) and player_node.get("player_died")):
-			return
 	apply_difficulty()
 	is_phase_active = true
 
@@ -466,16 +309,7 @@ func _win_arena() -> void:
 			ambient.emitting = true
 			
 	var codelabel_tween = create_tween()
-	
-	# (object, property, final value, duration)
-	if GameManager.current_arena_index == 1:
-		code_label.text = ">ZGVhdGhhcmVuYQ=="
-		codelabel_tween.tween_property(code_label, "modulate:a", 1.0, 1.0)
-	elif GameManager.current_arena_index == 2:
-		code_label.text = "bWFpbmFyZW5h"
-		codelabel_tween.tween_property(code_label, "modulate:a", 1.0, 1.0)
-	else:
-		codelabel_tween.tween_property(code_label, "modulate:a", 1.0, 1.0)
+	codelabel_tween.tween_property(code_label, "modulate:a", 1.0, 1.0)
 	
 	if is_instance_valid(objective_label):
 		fade_out_objective_label()
@@ -614,295 +448,9 @@ func _on_phase_success():
 	is_phase_active = false
 	_log_message(["fase", current_phase, "completada"])
 	success_sound.play()
-	if GameManager.arcade_mode_active:
-		ArcadeManager.on_phase_cleared(current_phase)
 	await clear_the_board()
-	var next_phase: int = current_phase + 1
-	GameManager.phase_to_start = next_phase
-	# Arcade breather (opt-in in Settings, OFF by default): 3s slow-mo B&W rest between phases,
-	# skipped when the next phase opens the skill upgrade menu (which already serves as the breather).
-	if GameManager.arcade_mode_active and GameManager.arcade_phase_break_enabled \
-			and arcade_phase_break_duration > 0.0 \
-			and not _will_open_skill_menu(next_phase):
-		await _run_arcade_phase_break(next_phase)
-		if not is_inside_tree() or (is_instance_valid(player_node) and player_node.get("player_died")):
-			return
+	GameManager.phase_to_start = current_phase + 1
 	start_new_phase()
-
-
-func _exit_tree() -> void:
-	if _break_active:
-		_break_active = false
-		GameManager.release_time_scale(BREAK_TIME_SCALE_SOURCE)
-		if is_instance_valid(MusicPlayer):
-			MusicPlayer.set_phase_break_slow_mode(false)
-
-
-## True if entering `phase` will open the Arcade roguelike skill menu.
-func _will_open_skill_menu(phase: int) -> bool:
-	if not GameManager.arcade_mode_active or arcade_skill_menu_interval <= 0:
-		return false
-	if phase <= 0 or phase % arcade_skill_menu_interval != 0:
-		return false
-	if not ArcadeManager.can_open_skill_menu_for_phase(phase):
-		return false
-	var scene: Node = get_tree().current_scene
-	return ArcadeManager.has_upgradable_skills_in_scene(scene)
-
-
-## Gives the player a 5-second slow-motion black-and-white breather between Arcade phases
-## with a live 5.0 -> 0.0 countdown inside UILayer (under the CRT shader).
-func _run_arcade_phase_break(next_phase: int) -> void:
-	if not is_inside_tree() or not GameManager.arcade_mode_active:
-		return
-	if is_instance_valid(player_node) and player_node.get("player_died"):
-		return
-
-	# Halt enemy spawners so no enemy spawns during the rest window.
-	_pause_enemy_spawners_for_break()
-
-	_break_active = true
-	_break_time_left = arcade_phase_break_duration
-	_break_last_sec = int(ceilf(_break_time_left)) + 1
-
-	GameManager.request_time_scale(BREAK_TIME_SCALE_SOURCE, arcade_phase_break_time_scale)
-	MusicPlayer.set_phase_break_slow_mode(true)
-	_set_break_grayscale(true)
-	_show_break_overlay(next_phase)
-
-	while _break_active and _break_time_left > 0.0:
-		if not is_inside_tree() or not GameManager.arcade_mode_active:
-			break
-		if is_instance_valid(player_node) and player_node.get("player_died"):
-			break
-		await get_tree().process_frame
-
-	_break_active = false
-	GameManager.release_time_scale(BREAK_TIME_SCALE_SOURCE)
-	MusicPlayer.set_phase_break_slow_mode(false)
-
-	var alive: bool = is_inside_tree() and not (is_instance_valid(player_node)
-			and player_node.get("player_died"))
-	if alive:
-		_set_break_grayscale(false)
-		_hide_break_overlay(true)
-	else:
-		_hide_break_overlay(false)
-
-
-func _update_arcade_phase_break(delta: float) -> void:
-	# Convert scaled delta back to real seconds so the 5.0s countdown is accurate under slow-mo
-	# while still pausing naturally when the player opens the Pause Menu.
-	var real_dt: float = clampf(delta / maxf(Engine.time_scale, 0.05), 0.0, 0.1)
-	_break_time_left = maxf(_break_time_left - real_dt, 0.0)
-
-	if is_instance_valid(_break_number_label):
-		_break_number_label.text = "%.1f" % _break_time_left
-
-	if is_instance_valid(_break_bar_fill):
-		var ratio: float = clampf(_break_time_left / maxf(arcade_phase_break_duration, 0.01), 0.0, 1.0)
-		_break_bar_fill.size.x = roundf(_break_bar_width * ratio)
-
-	var whole_sec: int = ceili(_break_time_left)
-	if whole_sec >= 1 and whole_sec < _break_last_sec:
-		_break_last_sec = whole_sec
-		if whole_sec <= 3 and is_instance_valid(_break_tick_player):
-			_break_tick_player.pitch_scale = 0.85 + float(3 - whole_sec) * 0.15
-			_break_tick_player.play()
-		if is_instance_valid(_break_number_label):
-			_break_number_label.pivot_offset = _break_number_label.size * 0.5
-			_break_number_label.scale = Vector2(1.22, 1.22)
-			var pop: Tween = _break_number_label.create_tween().set_ignore_time_scale(true)
-			pop.tween_property(_break_number_label, "scale", Vector2.ONE, 0.18) \
-					.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-func _pause_enemy_spawners_for_break() -> void:
-	if is_instance_valid(ship_enemy_spawner):
-		ship_enemy_spawner.configure_for_phase(0, {})
-	if is_instance_valid(saw_enemy_spawner):
-		saw_enemy_spawner.configure_for_phase(0, {})
-	if is_instance_valid(laser_gun_spawner):
-		laser_gun_spawner.configure_for_phase(0, {})
-	if is_instance_valid(mini_boss_spawner):
-		mini_boss_spawner.configure_for_phase(0, {})
-
-
-func _set_break_grayscale(enable: bool) -> void:
-	if not is_inside_tree():
-		return
-	# Never strip grayscale if TimeWarp is actively owning the B&W look.
-	if not enable and GameManager.has_time_scale_request(&"time_warp"):
-		return
-	var target_gray: float = 1.0 if enable else 0.0
-	var target_mod: Color = Color(0.28, 0.28, 0.28) if enable else Color.WHITE
-	var tween: Tween = create_tween().set_ignore_time_scale(true)
-	tween.set_parallel(true)
-	if is_instance_valid(background_sprite) and background_sprite.material is ShaderMaterial:
-		tween.tween_property(background_sprite.material, "shader_parameter/grayscale_amount",
-				target_gray, 0.35)
-	for group_name in ["asteroides", "enemigos", "enemy_laser", "saws"]:
-		for node in get_tree().get_nodes_in_group(group_name):
-			if is_instance_valid(node) and node is CanvasItem:
-				tween.tween_property(node, "modulate", target_mod, 0.35)
-
-
-func _show_break_overlay(next_phase: int) -> void:
-	_hide_break_overlay(false)
-	var scene: Node = get_tree().current_scene
-	var ui_layer: Node = scene.get_node_or_null("UILayer") if scene != null else null
-	if ui_layer == null:
-		return
-
-	var overlay: Control = Control.new()
-	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ui_layer.add_child(overlay)
-	var crt_rect: Node = ui_layer.get_node_or_null("ColorRect")
-	if crt_rect != null:
-		ui_layer.move_child(overlay, crt_rect.get_index())
-
-	var vp_size: Vector2 = get_viewport().get_visible_rect().size
-	overlay.position = Vector2.ZERO
-	overlay.size = vp_size
-
-	var center: CenterContainer = CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.position = Vector2.ZERO
-	center.size = vp_size
-	overlay.add_child(center)
-
-	var box: VBoxContainer = VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 2)
-	center.add_child(box)
-
-	var sub_lbl: Label = Label.new()
-	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.text = tr("PHASE %d INCOMING") % next_phase
-	var sub_settings: LabelSettings = FontManager.pixel_label_settings(14)
-	sub_settings.font_color = Color(0.08, 0.08, 0.08, 1.0)
-	sub_settings.outline_color = Color(0.85, 0.96, 1.0, 1.0)
-	sub_settings.shadow_color = Color(0.0, 0.0, 0.0, 0.85)
-	sub_lbl.label_settings = sub_settings
-	box.add_child(sub_lbl)
-
-	var num_lbl: Label = Label.new()
-	num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	num_lbl.text = "%.1f" % _break_time_left
-	var num_settings: LabelSettings = FontManager.pixel_label_settings(38)
-	num_settings.font_color = Color(0.05, 0.05, 0.05, 1.0)
-	num_settings.outline_size = 3
-	num_settings.outline_color = Color(1.0, 1.0, 1.0, 1.0)
-	num_settings.shadow_size = 4
-	num_settings.shadow_color = Color(0.0, 0.0, 0.0, 0.9)
-	num_lbl.label_settings = num_settings
-	box.add_child(num_lbl)
-
-	var bar_wrap: CenterContainer = CenterContainer.new()
-	bar_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(bar_wrap)
-
-	var bar_bg: ColorRect = ColorRect.new()
-	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar_bg.custom_minimum_size = Vector2(_break_bar_width, 3.0)
-	bar_bg.color = Color(0.06, 0.06, 0.06, 0.85)
-	bar_wrap.add_child(bar_bg)
-
-	var bar_fill: ColorRect = ColorRect.new()
-	bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar_fill.position = Vector2.ZERO
-	bar_fill.size = Vector2(_break_bar_width, 3.0)
-	bar_fill.color = Color(0.95, 0.98, 1.0, 1.0)
-	bar_bg.add_child(bar_fill)
-
-	var tick_player: AudioStreamPlayer = AudioStreamPlayer.new()
-	tick_player.stream = BREAK_TICK_SOUND
-	tick_player.bus = &"SFX"
-	tick_player.volume_db = -6.0
-	overlay.add_child(tick_player)
-
-	overlay.modulate.a = 0.0
-	var fade_in: Tween = overlay.create_tween().set_ignore_time_scale(true)
-	fade_in.tween_property(overlay, "modulate:a", 1.0, 0.22) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-	_break_overlay = overlay
-	_break_number_label = num_lbl
-	_break_bar_fill = bar_fill
-	_break_tick_player = tick_player
-
-
-func _hide_break_overlay(animate: bool) -> void:
-	if not is_instance_valid(_break_overlay):
-		_break_overlay = null
-		_break_number_label = null
-		_break_bar_fill = null
-		_break_tick_player = null
-		return
-	var target: Control = _break_overlay
-	_break_overlay = null
-	_break_number_label = null
-	_break_bar_fill = null
-	_break_tick_player = null
-	if animate and target.is_inside_tree():
-		var fade_out: Tween = target.create_tween().set_ignore_time_scale(true)
-		fade_out.tween_property(target, "modulate:a", 0.0, 0.18)
-		fade_out.tween_callback(target.queue_free)
-	else:
-		target.queue_free()
-
-
-## Pauses gameplay at the start of every 5th Arcade phase (5, 10, 15...) and opens the
-## roguelike 3-choice skill menu INSIDE UILayer (underneath the CRT shader).
-func _open_arcade_skill_menu() -> void:
-	await get_tree().create_timer(0.18, false, false, true).timeout
-	if not is_inside_tree() or not GameManager.arcade_mode_active:
-		return
-	if is_instance_valid(player_node) and player_node.get("player_died"):
-		return
-	# If the player opened the pause menu during the brief beat, wait until they close it.
-	while is_inside_tree() and get_tree().paused:
-		await get_tree().process_frame
-	if not is_inside_tree() or not GameManager.arcade_mode_active:
-		return
-	if is_instance_valid(player_node) and player_node.get("player_died"):
-		return
-
-	var scene: Node = get_tree().current_scene
-	if not ArcadeManager.has_upgradable_skills_in_scene(scene):
-		return
-
-	var prev_can_pause: bool = GameManager.can_pause
-	GameManager.can_pause = false
-	get_tree().paused = true
-	MusicPlayer.set_skill_menu_slow_mode(true)
-
-	var offered: Array[Dictionary] = ArcadeManager.pick_random_skills_for_scene(scene, 3)
-	var menu: Control = ARCADE_SKILL_MENU_SCRIPT.new()
-	menu.setup(current_phase, offered)
-
-	# Mount inside UILayer right BEFORE ColorRect so the CRT / scanlines shader renders over it.
-	var ui_layer: Node = scene.get_node_or_null("UILayer") if scene != null else null
-	if ui_layer != null:
-		ui_layer.add_child(menu)
-		var crt_rect: Node = ui_layer.get_node_or_null("ColorRect")
-		if crt_rect != null:
-			ui_layer.move_child(menu, crt_rect.get_index())
-	elif scene != null:
-		scene.add_child(menu)
-	else:
-		add_child(menu)
-
-	await menu.closed
-
-	MusicPlayer.set_skill_menu_slow_mode(false)
-	if is_inside_tree():
-		get_tree().paused = false
-	GameManager.can_pause = prev_can_pause
 		
 ## Called when the timer runs out before reaching the required score.
 ## Kills the player, triggers a screen glitch, and restarts the current phase.

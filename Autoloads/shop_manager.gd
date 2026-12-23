@@ -164,35 +164,9 @@ func is_ship_reserved(index: int) -> bool:
 
 # --- Buying ------------------------------------------------------------------------
 
-## Returns {"result": Result, "ship_index": int (mystery ship only), "price": int}.
-func buy(item: ShopItem) -> Dictionary:
-	if is_maxed(item):
-		var why: Result = Result.SOLD_OUT
-		if item.kind == ShopItem.Kind.UPGRADE:
-			why = Result.MAXED
-		elif item.kind == ShopItem.Kind.COLOR:
-			why = Result.OWNED
-		return {"result": why}
-	var price: int = get_price(item)
-	if not CurrencyManager.spend_diamonds(price):
-		return {"result": Result.NOT_ENOUGH_DIAMONDS}
-	var result: Dictionary = {"result": Result.OK, "price": price}
-	match item.kind:
-		ShopItem.Kind.UPGRADE:
-			_levels[String(item.id)] = get_level(item) + 1
-			# A new level puts the upgrade back at full
-			_active_levels.erase(String(item.id))
-		ShopItem.Kind.MYSTERY_SHIP:
-			var ship_index: int = get_mystery_pool().pick_random()
-			_owned_ships[ship_index] = true
-			result["ship_index"] = ship_index
-		ShopItem.Kind.COLOR:
-			_owned_colors[item.color_index] = true
-			result["color_index"] = item.color_index
-	_log_message(["Shop purchase:", item.id, result])
-	save_progress()
-	purchased.emit(item, result)
-	return result
+## Steam Demo: purchases are locked (diamonds are earned in Arcade mode in the full game).
+func buy(_item: ShopItem) -> Dictionary:
+	return {"result": Result.NOT_ENOUGH_DIAMONDS}
 
 
 # --- Powerup upgrades -----------------------------------------------------------------

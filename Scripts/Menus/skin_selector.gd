@@ -100,10 +100,8 @@ func _on_ship_selection_changed(ship_data: Dictionary):
 			ship_author_label.text = "Get: ???"
 		elif achievement:
 			ship_author_label.text = tr("Get: ") + achievement.title
-		elif ShopManager.is_ship_reserved(index):
-			ship_author_label.text = "Get: ???"
 		else:
-			ship_author_label.text = "Get: SHOP"
+			ship_author_label.text = tr("Get: FULL GAME")
 	else:
 		ship_name_label.text = ship_data["name"]
 		ship_author_label.text = tr("By: ") + ship_data["author"]

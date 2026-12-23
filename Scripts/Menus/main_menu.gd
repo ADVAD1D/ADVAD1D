@@ -5,8 +5,6 @@ extends Control
 @export var skin_selector_scene: PackedScene
 @export var achievements_scene: PackedScene
 @export var shop_scene: PackedScene
-## Opened by the settings panel's credits button (a path: the credits roll links back here).
-@export_file("*.tscn") var credits_roll_path: String = "res://Scenes/credits_roll.tscn"
 
 @onready var browser_support: bool = GameManager.browser_support
 @onready var is_debug_text: bool = GameManager.is_debug_text
@@ -15,36 +13,10 @@ extends Control
 @onready var button_sound: AudioStreamPlayer = $ButtonSound
 @onready var back_sound: AudioStreamPlayer = $BackSound
 
-@onready var credits_panel: Control = $CreditsPanel
 @onready var special_thanks_panel: Control = $SpecialThanksPanel
 
 @onready var play_button: TextureButton = get_node_or_null("VBoxContainer/PlayButton")
 @onready var play_mode_panel: Control = get_node_or_null("PlayModePanel")
-
-# Arcade arena picker: built in code beside the play-mode panel, only when more than one
-# arena can be played in arcade mode (arenas the player has reached, see ArcadeManager).
-# It lives inside the (scaled) panel, so these are panel units. Its height is always the
-# mode panel's: the arena buttons share it, and the preview fills it.
-const ARENA_PICKER_MARGIN: int = 2
-const ARENA_PICKER_SEPARATION: int = 2
-const ARENA_BUTTON_WIDTH: float = 40.0
-## More arenas than this switch the buttons to a 2-column grid (narrower buttons).
-const ARENA_LIST_MAX: int = 3
-const ARENA_GRID_BUTTON_WIDTH: float = 33.0
-const ARENA_BUTTON_FONT_SIZE: int = 10
-## Pixels of the preview image per panel unit (the panel is drawn at ~1.83x).
-const ARENA_PREVIEW_PIXEL_SCALE: int = 2
-const ARENA_BUTTON_BG: Color = Color(0.0, 0.12, 0.13)
-const ARENA_BUTTON_BG_HOVER: Color = Color(0.0, 0.3, 0.3)
-const ARENA_BUTTON_BORDER: Color = Color(0.0, 0.85, 0.85)
-const ARENA_BUTTON_TEXT: Color = Color(0.0, 1.0, 1.0)
-const ARENA_BUTTON_TEXT_HOVER: Color = Color(0.85, 1.0, 1.0)
-var arena_picker: Control
-var arena_buttons: Dictionary = {}
-var arena_preview: TextureRect
-var arena_preview_pixels: Vector2i
-## Downscaled preview textures by arena, made on first use.
-var arena_preview_textures: Dictionary = {}
 
 # The "ANGELUS11 - 2027" credit (CreditsLabel) is a link to the developer's website:
 # it lights up under the mouse (a lit copy of its LabelSettings) and a click opens the URL.
@@ -99,7 +71,7 @@ func _save_original_positions() -> void:
 	for child in get_children():
 		if "position" in child:
 			# Ignore full-screen modals
-			if child == credits_panel or child == special_thanks_panel:
+			if child == special_thanks_panel:
 				continue
 			original_positions[child] = child.position
 
@@ -112,10 +84,6 @@ func _on_window_resized() -> void:
 		if is_instance_valid(child):
 			child.position.x = original_positions[child].x + offset_x
 			
-	# Center the inner textures of the full-screen modals manually
-	if is_instance_valid(credits_panel) and credits_panel.has_node("CreditsTexture"):
-		credits_panel.get_node("CreditsTexture").position.x = 79.0 + offset_x
-		
 	if is_instance_valid(special_thanks_panel) and special_thanks_panel.has_node("CreditsTexture"):
 		special_thanks_panel.get_node("CreditsTexture").position.x = 79.0 + offset_x
 func _setup_buttons() -> void:
@@ -123,15 +91,14 @@ func _setup_buttons() -> void:
 	_connect_audio_to_buttons(self)
 	
 	# Connect specific functionalities manually, eliminating the need for 20+ variables
-	# Pressing PLAY opens the NORMAL / ARCADE mode picker so Arcade mode is always discoverable.
+	# Pressing PLAY opens the NORMAL / ARCADE mode picker; ARCADE is locked in the Steam Demo.
 	if is_instance_valid(play_button):
 		play_button.pressed.connect(_on_play_button_pressed)
 
 	if is_instance_valid(play_mode_panel):
 		play_mode_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		play_mode_panel.get_node("NormalButton").pressed.connect(_start_normal_mode)
-		play_mode_panel.get_node("ArcadeButton").pressed.connect(_on_arcade_button_pressed)
-		_build_arena_picker()
+		_lock_arcade_button()
 
 	if is_instance_valid(settings_button) and is_instance_valid(settings_panel):
 		settings_button.toggled.connect(_set_settings_panel_open)
@@ -144,9 +111,6 @@ func _setup_buttons() -> void:
 			else:
 				get_tree().quit()
 		)
-		
-	if has_node("VBoxContainer/CreditsButton"):
-		get_node("VBoxContainer/CreditsButton").pressed.connect(credits_panel.show)
 
 	_setup_main_buttons()
 
@@ -158,9 +122,6 @@ func _setup_buttons() -> void:
 		settings_panel.special_thanks_requested.connect(func():
 			_hide_settings_panel()
 			special_thanks_panel.show()
-		)
-		settings_panel.credits_requested.connect(func():
-			SceneTransition.change_scene_to_file(credits_roll_path)
 		)
 		settings_panel.reset_save_requested.connect(_open_reset_save_confirm)
 
@@ -208,189 +169,49 @@ func _setup_website_label() -> void:
 	)
 
 func _on_play_button_pressed() -> void:
-	if GameManager.arcade_enabled and is_instance_valid(play_mode_panel):
+	if is_instance_valid(play_mode_panel):
 		_set_play_mode_panel_open(not _is_play_mode_panel_open())
 		return
 	_start_normal_mode()
+
+
+## Steam Demo: visually locks the Arcade button (dimmed + padlock) and explains it's full-game only.
+func _lock_arcade_button() -> void:
+	var arcade_btn: TextureButton = play_mode_panel.get_node_or_null("ArcadeButton") as TextureButton
+	if arcade_btn == null:
+		return
+	arcade_btn.texture_hover = arcade_btn.texture_normal
+	arcade_btn.texture_pressed = arcade_btn.texture_normal
+	arcade_btn.modulate = Color(0.45, 0.52, 0.56, 0.9)
+	arcade_btn.pressed.connect(_on_arcade_locked_pressed)
+	var lock_tex: Texture2D = load("res://Assets/Sprites/Achievements/icon_lock.png") as Texture2D
+	if lock_tex != null:
+		var lock: TextureRect = TextureRect.new()
+		lock.texture = lock_tex
+		lock.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lock.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		lock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lock.position = Vector2(arcade_btn.size.x - 11.0, 2.0)
+		lock.size = Vector2(9.0, 10.0)
+		lock.modulate = Color(1.0, 0.85, 0.45, 1.0)
+		arcade_btn.add_child(lock)
+
+
+func _on_arcade_locked_pressed() -> void:
+	back_sound.play()
+	_show_banner_message(tr("ARCADE MODE IS ONLY AVAILABLE IN THE FULL GAME"))
 
 
 func _start_normal_mode() -> void:
 	GameManager.reset_game_state()
 	SceneTransition.change_scene_to_packed(next_scene)
 
-## An endless arena (see ArcadeManager). Loaded by path under the static transition so
-## the menu frees first and arena scenes are not kept preloaded in RAM.
-func _start_arcade_mode(arena: int = 0) -> void:
-	ArcadeManager.start_run(arena)
-	SceneTransition.change_scene_to_file(
-		ArcadeManager.get_arena_scene_path(ArcadeManager.arena_index)
-	)
-
-## With a single playable arena ARCADE starts it right away; otherwise it opens the picker.
-func _on_arcade_button_pressed() -> void:
-	if not is_instance_valid(arena_picker):
-		_start_arcade_mode(0)
-		return
-	_set_arena_picker_open(not arena_picker.visible)
-
-## Arena list + preview of the arena under the cursor/focus, one button per arena the
-## player has reached (no picker when only arena 1 is available).
-##   ArenaPicker (NinePatchRect, mode panel sprite, fixed size)
-##   └ MarginContainer → HBoxContainer
-##       ├ GridContainer: arena buttons sharing the height evenly (1 column, 2 past
-##       │  ARENA_LIST_MAX arenas)
-##       └ PanelContainer (frame) → TextureRect (preview)
-func _build_arena_picker() -> void:
-	var arenas: Array[int] = ArcadeManager.get_available_arenas()
-	if arenas.size() <= 1:
-		return
-	# Base height = the mode panel's, so both read as one block; the width follows the
-	# preview, which keeps the aspect of the arena room. Up to ARENA_LIST_MAX buttons go in
-	# one column; more than that don't fit the height (a button sticking out of the picker's
-	# rect would take the click as one outside the popup, _input, and close the menu), so
-	# they go in a 2-column grid instead.
-	var columns: int = 1 if arenas.size() <= ARENA_LIST_MAX else 2
-	var button_width: float = ARENA_BUTTON_WIDTH if columns == 1 else ARENA_GRID_BUTTON_WIDTH
-	var list_width: float = button_width * columns + ARENA_PICKER_SEPARATION * (columns - 1)
-	var height: float = play_mode_panel.size.y
-	var inner_height: float = height - ARENA_PICKER_MARGIN * 2.0
-	var region: Vector2 = Vector2(ArcadeManager.PREVIEW_REGION.size)
-	var preview_size: Vector2 = Vector2(roundf(inner_height * region.x / region.y), inner_height)
-	var width: float = ARENA_PICKER_MARGIN * 2.0 + list_width + ARENA_PICKER_SEPARATION + preview_size.x
-
-	var picker: NinePatchRect = NinePatchRect.new()
-	picker.name = "ArenaPicker"
-	picker.texture = (play_mode_panel as TextureRect).texture
-	picker.patch_margin_left = 2
-	picker.patch_margin_top = 2
-	picker.patch_margin_right = 2
-	picker.patch_margin_bottom = 2
-	picker.mouse_filter = Control.MOUSE_FILTER_STOP
-	picker.visible = false
-	# Right of the mode panel, top-aligned
-	picker.position = Vector2(play_mode_panel.size.x + 2.0, 0.0)
-	picker.size = Vector2(width, height)
-	play_mode_panel.add_child(picker)
-	arena_picker = picker
-
-	var margin: MarginContainer = MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(side, ARENA_PICKER_MARGIN)
-	picker.add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var row: HBoxContainer = HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", ARENA_PICKER_SEPARATION)
-	margin.add_child(row)
-
-	var list: GridContainer = GridContainer.new()
-	list.columns = columns
-	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	list.custom_minimum_size.x = list_width
-	list.add_theme_constant_override("h_separation", ARENA_PICKER_SEPARATION)
-	list.add_theme_constant_override("v_separation", ARENA_PICKER_SEPARATION)
-	row.add_child(list)
-	for arena in arenas:
-		var button: Button = _make_arena_button(GameManager.arena_names[arena].to_upper())
-		button.custom_minimum_size.x = button_width
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_start_arcade_mode.bind(arena))
-		# The mouse moves the focus too (see _make_arena_button), so focus drives the preview
-		button.focus_entered.connect(_show_arena_preview.bind(arena))
-		list.add_child(button)
-		arena_buttons[arena] = button
-
-	row.add_child(_make_arena_preview_frame(preview_size))
-	_connect_audio_to_buttons(picker)
-	_show_arena_preview(ArcadeManager.arena_index if arena_buttons.has(ArcadeManager.arena_index) else arenas[0])
-
-## Framed preview (1-unit border like the buttons). The image is made at
-## ARENA_PREVIEW_PIXEL_SCALE so the downscaled room stays sharp.
-func _make_arena_preview_frame(frame_size: Vector2) -> PanelContainer:
-	var frame: PanelContainer = PanelContainer.new()
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.custom_minimum_size = frame_size
-	var style: StyleBoxFlat = _arena_button_style(ARENA_BUTTON_BG)
-	style.set_content_margin_all(1)
-	frame.add_theme_stylebox_override("panel", style)
-
-	arena_preview = TextureRect.new()
-	arena_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	arena_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	arena_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	arena_preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	frame.add_child(arena_preview)
-	arena_preview_pixels = Vector2i((frame_size - Vector2(2, 2)) * ARENA_PREVIEW_PIXEL_SCALE)
-	return frame
-
-func _show_arena_preview(arena: int) -> void:
-	if not is_instance_valid(arena_preview):
-		return
-	if not arena_preview_textures.has(arena):
-		arena_preview_textures[arena] = _make_preview_texture(ArcadeManager.get_arena_preview(arena))
-	arena_preview.texture = arena_preview_textures[arena]
-
-## The arena background cropped to its room and downscaled once on the CPU (smooth, no
-## shimmering). If the image can't be read back, the GPU scales an AtlasTexture instead.
-func _make_preview_texture(source: Texture2D) -> Texture2D:
-	if source == null:
-		return null
-	var region: Rect2i = ArcadeManager.PREVIEW_REGION.intersection(Rect2i(Vector2i.ZERO, Vector2i(source.get_size())))
-	var image: Image = source.get_image()
-	if image == null or image.is_empty():
-		var atlas: AtlasTexture = AtlasTexture.new()
-		atlas.atlas = source
-		atlas.region = Rect2(region)
-		return atlas
-	if image.is_compressed():
-		image.decompress()
-	image = image.get_region(region)
-	image.resize(arena_preview_pixels.x, arena_preview_pixels.y, Image.INTERPOLATE_LANCZOS)
-	return ImageTexture.create_from_image(image)
-
-## Fills its share of the list height; clip_text keeps long names from widening it.
-## Only focus highlights a button, and the mouse moves the focus, so exactly one button
-## (the one keyboard, gamepad or mouse is on) is ever highlighted.
-func _make_arena_button(text: String) -> Button:
-	var button: Button = Button.new()
-	button.text = text
-	button.clip_text = true
-	button.custom_minimum_size = Vector2(ARENA_BUTTON_WIDTH, 0)
-	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_override("font", FontManager.PIXEL_FONT)
-	button.add_theme_font_size_override("font_size", ARENA_BUTTON_FONT_SIZE)
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_set_arena_button_highlight(button, false)
-	button.mouse_entered.connect(button.grab_focus)
-	button.focus_entered.connect(_set_arena_button_highlight.bind(button, true))
-	button.focus_exited.connect(_set_arena_button_highlight.bind(button, false))
-	return button
-
-## Same look in every button state (normal, hover, pressed), so a hover left behind by the
-## mouse can't light up a second button: the look only follows focus.
-func _set_arena_button_highlight(button: Button, on: bool) -> void:
-	var style: StyleBoxFlat = _arena_button_style(ARENA_BUTTON_BG_HOVER if on else ARENA_BUTTON_BG)
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
-		button.add_theme_stylebox_override(state, style)
-	var text_color: Color = ARENA_BUTTON_TEXT_HOVER if on else ARENA_BUTTON_TEXT
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, text_color)
-
-func _arena_button_style(bg: Color) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = ARENA_BUTTON_BORDER
-	style.set_border_width_all(1)
-	style.set_content_margin_all(0)
-	return style
-
-## PLAY, CREDITS and QUIT (Assets/Sprites/MainMenu/*.svg): hover and focus share the lit
+## PLAY and QUIT (Assets/Sprites/MainMenu/*.svg): hover and focus share the lit
 ## sprite, and hovering one focuses it, so only one button is ever lit, with the mouse or
 ## the keyboard. Not while a popup is open, so the hover doesn't pull focus out of it.
 func _setup_main_buttons() -> void:
-	for button_name in ["PlayButton", "CreditsButton", "QuitButton"]:
+	for button_name in ["PlayButton", "QuitButton"]:
 		var button: TextureButton = get_node_or_null("VBoxContainer/" + button_name)
 		if button == null:
 			continue
@@ -399,21 +220,8 @@ func _setup_main_buttons() -> void:
 				button.grab_focus()
 		)
 
-func _set_arena_picker_open(open: bool) -> void:
-	if not is_instance_valid(arena_picker):
-		return
-	arena_picker.visible = open
-	if open:
-		# Focus the arena of the last arcade run (keyboard/gamepad can pick right away)
-		var focus: Button = arena_buttons.get(ArcadeManager.arena_index, arena_buttons.values()[0])
-		focus.grab_focus()
-
-func _is_arena_picker_open() -> bool:
-	return is_instance_valid(arena_picker) and arena_picker.visible
-
 func _set_play_mode_panel_open(open: bool) -> void:
 	play_mode_panel.visible = open
-	_set_arena_picker_open(false)
 	if open:
 		_hide_settings_panel()
 		# Focus lets keyboard/gamepad pick a mode (its focus sound is the open feedback)
@@ -435,7 +243,6 @@ func _set_settings_panel_open(open: bool) -> void:
 	# Only one popup at a time
 	if open and _is_play_mode_panel_open():
 		play_mode_panel.visible = false
-		_set_arena_picker_open(false)
 
 ## Closes the settings panel without a sound (another popup is opening).
 func _hide_settings_panel() -> void:
@@ -472,8 +279,7 @@ func _input(event: InputEvent) -> void:
 	# A click/touch outside an open popup (mode picker, settings) only closes it
 	if _is_press(event):
 		var point: Vector2 = event.position
-		var on_arena_picker: bool = _is_arena_picker_open() and arena_picker.get_global_rect().has_point(point)
-		if _is_play_mode_panel_open() and not on_arena_picker \
+		if _is_play_mode_panel_open() \
 				and not _is_on_popup(point, play_mode_panel, play_button):
 			_set_play_mode_panel_open(false)
 			get_viewport().set_input_as_handled()
@@ -484,12 +290,6 @@ func _input(event: InputEvent) -> void:
 			return
 
 	if event.is_action_pressed("pause"):
-		# Esc steps back one level: arena picker first, then the mode panel
-		if _is_arena_picker_open():
-			_set_arena_picker_open(false)
-			back_sound.play()
-			play_mode_panel.get_node("ArcadeButton").grab_focus()
-			return
 		if _is_play_mode_panel_open():
 			_set_play_mode_panel_open(false)
 			return
@@ -497,9 +297,7 @@ func _input(event: InputEvent) -> void:
 			_set_settings_panel_open(false)
 			return
 		back_sound.play()
-		if credits_panel.visible:
-			credits_panel.hide()
-		elif special_thanks_panel.visible:
+		if special_thanks_panel.visible:
 			special_thanks_panel.hide()
 		else:	
 			if browser_support == true:
@@ -551,19 +349,18 @@ func _on_reset_save_confirm_finished(did_confirm: bool) -> void:
 	if not did_confirm:
 		return
 	GameManager.reset_save_progress()
-	# Rebuild arcade arena picker state so locked arenas disappear immediately
-	if is_instance_valid(arena_picker):
-		arena_picker.queue_free()
-		arena_picker = null
-		arena_buttons.clear()
 	_show_reset_feedback()
 
 
 func _show_reset_feedback() -> void:
+	_show_banner_message(tr("SAVE DATA DELETED"))
+
+
+func _show_banner_message(msg: String) -> void:
 	var ui_layer: Node = get_node_or_null("UILayer")
 	var crt_rect: Node = ui_layer.get_node_or_null("ColorRect") if ui_layer else null
 	var banner := Label.new()
-	banner.text = tr("SAVE DATA DELETED")
+	banner.text = msg
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE

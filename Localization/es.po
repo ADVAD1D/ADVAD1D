@@ -1,18 +1,14 @@
-# Spanish translation of ADVAD. The key (msgid) is the English text exactly as it appears
-# in the scenes, scripts and resources; English is the default and needs no file.
-# Names (ships, authors, GEMELA, ADNEX, MOLBOT, achievement and shop item titles, colour names)
-# are not translated on purpose. The secret chat console stays in English.
+# Spanish translation of ADVAD Demo.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: es\n"
 
-# --- Commander dialogues (CinematicDialogue) ---------------------------------------------
+# --- Commander dialogues (Abduction) ----------------------------------------------------
 
 msgid "COMMANDER"
 msgstr "COMANDANTE"
 
-# Abduction.tscn (abduction_scene.gd)
 msgid "SUBJECT IDENTIFICATION"
 msgstr "IDENTIFICACIÓN DEL SUJETO"
 
@@ -67,144 +63,6 @@ msgstr "Para disparar, usa la tecla F o la barra espaciadora."
 msgid "Let's begin with arena 1."
 msgstr "Empecemos con la arena 1."
 
-# ending.tscn (after arena 1)
-msgid "You have learned to deal with the 2 main types of bots: ships and saws."
-msgstr "Has aprendido a lidiar con los 2 tipos de bots principales: las naves y las sierras."
-
-msgid "They will be with you throughout this whole journey."
-msgstr "Ellos te acompañarán por todo este recorrido."
-
-msgid "The more you destroy in less time, the more your value as a key piece of the organization will rise."
-msgstr "Mientras más destruyas en menos tiempo, su valor como pieza clave en la organización irá subiendo."
-
-msgid "Get ready for the next arena."
-msgstr "Prepárate para la próxima arena."
-
-msgid "An enemy stuck to the walls will stalk you for a few phases."
-msgstr "Un enemigo pegado a las paredes te acechará por unas cuantas fases."
-
-msgid "You have to learn to dodge it while you destroy what is needed."
-msgstr "Tienes que aprender a esquivarlo mientras destruyes lo necesario."
-
-msgid "Let's begin with arena 2."
-msgstr "Empecemos con la arena 2."
-
-# test_room_cinematic.tscn (before arena 3)
-msgid "Second test completed successfully, soldier."
-msgstr "Segunda prueba superada con éxito, soldado."
-
-msgid "We are impressed by the skill you have shown in the first two battle arenas."
-msgstr "Estamos impresionados por la habilidad que ha demostrado en las dos primeras arenas de batalla."
-
-msgid "What comes next will be the ultimate test: a deadly enemy."
-msgstr "Lo que viene será la prueba definitiva: un enemigo mortal."
-
-msgid "Not the simple robots you have been dealing with all this time."
-msgstr "No los simples robots con los que ha lidiado todo este tiempo."
-
-msgid "We want to guarantee excellence in this organization."
-msgstr "Queremos garantizar la excelencia en esta organización."
-
-msgid "Your results will be used to strengthen future trials for other soldiers."
-msgstr "Sus resultados se usarán para reforzar las pruebas futuras de otros soldados."
-
-msgid "We will collect your endurance, your reaction times, your behavior and your overall way of piloting."
-msgstr "Recopilaremos su resistencia, sus tiempos de reacción, su comportamiento y su forma general de pilotar."
-
-msgid "The simulator's artificial intelligence will improve based on the experiences and use of all of you."
-msgstr "La inteligencia artificial del simulador mejorará con las experiencias y el uso de todos ustedes."
-
-msgid "Handling your ship will always feel very close to the simulator experience."
-msgstr "Manejar su nave siempre se sentirá muy parecido a la experiencia del simulador."
-
-msgid "In the next phase of the trial, you will face a single threat."
-msgstr "En la siguiente fase de la prueba, te enfrentarás a una única amenaza."
-
-msgid "You need to put into practice everything you have learned so far."
-msgstr "Necesitas poner en práctica todo lo que ha aprendido hasta ahora."
-
-msgid "Good luck in arena 3."
-msgstr "Buena suerte en la arena 3."
-
-# monitor_cinematic.tscn (after arena 3)
-msgid "Simulation complete. Congratulations on passing every trial."
-msgstr "Simulación terminada. Felicidades por haber superado todas las pruebas."
-
-msgid "You will now be sent to a real training test."
-msgstr "Ahora será dirigido a una prueba de entrenamiento real."
-
-msgid "Thank you for your commitment and patience during this test."
-msgstr "Le agradecemos su compromiso y paciencia en esta prueba."
-
-msgid "We will now disconnect you and continue with the others."
-msgstr "Ahora procederemos a desconectarlo y continuar con los demás."
-
-msgid "(The simulator is only a close approximation of handling a ship.)"
-msgstr "(El simulador actúa solo como una forma cercana de manejo de nave.)"
-
-msgid "(In real combat, more factors may affect its control and handling.)"
-msgstr "(En un combate real puede haber más factores que influyan en el control y manejo de la misma.)"
-
-msgid "(If you are shot, you will not respawn.)"
-msgstr "(Si le disparan, no podrá reaparecer.)"
-
-msgid "(The organization reserves all rights regarding any possible trauma or physical or psychological damage.)"
-msgstr "(La organización se reserva todo el derecho ante posibles traumas o daños físicos o psicológicos.)"
-
-msgid "SEND IN THE NEXT ONE!"
-msgstr "¡QUE PASE EL SIGUIENTE!"
-
-# mental_control.tscn (mental_control.gd)
-msgid "UNKNOWN SIGNAL"
-msgstr "SEÑAL DESCONOCIDA"
-
-msgid "Greetings, soldier."
-msgstr "Saludos, soldado."
-
-msgid "We have intercepted the communication from the simulator where you are right now."
-msgstr "Hemos interceptado la comunicación de su simulador donde se encuentra actualmente."
-
-msgid "Get out of there, you are being subjected to more than just training."
-msgstr "Salga de ahí, está siendo sometido no solamente a un entrenamiento."
-
-msgid "It is mind control designed to make subjected individuals lose consciousness"
-msgstr "Es un control mental diseñado para que los individuos sometidos pierdan la consciencia"
-
-msgid "And bend to the orders of the organization."
-msgstr "Y se dobleguen ante las órdenes de la organización."
-
-msgid "Your movements feed an artificial intelligence, a neural network"
-msgstr "Sus movimientos alimentan una inteligencia artificial, una red neuronal"
-
-msgid "Designed to pick your best combat movements and inject them into the memory of the new subjugated robot soldiers."
-msgstr "Diseñada para escoger sus mejores movimientos en combate e inyectarlos a la memoria de los nuevos robots soldados sometidos."
-
-msgid "Do you really want to watch how they brainwash you?"
-msgstr "¿Realmente quiere ver cómo le lavan la mente?"
-
-msgid "Do you really want to help a system designed to use force against the good of your planet?"
-msgstr "¿Realmente quiere ayudar a un sistema diseñado para usar la fuerza en contra del bien de su planeta?"
-
-msgid "We will shut it down now."
-msgstr "Nosotros lo apagaremos ahora."
-
-# Terminal backdoor (ai_console.gd -> mental_control.tscn)
-msgid "Backdoor key accepted -> /dev/backdoor0 [UNLOCKED]"
-msgstr "Clave backdoor aceptada -> /dev/backdoor0 [DESBLOQUEADO]"
-
-msgid "Opening covert tunnel on ch-09..."
-msgstr "Abriendo túnel encubierto en ch-09..."
-
-msgid "Connecting to an external source..."
-msgstr "Conectando con una fuente externa..."
-
-msgid "External handshake verified. Receiving secret communication..."
-msgstr "Enlace externo verificado. Recibiendo comunicación secreta..."
-
-msgid "Simulator firewall bypassed. Hijacking feed..."
-msgstr "Firewall del simulador vulnerado. Interceptando señal..."
-
-
 # --- Main menu, settings, pause --------------------------------------------------------
 
 msgid "JOIN DISCORD!"
@@ -215,6 +73,9 @@ msgstr "CONTROL RELATIVO ACTIVO"
 
 msgid "GLOBAL CONTROL ACTIVE"
 msgstr "CONTROL GLOBAL ACTIVO"
+
+msgid "ARCADE MODE IS ONLY AVAILABLE IN THE FULL GAME"
+msgstr "EL MODO ARCADE SOLO ESTÁ DISPONIBLE EN EL JUEGO COMPLETO"
 
 msgid "resume"
 msgstr "continuar"
@@ -232,7 +93,7 @@ msgid ""
 "This will erase your progress, records, diamonds, shop items, achievements and pilot name.\n"
 "Settings will be kept. Are you sure?"
 msgstr ""
-"Se borrará tu progreso, récords, diamantes, compras de tienda, logros y nombre de piloto.\n"
+"Se borrará tu progreso, récords, logros y nombre de piloto.\n"
 "Se conservarán tus ajustes. ¿Estás seguro?"
 
 msgid "CANCEL"
@@ -243,6 +104,25 @@ msgstr "BORRAR"
 
 msgid "SAVE DATA DELETED"
 msgstr "DATOS DE PARTIDA BORRADOS"
+
+# --- Demo Ending Screen ----------------------------------------------------------------
+
+msgid "DEMO COMPLETE!"
+msgstr "¡DEMO COMPLETADA!"
+
+msgid ""
+"THANKS FOR PLAYING THE ADVAD DEMO!\n"
+"\n"
+"THE FULL GAME IS STILL IN DEVELOPMENT.\n"
+"JOIN OUR DISCORD TO FOLLOW UPDATES AND NEWS!"
+msgstr ""
+"¡GRACIAS POR JUGAR LA DEMO DE ADVAD!\n"
+"\n"
+"EL JUEGO COMPLETO AÚN ESTÁ EN DESARROLLO.\n"
+"¡ÚNETE AL DISCORD PARA VER TODAS LAS NOVEDADES!"
+
+msgid "MAIN MENU"
+msgstr "MENÚ PRINCIPAL"
 
 # --- HUD -------------------------------------------------------------------------------
 
@@ -264,19 +144,6 @@ msgstr "ARENA SUPERADA"
 msgid "CONGRATULATIONS!"
 msgstr "¡FELICIDADES!"
 
-# Arcade HUD
-msgid "RUN OVER"
-msgstr "FIN DE PARTIDA"
-
-msgid "PHASE %d   SCORE %d"
-msgstr "FASE %d   PUNTOS %d"
-
-msgid "NEW BEST!"
-msgstr "¡NUEVO RÉCORD!"
-
-msgid "BEST %d"
-msgstr "RÉCORD %d"
-
 # --- Ship selector ---------------------------------------------------------------------
 
 msgid "SHIP SELECTOR"
@@ -297,16 +164,16 @@ msgstr "Obtén: ???"
 msgid "Get: SHOP"
 msgstr "Obtén: TIENDA"
 
+msgid "Get: FULL GAME"
+msgstr "Obtén: JUEGO COMPLETO"
+
 msgid "GET IT IN THE SHOP!"
-msgstr "¡CONSÍGUELA EN LA TIENDA!"
+msgstr "¡CONSÍGUELA EN EL JUEGO COMPLETO!"
 
 msgid "NAME SAVED!"
 msgstr "¡NOMBRE GUARDADO!"
 
-msgid "CONSOLE"
-msgstr "CONSOLA"
-
-# --- Achievements ----------------------------------------------------------------------
+# --- Achievements (Demo Arena 1) -------------------------------------------------------
 
 msgid "ACHIEVEMENTS"
 msgstr "LOGROS"
@@ -332,27 +199,6 @@ msgstr "%s DESBLOQUEADA"
 msgid "CLEAR ARENA 01"
 msgstr "SUPERA LA ARENA 01"
 
-msgid "REACH ARENA 02"
-msgstr "LLEGA A LA ARENA 02"
-
-msgid "CLEAR ARENA 02"
-msgstr "SUPERA LA ARENA 02"
-
-msgid "REACH ARENA 03"
-msgstr "LLEGA A LA ARENA 03"
-
-msgid "SHIELD OFF A GUN BEAM IN NORMAL MODE"
-msgstr "DETÉN UN RAYO CON EL ESCUDO EN MODO NORMAL"
-
-msgid "DECODE THE SECRET TRANSMISSION"
-msgstr "DESCIFRA LA TRANSMISIÓN SECRETA"
-
-msgid "DEFEAT GEMELA"
-msgstr "DERROTA A GEMELA"
-
-msgid "DESTROY A LASER GUN"
-msgstr "DESTRUYE UN CAÑÓN LÁSER"
-
 msgid "DESTROY 3 ENEMIES IN ONE SCAN"
 msgstr "DESTRUYE 3 ENEMIGOS EN UN ESCANEO"
 
@@ -368,31 +214,10 @@ msgstr "DESTRUYE 5 SIERRAS"
 msgid "CLEAR ARENA 01 IN UNDER 8:00"
 msgstr "SUPERA LA ARENA 01 EN MENOS DE 8:00"
 
-# --- Shop ------------------------------------------------------------------------------
+# --- Shop (Demo Message) ---------------------------------------------------------------
 
-msgid "HI, HERE YOU CAN GET UPGRADES\nAND SHIP DESIGNS."
-msgstr "HOLA, AQUÍ PUEDES CONSEGUIR MEJORAS\nY DISEÑOS DE NAVES."
-
-msgid "%s FOR %d DIAMONDS.\nPRESS AGAIN TO CONFIRM."
-msgstr "%s POR %d DIAMANTES.\nPULSA OTRA VEZ PARA CONFIRMAR."
-
-msgid "%s FOR %d DIAMONDS.\nPRESS BUY TO GET IT."
-msgstr "%s POR %d DIAMANTES.\nPULSA COMPRAR PARA OBTENERLO."
-
-msgid "YOU NEED MORE DIAMONDS.\nTHEY ARE EARNED IN ARCADE MODE."
-msgstr "NECESITAS MÁS DIAMANTES.\nSE GANAN EN EL MODO ARCADE."
-
-msgid "THIS UPGRADE IS FULLY INSTALLED."
-msgstr "ESTA MEJORA YA ESTÁ COMPLETA."
-
-msgid "NO SHIP DESIGNS LEFT."
-msgstr "NO QUEDAN DISEÑOS DE NAVES."
-
-msgid "THIS COLOR IS ALREADY\nIN YOUR PALETTE."
-msgstr "ESTE COLOR YA ESTÁ\nEN TU PALETA."
-
-msgid "%s: LEVEL %d/%d IN USE.\nBOUGHT LEVELS ARE KEPT."
-msgstr "%s: NIVEL %d/%d EN USO.\nLO COMPRADO NO SE PIERDE."
+msgid "TO ACCESS ARCADE MODE AND EARN DIAMONDS\nTO BUY ITEMS, PLAY THE FULL VERSION."
+msgstr "PARA ACCEDER AL MODO ARCADE Y GANAR DIAMANTES\nPARA COMPRAR COSAS, JUEGA LA VERSIÓN COMPLETA."
 
 msgid "ONLY ARCADE"
 msgstr "SOLO ARCADE"
@@ -415,12 +240,6 @@ msgstr "COLOR NUEVO"
 msgid "+10% SPAWN\nCHANCE"
 msgstr "+10% PROB.\nDE APARICIÓN"
 
-msgid "+10% SPAWN\nIN ARENA 2"
-msgstr "+10% APARICIÓN\nEN ARENA 2"
-
-msgid "+10% SPAWN\nIN ARENA 3"
-msgstr "+10% APARICIÓN\nEN ARENA 3"
-
 msgid "+1 USE\nPER SCANNER"
 msgstr "+1 USO\nPOR SCANNER"
 
@@ -433,189 +252,22 @@ msgstr "NAVE\nMISTERIOSA"
 msgid "SHIP\nCOLOR"
 msgstr "COLOR\nDE NAVE"
 
-msgid "ALLY SAW UPGRADE INSTALLED."
-msgstr "MEJORA ALLY SAW INSTALADA."
-
-msgid "QUAD LASER UPGRADE INSTALLED."
-msgstr "MEJORA QUAD LASER INSTALADA."
-
-msgid "SHIELD UPGRADE INSTALLED."
-msgstr "MEJORA SHIELD INSTALADA."
-
-msgid "TIMEWARP UPGRADE INSTALLED."
-msgstr "MEJORA TIMEWARP INSTALADA."
-
-msgid "TRIPLE SHOT UPGRADE INSTALLED."
-msgstr "MEJORA TRIPLE SHOT INSTALADA."
-
-msgid "SCANNER UPGRADE INSTALLED."
-msgstr "MEJORA SCANNER INSTALADA."
-
-msgid "NEW SHIP DESIGN ADDED\nTO YOUR HANGAR."
-msgstr "NUEVO DISEÑO DE NAVE\nAÑADIDO A TU HANGAR."
-
-msgid "NEW COLOR ADDED\nTO YOUR PALETTE."
-msgstr "NUEVO COLOR AÑADIDO\nA TU PALETA."
-
-# --- Credits panel (credits.tscn) and special thanks ------------------------------------
-
-msgid "CREDITS"
-msgstr "CRÉDITOS"
-
-msgid "Game by: ANGELUS11 and Cro128"
-msgstr "Juego por: ANGELUS11 y Cro128"
-
-msgid "Music by: Psychronic Games"
-msgstr "Música por: Psychronic Games"
-
-msgid "CRT VISUAL SHADER by lord0Sanz"
-msgstr "SHADER VISUAL CRT de lord0Sanz"
-
-msgid "GAME THUMBNAIL BY NESTORGMS"
-msgstr "MINIATURA DEL JUEGO POR NESTORGMS"
-
-msgid ""
-"Open Source Game Code -- MIT\n"
-"https://github.com/ADVAD1D/ADVAD1D\n"
-"Laser4.wav by jobro\n"
-"https://freesound.org/s/35681/ -- License: Attribution 3.0\n"
-"Picked Coin Echo by NenadSimic\n"
-"https://freesound.org/s/171696/ -- License: Attribution 4.0\n"
-"Glitch_001.wav by AlienXXX\n"
-"https://freesound.org/s/195491/ -- License: Attribution 4.0\n"
-"Game Sound Correct With Delay by Bertrof\n"
-"https://freesound.org/s/351564/ -- License: Attribution 3.0"
-msgstr ""
-"Código abierto del juego -- MIT\n"
-"https://github.com/ADVAD1D/ADVAD1D\n"
-"Laser4.wav de jobro\n"
-"https://freesound.org/s/35681/ -- Licencia: Atribución 3.0\n"
-"Picked Coin Echo de NenadSimic\n"
-"https://freesound.org/s/171696/ -- Licencia: Atribución 4.0\n"
-"Glitch_001.wav de AlienXXX\n"
-"https://freesound.org/s/195491/ -- Licencia: Atribución 4.0\n"
-"Game Sound Correct With Delay de Bertrof\n"
-"https://freesound.org/s/351564/ -- Licencia: Atribución 3.0"
-
 msgid "SPECIAL THANKS"
 msgstr "AGRADECIMIENTOS"
 
-# --- End credits (credits_roll.gd, one key per line) ------------------------------------
+# --- Demo End & Locks -----------------------------------------------------------------
 
-msgid "Credits"
-msgstr "Créditos"
+msgid "ARCADE MODE IS ONLY AVAILABLE IN THE FULL GAME"
+msgstr "EL MODO ARCADE SOLO ESTÁ DISPONIBLE EN EL JUEGO COMPLETO"
 
-msgid "Created by ANGELUS11"
-msgstr "Creado por ANGELUS11"
+msgid "DEMO COMPLETE!"
+msgstr "¡DEMO COMPLETADA!"
 
-msgid "Programming / Art"
-msgstr "Programación / Arte"
+msgid "THANKS FOR PLAYING THE ADVAD DEMO!\n\nTHE FULL GAME IS STILL IN DEVELOPMENT.\nJOIN OUR DISCORD TO FOLLOW UPDATES AND NEWS!"
+msgstr "¡GRACIAS POR JUGAR LA DEMO DE ADVAD!\n\nEL JUEGO COMPLETO AÚN ESTÁ EN DESARROLLO.\n¡ÚNETE A NUESTRO DISCORD PARA VER LAS NOVEDADES!"
 
-msgid "Music"
-msgstr "Música"
+msgid "MAIN MENU"
+msgstr "MENÚ PRINCIPAL"
 
-msgid "CRT Visual Shader"
-msgstr "Shader visual CRT"
-
-msgid "Game Thumbnail"
-msgstr "Miniatura del juego"
-
-msgid "Sound Effects"
-msgstr "Efectos de sonido"
-
-msgid "Laser4.wav by jobro"
-msgstr "Laser4.wav de jobro"
-
-msgid "https://freesound.org/s/35681/ - License: Attribution 3.0"
-msgstr "https://freesound.org/s/35681/ - Licencia: Atribución 3.0"
-
-msgid "Picked Coin Echo by NenadSimic"
-msgstr "Picked Coin Echo de NenadSimic"
-
-msgid "https://freesound.org/s/171696/ - License: Attribution 4.0"
-msgstr "https://freesound.org/s/171696/ - Licencia: Atribución 4.0"
-
-msgid "Glitch_001.wav by AlienXXX"
-msgstr "Glitch_001.wav de AlienXXX"
-
-msgid "https://freesound.org/s/195491/ - License: Attribution 4.0"
-msgstr "https://freesound.org/s/195491/ - Licencia: Atribución 4.0"
-
-msgid "Game Sound Correct With Delay by Bertrof"
-msgstr "Game Sound Correct With Delay de Bertrof"
-
-msgid "https://freesound.org/s/351564/ - License: Attribution 3.0"
-msgstr "https://freesound.org/s/351564/ - Licencia: Atribución 3.0"
-
-msgid "Special Thanks to"
-msgstr "Agradecimientos especiales a"
-
-msgid "Open Source Game Code"
-msgstr "Código abierto del juego"
-
-msgid "Made with Godot Engine"
-msgstr "Hecho con Godot Engine"
-
-# --- Arcade Roguelike Skill Menu ---
-msgid "ARCADE SKILLS"
-msgstr "HABILIDADES ARCADE"
-
-msgid "PHASE %d - CHECKPOINT"
-msgstr "FASE %d - CHECKPOINT"
-
-msgid "PHASE %d INCOMING"
-msgstr "FASE %d EN CAMINO"
-
-msgid "ARCADE PHASE BREAK"
-msgstr "DESCANSO ENTRE FASES (ARCADE)"
-
-msgid "ALLY SAW"
-msgstr "SIERRA ALIADA"
-
-msgid "LASER SHIELD"
-msgstr "ESCUDO LÁSER"
-
-msgid "TIMEWARP"
-msgstr "TIMEWARP"
-
-msgid "QUAD LASER"
-msgstr "QUAD LASER"
-
-msgid "BEAMS"
-msgstr "RAYOS"
-
-msgid "TRIPLE SHOT"
-msgstr "TIRO TRIPLE"
-
-msgid "SCANNER"
-msgstr "ESCÁNER"
-
-msgid "FIRE RATE"
-msgstr "CADENCIA"
-
-msgid "DURATION"
-msgstr "DURACIÓN"
-
-msgid "LASERS"
-msgstr "LÁSERES"
-
-msgid "SCAN RADIUS"
-msgstr "RADIO ESCANEO"
-
-msgid "CONTINUE"
-msgstr "CONTINUAR"
-
-msgid "UPGRADED"
-msgstr "MEJORADO"
-
-msgid "UPGRADED!"
-msgstr "¡MEJORADO!"
-
-msgid "TIME'S UP!"
-msgstr "¡TIEMPO AGOTADO!"
-
-msgid "NOT ENOUGH DIAMONDS"
-msgstr "DIAMANTES INSUFICIENTES"
-
-msgid "MAX 1 LEVEL PER POWERUP"
-msgstr "MÁX. 1 NIVEL POR POWERUP"
+msgid "Get: FULL GAME"
+msgstr "Obtener: JUEGO COMPLETO"
