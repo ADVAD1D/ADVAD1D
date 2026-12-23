@@ -114,6 +114,11 @@ func _is_playing() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	# On single-threaded Web exports, Input.set_custom_mouse_cursor() synchronously PNG-encodes
+	# and Base64-updates the DOM cursor on every click, stalling the main thread and cutting out
+	# Web Stream audio. Keep the static pixel arrow on Web without click-swapping.
+	if OS.has_feature("web"):
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed != _is_pressed:
 			_is_pressed = event.pressed

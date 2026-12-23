@@ -28,6 +28,7 @@ config/windows_native_icon="res://Assets/Icons/Ship2scaled.ico"
 [audio]
 
 buses/default_bus_layout="res://Assets/Audio/default_bus_layout.tres"
+driver/output_latency.web=50
 general/default_playback_type.web=0
 
 [autoload]

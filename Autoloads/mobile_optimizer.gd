@@ -76,18 +76,26 @@ func _ready():
 
 ## Applies framerate and performance settings based on the current mobile mode
 func apply_performance_settings():
+	var is_web: bool = OS.has_feature("web")
 	if GameManager.mobile_mode_active:
-		# Limit the framerate to save battery, but only to a rate the screen can show evenly:
-		# 60 on 60/120Hz panels, 90 on 90Hz, 72 on 144Hz... (60 FPS on a 90Hz panel judders)
-		var paced_fps: int = _get_paced_fps()
-		Engine.max_fps = paced_fps
-		# One physics tick per rendered frame: movement done in _physics_process (player,
-		# enemies) stays in step with movement done in _process (camera, lasers, asteroids)
-		Engine.physics_ticks_per_second = paced_fps
-		# Turn ON V-Sync to perfectly pace 60 FPS into 120Hz/90Hz compositors when Android UI overlays appear
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
-		# Wake Lock: Prevent the screen from sleeping while playing
-		DisplayServer.screen_set_keep_on(true)
+		if is_web:
+			# Single-threaded Web exports rely on the browser's requestAnimationFrame loop.
+			# Capping Engine.max_fps or raising physics_ticks_per_second on Web fights rAF
+			# on the main thread and starves Godot's Stream audio mixer (causing choppy audio).
+			Engine.max_fps = 0
+			Engine.physics_ticks_per_second = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
+		else:
+			# Limit the framerate to save battery, but only to a rate the screen can show evenly:
+			# 60 on 60/120Hz panels, 90 on 90Hz, 72 on 144Hz... (60 FPS on a 90Hz panel judders)
+			var paced_fps: int = _get_paced_fps()
+			Engine.max_fps = paced_fps
+			# One physics tick per rendered frame: movement done in _physics_process (player,
+			# enemies) stays in step with movement done in _process (camera, lasers, asteroids)
+			Engine.physics_ticks_per_second = paced_fps
+			# Turn ON V-Sync to perfectly pace 60 FPS into 120Hz/90Hz compositors when Android UI overlays appear
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
+			# Wake Lock: Prevent the screen from sleeping while playing
+			DisplayServer.screen_set_keep_on(true)
 		# Dynamically expand the viewport to fill Ultrawide screens without black bars
 		get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		# Lights, the background shader and the CRT pass are paid per pixel: rendering at the
@@ -101,9 +109,10 @@ func apply_performance_settings():
 		# 0 means unlimited FPS (or handled by Desktop V-Sync)
 		Engine.max_fps = 0
 		Engine.physics_ticks_per_second = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
-		# Allow desktop monitors to sleep normally
-		DisplayServer.screen_set_keep_on(false)
+		if not is_web:
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
+			# Allow desktop monitors to sleep normally
+			DisplayServer.screen_set_keep_on(false)
 
 ## Returns the lowest framerate >= 55 that divides the screen refresh rate evenly,
 ## so every frame stays on screen for the same number of refreshes.

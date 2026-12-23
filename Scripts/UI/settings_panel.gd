@@ -211,6 +211,7 @@ func _make_player(stream: AudioStream, pitch: float) -> AudioStreamPlayer:
 	var player: AudioStreamPlayer = AudioStreamPlayer.new()
 	player.stream = stream
 	player.pitch_scale = pitch
+	player.max_polyphony = 4
 	player.bus = &"SFX"
 	add_child(player)
 	return player

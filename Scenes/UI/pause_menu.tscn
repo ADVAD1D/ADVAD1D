@@ -275,8 +275,10 @@ mouse_filter = 2
 [node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=1259514914]
 stream = ExtResource("6_blip")
 pitch_scale = 0.5
+max_polyphony = 4
 bus = &"SFX"
 
 [node name="SelectSound" type="AudioStreamPlayer" parent="." unique_id=1432168418]
 stream = ExtResource("7_select")
+max_polyphony = 4
 bus = &"SFX"

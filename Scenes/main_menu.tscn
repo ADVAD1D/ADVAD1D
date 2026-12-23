@@ -411,10 +411,12 @@ offset_bottom = 257.0
 [node name="ButtonSound" type="AudioStreamPlayer" parent="." unique_id=155312952]
 stream = ExtResource("10_16hvj")
 pitch_scale = 0.5
+max_polyphony = 4
 bus = &"SFX"
 
 [node name="BackSound" type="AudioStreamPlayer" parent="." unique_id=429658861]
 stream = ExtResource("18_4nkqq")
+max_polyphony = 4
 bus = &"SFX"
 
 [node name="ScrollTimer" type="Timer" parent="." unique_id=950928903]

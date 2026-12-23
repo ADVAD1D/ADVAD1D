@@ -23,6 +23,10 @@ func _on_node_added(node: Node) -> void:
 func _apply_to_scene(scene: Node) -> void:
 	if not is_instance_valid(scene):
 		return
+	# When mobile_mode_active is enabled on Web, ShaderManager swaps CRT materials to the
+	# ultra-lightweight CRT_mobile_scanlines.gdshader directly; avoid mutating CRT.gdshader first.
+	if GameManager.mobile_mode_active:
+		return
 	for node in scene.find_children("*", "CanvasItem", true, false):
 		var mat: Material = node.material
 		if mat is ShaderMaterial:
@@ -30,7 +34,7 @@ func _apply_to_scene(scene: Node) -> void:
 			if shader != null and shader.resource_path.contains("CRT"):
 				(mat as ShaderMaterial).set_shader_parameter("low_quality", true)
 				# Extreme Web Optimizations: Cut heavy GPU branches
-				(mat as ShaderMaterial).set_shader_parameter("warp_amount", false)
+				(mat as ShaderMaterial).set_shader_parameter("warp_amount", 0.0)
 				(mat as ShaderMaterial).set_shader_parameter("roll", false)
 				(mat as ShaderMaterial).set_shader_parameter("discolor", false)
 				(mat as ShaderMaterial).set_shader_parameter("pixelate", false)
