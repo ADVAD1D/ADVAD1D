@@ -1,6 +1,6 @@
 class_name MiniGemelaIndicator
 extends Control
-## Arena 3 off-screen directional indicator for Mini GEMELAs (group "mini_bosses").
+## Arenas 3 & 4 off-screen directional indicator for Mini GEMELAs (group "mini_bosses").
 ## Draws crisp crimson-red edge arrows + warning badges pointing toward every Mini GEMELA
 ## that is currently outside the camera view, scaling urgency (size, brightness, pulse speed)
 ## as one approaches the screen edge so it never ambushes the player unfairly.

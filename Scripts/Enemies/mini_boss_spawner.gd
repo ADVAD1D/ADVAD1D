@@ -1,5 +1,5 @@
 extends Node2D
-## Arcade arena 3: brings the small GEMELA (Scenes/Enemies/gemela_mini.tscn) along with the
+## Arenas 3 and 4: brings the small GEMELA (Scenes/Enemies/gemela_mini.tscn) along with the
 ## usual enemies. PhaseManager calls configure_for_phase(count, config) at every phase
 ## start (count from the arena config's "mini_boss" table, like the laser guns); a destroyed
 ## one comes back after respawn_delay. It appears at a random point of spawn_locator's path
@@ -26,7 +26,7 @@ var _indicator: Control = null
 func configure_for_phase(new_max: int, new_config: Dictionary) -> void:
 	max_minis = new_max
 	mini_config = new_config
-	if max_minis > 0 and GameManager.current_arena_index == 2:
+	if max_minis > 0 and GameManager.current_arena_index in [2, 3]:
 		_ensure_indicator()
 	get_tree().call_group("mini_bosses", "die_silently")
 	_alive = 0
