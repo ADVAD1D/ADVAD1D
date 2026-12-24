@@ -27,7 +27,8 @@ func _init() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Keep equal top-left anchors (0, 0) since _fit_to_viewport() owns position/size directly.
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_fit_to_viewport()
 	var vp: Viewport = get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_fit_to_viewport):
