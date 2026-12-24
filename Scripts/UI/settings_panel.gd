@@ -18,6 +18,8 @@ signal special_thanks_requested
 signal credits_requested
 ## The trash/reset-save button was pressed (the main menu opens the confirmation modal).
 signal reset_save_requested
+## The KEYS button was pressed (main menu / pause menu opens the InputMap remap modal).
+signal key_remap_requested
 
 ## Played when the mouse enters a button.
 @export var hover_sound: AudioStream
@@ -51,6 +53,7 @@ var _toggle_player: AudioStreamPlayer
 @onready var mouse_button: TextureButton = get_node_or_null("MouseButton")
 @onready var phase_break_button: TextureButton = get_node_or_null("PhaseBreakButton")
 @onready var reset_save_button: TextureButton = get_node_or_null("ResetSaveButton")
+@onready var key_remap_button: Button = get_node_or_null("KeyRemapButton")
 
 ## language -> [normal, hover] textures of the language button.
 const LANGUAGE_TEXTURES: Dictionary = {
@@ -152,6 +155,14 @@ func _ready() -> void:
 			_play_toggle()
 			GameManager.set_language("es" if GameManager.language == "en" else "en")
 			_update_language_button()
+			if key_remap_button:
+				key_remap_button.text = tr("KEYS")
+		)
+
+	if key_remap_button:
+		key_remap_button.pressed.connect(func():
+			_play_toggle()
+			key_remap_requested.emit()
 		)
 
 
@@ -180,6 +191,8 @@ func sync_with_settings() -> void:
 	if phase_break_button:
 		phase_break_button.set_pressed_no_signal(GameManager.arcade_phase_break_enabled)
 		phase_break_button.tooltip_text = tr("ARCADE PHASE BREAK")
+	if key_remap_button:
+		key_remap_button.text = tr("KEYS")
 
 
 func _update_language_button() -> void:

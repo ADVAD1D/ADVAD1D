@@ -63,6 +63,7 @@ const SELECTED_FILL_LIGHTEN: float = 0.18
 var _buttons: Array[Button] = []
 ## Quit was pressed: the scene change is pending.
 var _quitting: bool = false
+var _key_remap_popup: KeyRemapPopup = null
 
 @onready var resume_button: Button = %ResumeButton
 @onready var settings_button: Button = %SettingsButton
@@ -127,6 +128,8 @@ func _ready() -> void:
 	resume_button.pressed.connect(_on_resume_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
+	if settings_panel is SettingsPanel:
+		settings_panel.key_remap_requested.connect(_open_key_remap_popup)
 	GameManager.pause.connect(_on_pause_toggled)
 
 
@@ -174,6 +177,9 @@ func _on_pause_toggled(is_paused: bool) -> void:
 	if _quitting or not is_inside_tree():
 		return
 	# Every pause starts with the panel closed and the list usable
+	if is_instance_valid(_key_remap_popup):
+		_key_remap_popup.queue_free()
+		_key_remap_popup = null
 	settings_panel.visible = false
 	_set_buttons_enabled(true)
 	if not is_paused:
@@ -185,6 +191,8 @@ func _on_pause_toggled(is_paused: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_key_remap_popup):
+		return
 	if not visible or not settings_panel.visible:
 		return
 	# Esc closes the settings first (before GameManager unpauses: scene nodes get input
@@ -212,6 +220,18 @@ func _on_settings_pressed() -> void:
 	settings_panel.sync_with_settings()
 	settings_panel.visible = true
 	_set_buttons_enabled(false)
+
+
+func _open_key_remap_popup() -> void:
+	if is_instance_valid(_key_remap_popup):
+		return
+	var popup := KeyRemapPopup.new()
+	_key_remap_popup = popup
+	var crt_rect: Node = get_node_or_null("CRT")
+	add_child(popup)
+	if crt_rect != null:
+		move_child(popup, crt_rect.get_index())
+	popup.closed.connect(func(): _key_remap_popup = null)
 
 
 ## Closes the panel (Esc or a click outside). The rows come back on the next frame, so

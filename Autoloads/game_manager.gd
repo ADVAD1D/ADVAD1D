@@ -77,6 +77,7 @@ var is_shader_animation: bool = false
 var is_glitch_sound: bool = false
 var game_paused: bool = false
 var can_pause: bool = true
+var input_remap_open: bool = false
 var retro_shader_active: bool = true
 ## Shows the achievements button in the main menu and the "achievement unlocked" toast.
 ## Progress and ship rewards keep working either way (ship locks live in SkinManager).
@@ -180,6 +181,7 @@ func _ready() -> void:
 	
 	if OS.has_feature("web"):
 		browser_support = true
+	InputRemapper.capture_defaults()
 	load_data()
 	# Always English unless the player picked Spanish (not the system's language)
 	TranslationServer.set_locale(language)
@@ -284,7 +286,8 @@ func save_data():
 			"music_volume": music_volume_percent,
 			"sfx_volume": sfx_volume_percent,
 			"visited_arenas": visited_arenas,
-			"language": language
+			"language": language,
+			"keybindings": InputRemapper.serialize()
 		}
 		_log_message(["saved game!, selected skin", SkinManager.equipped_ship_index])
 		_log_message(["Relative controls: ", relative_control_active])
@@ -389,6 +392,9 @@ func load_data():
 			_add_visited_arena(int(index))
 		_log_message(["loaded visited arenas: ", visited_arenas])
 
+	if data and "keybindings" in data:
+		InputRemapper.apply_serialized(data["keybindings"])
+
 	# legacy: older saves kept deaths_count in the global json
 	if data and "deaths_count" in data and not FileAccess.file_exists(deaths_path):
 		deaths_count = int(data["deaths_count"])
@@ -427,7 +433,7 @@ func get_mobile_layout(node_name: String) -> Vector2:
 	return Vector2.INF
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and can_pause:
+	if event.is_action_pressed("pause") and can_pause and not input_remap_open:
 		toggle_pause()
 
 func toggle_pause() -> void:

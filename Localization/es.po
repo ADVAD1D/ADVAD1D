@@ -619,3 +619,49 @@ msgstr "DIAMANTES INSUFICIENTES"
 
 msgid "MAX 1 LEVEL PER POWERUP"
 msgstr "MÁX. 1 NIVEL POR POWERUP"
+
+# --- Key Remapping (InputMap) ---
+msgid "KEYS"
+msgstr "TECLAS"
+
+msgid "KEYBINDS"
+msgstr "CONTROLES / TECLAS"
+
+msgid "MOVE UP"
+msgstr "MOVER ARRIBA"
+
+msgid "MOVE DOWN"
+msgstr "MOVER ABAJO"
+
+msgid "MOVE LEFT"
+msgstr "MOVER IZQUIERDA"
+
+msgid "MOVE RIGHT"
+msgstr "MOVER DERECHA"
+
+msgid "SHOOT"
+msgstr "DISPARAR"
+
+msgid "DASH"
+msgstr "DASH"
+
+msgid "SKIP"
+msgstr "SALTAR"
+
+msgid "REMAP: %s"
+msgstr "REMAPEAR: %s"
+
+msgid "PRESS ANY KEY..."
+msgstr "PULSA UNA TECLA..."
+
+msgid "ESC TO CANCEL"
+msgstr "ESC PARA CANCELAR"
+
+msgid "RESET"
+msgstr "RESTAURAR"
+
+msgid "CLOSE"
+msgstr "CERRAR"
+
+msgid "UNBOUND"
+msgstr "SIN ASIGNAR"

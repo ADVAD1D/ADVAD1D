@@ -404,9 +404,9 @@ texture_hover = ExtResource("39_marcadeh")
 visible = false
 layout_mode = 0
 offset_left = 79.0
-offset_top = 90.0
+offset_top = 78.0
 offset_right = 178.0
-offset_bottom = 257.0
+offset_bottom = 265.0
 
 [node name="ButtonSound" type="AudioStreamPlayer" parent="." unique_id=155312952]
 stream = ExtResource("10_16hvj")

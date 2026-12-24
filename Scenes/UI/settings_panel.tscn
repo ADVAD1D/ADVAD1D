@@ -46,10 +46,28 @@ font_color = Color(0, 0.21920863, 0.21920872, 1)
 outline_size = 2
 outline_color = Color(0, 1, 0.75686276, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keys_normal"]
+bg_color = Color(0, 0.08, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.85, 0.85, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keys_hover"]
+bg_color = Color(0, 0.32, 0.36, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 1, 1, 1)
+anti_aliasing = false
+
 [node name="SettingsPanel" type="NinePatchRect"]
-custom_minimum_size = Vector2(99, 167)
+custom_minimum_size = Vector2(99, 187)
 offset_right = 99.0
-offset_bottom = 167.0
+offset_bottom = 187.0
 texture = ExtResource("35_mpanel")
 patch_margin_left = 2
 patch_margin_top = 2
@@ -203,12 +221,30 @@ texture_normal = ExtResource("61_reset")
 texture_pressed = ExtResource("62_reseth")
 texture_hover = ExtResource("62_reseth")
 
+[node name="KeyRemapButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 130.0
+offset_right = 94.0
+offset_bottom = 146.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.85, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.85, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_vr1f0")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_keys_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_keys_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_keys_hover")
+text = "KEYS"
+
 [node name="MusicVolume" type="Control" parent="."]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 131.0
+offset_top = 150.0
 offset_right = 94.0
-offset_bottom = 147.0
+offset_bottom = 166.0
 script = ExtResource("48_volrow")
 click_sound = ExtResource("10_16hvj")
 
@@ -256,9 +292,9 @@ texture_hover = ExtResource("56_inch")
 [node name="SfxVolume" type="Control" parent="."]
 layout_mode = 0
 offset_left = 5.0
-offset_top = 148.0
+offset_top = 167.0
 offset_right = 94.0
-offset_bottom = 164.0
+offset_bottom = 183.0
 script = ExtResource("48_volrow")
 channel = 1
 click_sound = ExtResource("10_16hvj")

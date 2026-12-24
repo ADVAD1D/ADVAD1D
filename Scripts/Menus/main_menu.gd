@@ -64,6 +64,7 @@ var is_scrolling: bool = true
 var feedback_tween: Tween
 var feedback_label_lifetime: float = 2.0
 var _reset_save_popup: ResetSaveConfirmPopup = null
+var _key_remap_popup: KeyRemapPopup = null
 
 var original_positions = {}
 
@@ -163,6 +164,7 @@ func _setup_buttons() -> void:
 			SceneTransition.change_scene_to_file(credits_roll_path)
 		)
 		settings_panel.reset_save_requested.connect(_open_reset_save_confirm)
+		settings_panel.key_remap_requested.connect(_open_key_remap_popup)
 
 	if has_node("AchievementsButton"):
 		var achievements_btn = get_node("AchievementsButton")
@@ -467,7 +469,7 @@ func _process(delta: float) -> void:
 		animated_background.position.y -= scroll_speed * delta
 
 func _input(event: InputEvent) -> void:
-	if is_instance_valid(_reset_save_popup):
+	if is_instance_valid(_reset_save_popup) or is_instance_valid(_key_remap_popup):
 		return
 	# A click/touch outside an open popup (mode picker, settings) only closes it
 	if _is_press(event):
@@ -557,6 +559,23 @@ func _on_reset_save_confirm_finished(did_confirm: bool) -> void:
 		arena_picker = null
 		arena_buttons.clear()
 	_show_reset_feedback()
+
+
+func _open_key_remap_popup() -> void:
+	if is_instance_valid(_key_remap_popup):
+		return
+	_hide_settings_panel()
+	var popup := KeyRemapPopup.new()
+	_key_remap_popup = popup
+	var ui_layer: Node = get_node_or_null("UILayer")
+	var crt_rect: Node = ui_layer.get_node_or_null("ColorRect") if ui_layer else null
+	if ui_layer != null:
+		ui_layer.add_child(popup)
+		if crt_rect != null:
+			ui_layer.move_child(popup, crt_rect.get_index())
+	else:
+		add_child(popup)
+	popup.closed.connect(func(): _key_remap_popup = null)
 
 
 func _show_reset_feedback() -> void:
