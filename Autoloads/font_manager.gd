@@ -3,6 +3,15 @@ extends Node
 ## LabelSettings so scripts don't recreate them from scratch.
 
 const PIXEL_FONT: FontFile = preload("res://Assets/Fonts/Kenney Pixel.ttf")
+const JP_PIXEL_FONT: FontFile = preload("res://Assets/Fonts/DotGothic16-Regular.ttf")
+
+
+func _ready() -> void:
+	# Attach DotGothic16 (metrics matched to Kenney Pixel's 0.75 line height) as a fallback
+	# on the shared Kenney Pixel FontFile so every Label, Button, Theme and LabelSettings
+	# renders crisp Japanese glyphs across PC, Mobile and Web without inflating line height.
+	var base_pixel_font: FontFile = PIXEL_FONT
+	base_pixel_font.fallbacks = [JP_PIXEL_FONT]
 
 #global font, can use in future cases
 

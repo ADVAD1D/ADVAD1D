@@ -265,6 +265,9 @@ msgid "CONGRATULATIONS!"
 msgstr "¡FELICIDADES!"
 
 # Arcade HUD
+msgid "TOTAL"
+msgstr "TOTAL"
+
 msgid "RUN OVER"
 msgstr "FIN DE PARTIDA"
 

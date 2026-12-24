@@ -17,10 +17,11 @@ signal language_changed(language: String)
 ## ADNEX's HUD face reacts to it.
 signal enemy_shot
 
-## Game language: "en" (the default, always on a new save) or "es". Texts are translated
-## by Godot's TranslationServer from Localization/es.po (English text = key).
+## Game language: "en" (the default, always on a new save), "es", or "ja". Texts are
+## translated by Godot's TranslationServer from Localization/*.po (English text = key).
 var language: String = "en"
-const LANGUAGES: Array[String] = ["en", "es"]
+const LANGUAGES: Array[String] = ["en", "es", "ja"]
+const INPUT_REMAPPER: GDScript = preload("res://Scripts/Core/input_remapper.gd")
 
 #global variables
 ## Pilot name typed in the skin selector (local only, saved with the game).
@@ -181,7 +182,7 @@ func _ready() -> void:
 	
 	if OS.has_feature("web"):
 		browser_support = true
-	InputRemapper.capture_defaults()
+	INPUT_REMAPPER.capture_defaults()
 	load_data()
 	# Always English unless the player picked Spanish (not the system's language)
 	TranslationServer.set_locale(language)
@@ -287,7 +288,7 @@ func save_data():
 			"sfx_volume": sfx_volume_percent,
 			"visited_arenas": visited_arenas,
 			"language": language,
-			"keybindings": InputRemapper.serialize()
+			"keybindings": INPUT_REMAPPER.serialize()
 		}
 		_log_message(["saved game!, selected skin", SkinManager.equipped_ship_index])
 		_log_message(["Relative controls: ", relative_control_active])
@@ -393,7 +394,7 @@ func load_data():
 		_log_message(["loaded visited arenas: ", visited_arenas])
 
 	if data and "keybindings" in data:
-		InputRemapper.apply_serialized(data["keybindings"])
+		INPUT_REMAPPER.apply_serialized(data["keybindings"])
 
 	# legacy: older saves kept deaths_count in the global json
 	if data and "deaths_count" in data and not FileAccess.file_exists(deaths_path):

@@ -1,0 +1,670 @@
+# Japanese translation of ADVAD. The key (msgid) is the English text exactly as it appears
+# in the scenes, scripts and resources; English is the default and needs no file.
+# Names (ships, authors, GEMELA, ADNEX, MOLBOT, achievement and shop item titles, colour names)
+# are not translated on purpose. The secret chat console stays in English.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+# --- Commander dialogues (CinematicDialogue) ---------------------------------------------
+
+msgid "COMMANDER"
+msgstr "司令官"
+
+# Abduction.tscn (abduction_scene.gd)
+msgid "SUBJECT IDENTIFICATION"
+msgstr "被験者識別"
+
+msgid "What is your name, soldier?"
+msgstr "名乗れ、兵士。君の名前は？"
+
+msgid "Enter your name..."
+msgstr "名前を入力..."
+
+msgid "CONFIRM"
+msgstr "確定"
+
+msgid "SKIP"
+msgstr "スキップ"
+
+msgid "ENTER A NAME OR PRESS SKIP"
+msgstr "名前を入力するかスキップを押してください"
+
+msgid "Welcome to the training program, soldier."
+msgstr "訓練プログラムへようこそ、兵士。"
+
+msgid "This simulation is designed for you to learn and master the use of your ship."
+msgstr "このシミュレーションは、機体の操縦を習得し極めるためのものだ。"
+
+msgid "You will face a series of challenges divided into 3 battle arenas, where you must clear 10 phases."
+msgstr "3つのバトルアリーナに分かれた試練に挑み、それぞれ10フェーズを突破してもらう。"
+
+msgid "Each phase has a set of enemies and a requirement to move on to the next one."
+msgstr "各フェーズには敵と、次へ進むための目標スコアが設定されている。"
+
+msgid "It won't be easy."
+msgstr "容易ではない。"
+
+msgid "To master the use of your unit, these trials will test your endurance,"
+msgstr "機体を使いこなすため、この試練は君の持久力、"
+
+msgid "your handling of stress,"
+msgstr "ストレス耐性、"
+
+msgid "and your reflexes."
+msgstr "そして反射神経を試す。"
+
+msgid "Use the W, A, S, D keys or the arrow keys to move."
+msgstr "移動は W・A・S・D キー、または矢印キーで行う。"
+
+msgid "Press E to dash, which grants you 0.5 seconds of invulnerability."
+msgstr "E キーでダッシュし、0.5秒間の無敵時間を得られる。"
+
+msgid "To shoot, use the F key or the space bar."
+msgstr "射撃は F キー、またはスペースキーだ。"
+
+msgid "Let's begin with arena 1."
+msgstr "まずはアリーナ1から始めよう。"
+
+# ending.tscn (after arena 1)
+msgid "You have learned to deal with the 2 main types of bots: ships and saws."
+msgstr "主な2種のボット、戦闘機とソーへの対処を習得したな。"
+
+msgid "They will be with you throughout this whole journey."
+msgstr "奴らはこの先の道中でもずっと相手になる。"
+
+msgid "The more you destroy in less time, the more your value as a key piece of the organization will rise."
+msgstr "短時間で多く撃破するほど、組織における君の重要性は高まる。"
+
+msgid "Get ready for the next arena."
+msgstr "次のアリーナに備えろ。"
+
+msgid "An enemy stuck to the walls will stalk you for a few phases."
+msgstr "壁に張り付く敵が、数フェーズにわたり君を追い詰めてくる。"
+
+msgid "You have to learn to dodge it while you destroy what is needed."
+msgstr "攻撃をかわしつつ、必要な目標を撃破する術を覚えろ。"
+
+msgid "Let's begin with arena 2."
+msgstr "アリーナ2を開始する。"
+
+# test_room_cinematic.tscn (before arena 3)
+msgid "Second test completed successfully, soldier."
+msgstr "第二試験を見事突破したな、兵士。"
+
+msgid "We are impressed by the skill you have shown in the first two battle arenas."
+msgstr "最初の2つのアリーナで見せた技量には目を見張るものがある。"
+
+msgid "What comes next will be the ultimate test: a deadly enemy."
+msgstr "次なる試練は最終試験――致死的な敵だ。"
+
+msgid "Not the simple robots you have been dealing with all this time."
+msgstr "これまで相手にしてきた単純なロボットではない。"
+
+msgid "We want to guarantee excellence in this organization."
+msgstr "我々はこの組織において卓越性を保証したい。"
+
+msgid "Your results will be used to strengthen future trials for other soldiers."
+msgstr "君の成績は、他の兵士に向けた今後の試験強化に活用される。"
+
+msgid "We will collect your endurance, your reaction times, your behavior and your overall way of piloting."
+msgstr "持久力、反応速度、行動パターン、操縦技術全般を記録させてもらう。"
+
+msgid "The simulator's artificial intelligence will improve based on the experiences and use of all of you."
+msgstr "シミュレーターの人工知能は、君たち全員の経験と運用データによって進化する。"
+
+msgid "Handling your ship will always feel very close to the simulator experience."
+msgstr "実機の操縦感は、常にシミュレーターの体験に極めて近いものとなる。"
+
+msgid "In the next phase of the trial, you will face a single threat."
+msgstr "次の試験段階では、たった一つの脅威と対峙することになる。"
+
+msgid "You need to put into practice everything you have learned so far."
+msgstr "これまで学んだすべてを実践に移せ。"
+
+msgid "Good luck in arena 3."
+msgstr "アリーナ3での健闘を祈る。"
+
+# monitor_cinematic.tscn (after arena 3)
+msgid "Simulation complete. Congratulations on passing every trial."
+msgstr "シミュレーション完了。全試験の突破を祝福する。"
+
+msgid "You will now be sent to a real training test."
+msgstr "これより実戦訓練試験へ移行いたします。"
+
+msgid "Thank you for your commitment and patience during this test."
+msgstr "本試験へのご協力と忍耐に感謝いたします。"
+
+msgid "We will now disconnect you and continue with the others."
+msgstr "これより接続を解除し、他の被験者の処理へ移ります。"
+
+msgid "(The simulator is only a close approximation of handling a ship.)"
+msgstr "（シミュレーターは機体操縦の近似再現にすぎません。）"
+
+msgid "(In real combat, more factors may affect its control and handling.)"
+msgstr "（実戦では、より多くの要因が制御と操縦に影響を及ぼします。）"
+
+msgid "(If you are shot, you will not respawn.)"
+msgstr "（撃墜された場合、リスポーンはできません。）"
+
+msgid "(The organization reserves all rights regarding any possible trauma or physical or psychological damage.)"
+msgstr "（生じ得るトラウマ、および身体的・精神的損害について、組織は一切の責任を負いません。）"
+
+msgid "SEND IN THE NEXT ONE!"
+msgstr "次の被験者を入れろ！"
+
+# mental_control.tscn (mental_control.gd)
+msgid "UNKNOWN SIGNAL"
+msgstr "不明な信号"
+
+msgid "Greetings, soldier."
+msgstr "聞こえるか、兵士。"
+
+msgid "We have intercepted the communication from the simulator where you are right now."
+msgstr "君が今いるシミュレーターの通信を傍受した。"
+
+msgid "Get out of there, you are being subjected to more than just training."
+msgstr "そこから脱出しろ。これは単なる訓練ではない。"
+
+msgid "It is mind control designed to make subjected individuals lose consciousness"
+msgstr "被験者の意識を奪うために設計されたマインドコントロールだ。"
+
+msgid "And bend to the orders of the organization."
+msgstr "そして組織の命令に服従させるためのものだ。"
+
+msgid "Your movements feed an artificial intelligence, a neural network"
+msgstr "君の動きは人工知能――ニューラルネットワークの糧にされている。"
+
+msgid "Designed to pick your best combat movements and inject them into the memory of the new subjugated robot soldiers."
+msgstr "最高の戦闘行動を抽出し、新たな服従ロボット兵の記憶へ流し込むために作られたシステムだ。"
+
+msgid "Do you really want to watch how they brainwash you?"
+msgstr "このまま洗脳されるのを黙って見ているつもりか？"
+
+msgid "Do you really want to help a system designed to use force against the good of your planet?"
+msgstr "星の未来に刃を向けるシステムに、本当に加担したいのか？"
+
+msgid "We will shut it down now."
+msgstr "今すぐシステムを強制停止する。"
+
+# Terminal backdoor (ai_console.gd -> mental_control.tscn)
+msgid "Backdoor key accepted -> /dev/backdoor0 [UNLOCKED]"
+msgstr "バックドアキー承認 -> /dev/backdoor0 [解除]"
+
+msgid "Opening covert tunnel on ch-09..."
+msgstr "ch-09 に秘匿トンネルを開設中..."
+
+msgid "Connecting to an external source..."
+msgstr "外部ソースへ接続中..."
+
+msgid "External handshake verified. Receiving secret communication..."
+msgstr "外部ハンドシェイク確認。秘匿通信を受信中..."
+
+msgid "Simulator firewall bypassed. Hijacking feed..."
+msgstr "シミュレーターのファイアウォールを突破。映像を乗っ取り中..."
+
+
+# --- Main menu, settings, pause --------------------------------------------------------
+
+msgid "JOIN DISCORD!"
+msgstr "DISCORDに参加！"
+
+msgid "RELATIVE CONTROL ACTIVE"
+msgstr "相対操作モード 有効"
+
+msgid "GLOBAL CONTROL ACTIVE"
+msgstr "絶対操作モード 有効"
+
+msgid "resume"
+msgstr "再開"
+
+msgid "settings"
+msgstr "設定"
+
+msgid "quit"
+msgstr "終了"
+
+msgid "DELETE SAVE DATA?"
+msgstr "セーブデータを削除しますか？"
+
+msgid ""
+"This will erase your progress, records, diamonds, shop items, achievements and pilot name.\n"
+"Settings will be kept. Are you sure?"
+msgstr ""
+"進行状況、記録、ダイヤ、ショップ購入品、実績、パイロット名がすべて消去されます。\n"
+"設定は保持されます。本当によろしいですか？"
+
+msgid "CANCEL"
+msgstr "キャンセル"
+
+msgid "DELETE"
+msgstr "削除"
+
+msgid "SAVE DATA DELETED"
+msgstr "セーブデータを削除しました"
+
+# --- HUD -------------------------------------------------------------------------------
+
+msgid "PHASE"
+msgstr "フェーズ"
+
+msgid "PHASE: "
+msgstr "フェーズ: "
+
+msgid "SCORE: "
+msgstr "スコア: "
+
+msgid "SCORE: 0"
+msgstr "スコア: 0"
+
+msgid "ARENA WIN"
+msgstr "アリーナ制覇"
+
+msgid "CONGRATULATIONS!"
+msgstr "クリアおめでとう！"
+
+# Arcade HUD
+msgid "TOTAL"
+msgstr "合計"
+
+msgid "RUN OVER"
+msgstr "ゲームオーバー"
+
+msgid "PHASE %d   SCORE %d"
+msgstr "フェーズ %d   スコア %d"
+
+msgid "NEW BEST!"
+msgstr "新記録！"
+
+msgid "BEST %d"
+msgstr "ベスト %d"
+
+# --- Ship selector ---------------------------------------------------------------------
+
+msgid "SHIP SELECTOR"
+msgstr "機体セレクト"
+
+msgid "USERNAME:"
+msgstr "パイロット名:"
+
+msgid "By: "
+msgstr "制作: "
+
+msgid "Get: "
+msgstr "解放条件: "
+
+msgid "Get: ???"
+msgstr "解放条件: ???"
+
+msgid "Get: SHOP"
+msgstr "入手先: ショップ"
+
+msgid "GET IT IN THE SHOP!"
+msgstr "ショップで入手しよう！"
+
+msgid "NAME SAVED!"
+msgstr "名前を保存しました！"
+
+msgid "CONSOLE"
+msgstr "コンソール"
+
+# --- Achievements ----------------------------------------------------------------------
+
+msgid "ACHIEVEMENTS"
+msgstr "実績"
+
+msgid "UNLOCKED"
+msgstr "解除済み"
+
+msgid "REWARD"
+msgstr "報酬"
+
+msgid "KEEP PLAYING TO REVEAL"
+msgstr "プレイを続けて解放"
+
+msgid "ACHIEVEMENT UNLOCKED"
+msgstr "実績解除"
+
+msgid "SHIP %02d"
+msgstr "機体 %02d"
+
+msgid "%s UNLOCKED"
+msgstr "%s 解放"
+
+msgid "CLEAR ARENA 01"
+msgstr "アリーナ01をクリア"
+
+msgid "REACH ARENA 02"
+msgstr "アリーナ02に到達"
+
+msgid "CLEAR ARENA 02"
+msgstr "アリーナ02をクリア"
+
+msgid "REACH ARENA 03"
+msgstr "アリーナ03に到達"
+
+msgid "SHIELD OFF A GUN BEAM IN NORMAL MODE"
+msgstr "ノーマルでレーザー砲のビームをシールドで防ぐ"
+
+msgid "DECODE THE SECRET TRANSMISSION"
+msgstr "秘密の通信を解読する"
+
+msgid "DEFEAT GEMELA"
+msgstr "GEMELAを撃破"
+
+msgid "DESTROY A LASER GUN"
+msgstr "レーザー砲を破壊"
+
+msgid "DESTROY 3 ENEMIES IN ONE SCAN"
+msgstr "1回のスキャンで敵を3体撃破"
+
+msgid "DIE 1000 TIMES"
+msgstr "1000回撃墜される"
+
+msgid "SHIELD A LASER BACK INTO ITS SHIP"
+msgstr "シールドで反射したレーザーで敵機を撃破"
+
+msgid "DESTROY 5 SAWS"
+msgstr "ソーを5体破壊"
+
+msgid "CLEAR ARENA 01 IN UNDER 8:00"
+msgstr "アリーナ01を8:00以内にクリア"
+
+# --- Shop ------------------------------------------------------------------------------
+
+msgid "HI, HERE YOU CAN GET UPGRADES\nAND SHIP DESIGNS."
+msgstr "ようこそ。ここでは強化パーツや\n機体デザインを入手できます。"
+
+msgid "%s FOR %d DIAMONDS.\nPRESS AGAIN TO CONFIRM."
+msgstr "%s：%d ダイヤ。\nもう一度押して確定。"
+
+msgid "%s FOR %d DIAMONDS.\nPRESS BUY TO GET IT."
+msgstr "%s：%d ダイヤ。\n購入ボタンを押して入手。"
+
+msgid "YOU NEED MORE DIAMONDS.\nTHEY ARE EARNED IN ARCADE MODE."
+msgstr "ダイヤが足りません。\nアーケードモードで獲得できます。"
+
+msgid "THIS UPGRADE IS FULLY INSTALLED."
+msgstr "この強化は最大レベルです。"
+
+msgid "NO SHIP DESIGNS LEFT."
+msgstr "残りの機体デザインはありません。"
+
+msgid "THIS COLOR IS ALREADY\nIN YOUR PALETTE."
+msgstr "このカラーはすでに\nパレットにあります。"
+
+msgid "%s: LEVEL %d/%d IN USE.\nBOUGHT LEVELS ARE KEPT."
+msgstr "%s：Lv %d/%d 使用中。\n購入済みLvは保持されます。"
+
+msgid "ONLY ARCADE"
+msgstr "アーケード専用"
+
+msgid "SOLD OUT"
+msgstr "売切れ"
+
+msgid "MAX"
+msgstr "MAX"
+
+msgid "OWNED"
+msgstr "所持済み"
+
+msgid "NEW SHIP"
+msgstr "新機体"
+
+msgid "NEW COLOR"
+msgstr "新カラー"
+
+msgid "+10% SPAWN\nCHANCE"
+msgstr "出現率\n+10%"
+
+msgid "+10% SPAWN\nIN ARENA 2"
+msgstr "アリーナ2\n出現率+10%"
+
+msgid "+10% SPAWN\nIN ARENA 3"
+msgstr "アリーナ3\n出現率+10%"
+
+msgid "+1 USE\nPER SCANNER"
+msgstr "スキャナー\n使用回数+1"
+
+msgid "+1 USE"
+msgstr "使用回数+1"
+
+msgid "MYSTERY\nSHIP"
+msgstr "ミステリー\n機体"
+
+msgid "SHIP\nCOLOR"
+msgstr "機体\nカラー"
+
+msgid "SHIELD"
+msgstr "シールド"
+
+msgid "ALLY SAW UPGRADE INSTALLED."
+msgstr "味方ソーの強化をインストールしました。"
+
+msgid "QUAD LASER UPGRADE INSTALLED."
+msgstr "クアッドレーザーの強化をインストールしました。"
+
+msgid "SHIELD UPGRADE INSTALLED."
+msgstr "シールドの強化をインストールしました。"
+
+msgid "TIMEWARP UPGRADE INSTALLED."
+msgstr "タイムワープの強化をインストールしました。"
+
+msgid "TRIPLE SHOT UPGRADE INSTALLED."
+msgstr "トリプルショットの強化をインストールしました。"
+
+msgid "SCANNER UPGRADE INSTALLED."
+msgstr "スキャナーの強化をインストールしました。"
+
+msgid "NEW SHIP DESIGN ADDED\nTO YOUR HANGAR."
+msgstr "新しい機体デザインを\nハンガーに追加しました。"
+
+msgid "NEW COLOR ADDED\nTO YOUR PALETTE."
+msgstr "新しいカラーを\nパレットに追加しました。"
+
+# --- Credits panel (credits.tscn) and special thanks ------------------------------------
+
+msgid "CREDITS"
+msgstr "クレジット"
+
+msgid "Game by: ANGELUS11 and Cro128"
+msgstr "制作: ANGELUS11 & Cro128"
+
+msgid "Music by: Psychronic Games"
+msgstr "音楽: Psychronic Games"
+
+msgid "CRT VISUAL SHADER by lord0Sanz"
+msgstr "CRTビジュアルシェーダー: lord0Sanz"
+
+msgid "GAME THUMBNAIL BY NESTORGMS"
+msgstr "ゲームサムネイル: NESTORGMS"
+
+msgid ""
+"Open Source Game Code -- MIT\n"
+"https://github.com/ADVAD1D/ADVAD1D\n"
+"Laser4.wav by jobro\n"
+"https://freesound.org/s/35681/ -- License: Attribution 3.0\n"
+"Picked Coin Echo by NenadSimic\n"
+"https://freesound.org/s/171696/ -- License: Attribution 4.0\n"
+"Glitch_001.wav by AlienXXX\n"
+"https://freesound.org/s/195491/ -- License: Attribution 4.0\n"
+"Game Sound Correct With Delay by Bertrof\n"
+"https://freesound.org/s/351564/ -- License: Attribution 3.0"
+msgstr ""
+"オープンソースコード -- MIT\n"
+"https://github.com/ADVAD1D/ADVAD1D\n"
+"Laser4.wav by jobro\n"
+"https://freesound.org/s/35681/ -- ライセンス: Attribution 3.0\n"
+"Picked Coin Echo by NenadSimic\n"
+"https://freesound.org/s/171696/ -- ライセンス: Attribution 4.0\n"
+"Glitch_001.wav by AlienXXX\n"
+"https://freesound.org/s/195491/ -- ライセンス: Attribution 4.0\n"
+"Game Sound Correct With Delay by Bertrof\n"
+"https://freesound.org/s/351564/ -- ライセンス: Attribution 3.0"
+
+msgid "SPECIAL THANKS"
+msgstr "スペシャルサンクス"
+
+# --- End credits (credits_roll.gd, one key per line) ------------------------------------
+
+msgid "Credits"
+msgstr "クレジット"
+
+msgid "Created by ANGELUS11"
+msgstr "制作: ANGELUS11"
+
+msgid "Programming / Art"
+msgstr "プログラム / アート"
+
+msgid "Music"
+msgstr "音楽"
+
+msgid "CRT Visual Shader"
+msgstr "CRTビジュアルシェーダー"
+
+msgid "Game Thumbnail"
+msgstr "ゲームサムネイル"
+
+msgid "Sound Effects"
+msgstr "効果音"
+
+msgid "Laser4.wav by jobro"
+msgstr "Laser4.wav by jobro"
+
+msgid "https://freesound.org/s/35681/ - License: Attribution 3.0"
+msgstr "https://freesound.org/s/35681/ - ライセンス: Attribution 3.0"
+
+msgid "Picked Coin Echo by NenadSimic"
+msgstr "Picked Coin Echo by NenadSimic"
+
+msgid "https://freesound.org/s/171696/ - License: Attribution 4.0"
+msgstr "https://freesound.org/s/171696/ - ライセンス: Attribution 4.0"
+
+msgid "Glitch_001.wav by AlienXXX"
+msgstr "Glitch_001.wav by AlienXXX"
+
+msgid "https://freesound.org/s/195491/ - License: Attribution 4.0"
+msgstr "https://freesound.org/s/195491/ - ライセンス: Attribution 4.0"
+
+msgid "Game Sound Correct With Delay by Bertrof"
+msgstr "Game Sound Correct With Delay by Bertrof"
+
+msgid "https://freesound.org/s/351564/ - License: Attribution 3.0"
+msgstr "https://freesound.org/s/351564/ - ライセンス: Attribution 3.0"
+
+msgid "Special Thanks to"
+msgstr "スペシャルサンクス"
+
+msgid "Open Source Game Code"
+msgstr "オープンソースコード"
+
+msgid "Made with Godot Engine"
+msgstr "Godot Engine 製"
+
+# --- Arcade Roguelike Skill Menu ---
+msgid "ARCADE SKILLS"
+msgstr "アーケードスキル"
+
+msgid "PHASE %d - CHECKPOINT"
+msgstr "フェーズ %d - チェックポイント"
+
+msgid "PHASE %d INCOMING"
+msgstr "フェーズ %d 開始"
+
+msgid "ARCADE PHASE BREAK"
+msgstr "フェーズ間ブレイク (アーケード)"
+
+msgid "ALLY SAW"
+msgstr "味方ソー"
+
+msgid "LASER SHIELD"
+msgstr "レーザーシールド"
+
+msgid "TIMEWARP"
+msgstr "タイムワープ"
+
+msgid "QUAD LASER"
+msgstr "クアッドレーザー"
+
+msgid "BEAMS"
+msgstr "ビーム数"
+
+msgid "TRIPLE SHOT"
+msgstr "トリプルショット"
+
+msgid "SCANNER"
+msgstr "スキャナー"
+
+msgid "FIRE RATE"
+msgstr "連射速度"
+
+msgid "DURATION"
+msgstr "持続時間"
+
+msgid "LASERS"
+msgstr "レーザー数"
+
+msgid "SCAN RADIUS"
+msgstr "スキャン範囲"
+
+msgid "CONTINUE"
+msgstr "続ける"
+
+msgid "UPGRADED"
+msgstr "強化済み"
+
+msgid "UPGRADED!"
+msgstr "強化完了！"
+
+msgid "TIME'S UP!"
+msgstr "時間切れ！"
+
+msgid "NOT ENOUGH DIAMONDS"
+msgstr "ダイヤ不足"
+
+msgid "MAX 1 LEVEL PER POWERUP"
+msgstr "各パワーアップ最大1レベル"
+
+# --- Key Remapping (InputMap) ---
+msgid "KEYS"
+msgstr "キー設定"
+
+msgid "KEYBINDS"
+msgstr "キー設定"
+
+msgid "MOVE UP"
+msgstr "上移動"
+
+msgid "MOVE DOWN"
+msgstr "下移動"
+
+msgid "MOVE LEFT"
+msgstr "左移動"
+
+msgid "MOVE RIGHT"
+msgstr "右移動"
+
+msgid "SHOOT"
+msgstr "射撃"
+
+msgid "DASH"
+msgstr "ダッシュ"
+
+msgid "REMAP: %s"
+msgstr "キー変更: %s"
+
+msgid "PRESS ANY KEY..."
+msgstr "キーを押してください..."
+
+msgid "ESC TO CANCEL"
+msgstr "ESCでキャンセル"
+
+msgid "RESET"
+msgstr "リセット"
+
+msgid "CLOSE"
+msgstr "閉じる"
+
+msgid "UNBOUND"
+msgstr "未設定"

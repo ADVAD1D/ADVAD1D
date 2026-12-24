@@ -43,6 +43,16 @@
 [ext_resource type="Texture2D" uid="uid://b05livo8ofvp" path="res://Assets/Sprites/MainMenu/quit_button_es.svg" id="es_quit"]
 [ext_resource type="Texture2D" uid="uid://dlu84ex2ar1ej" path="res://Assets/Sprites/MainMenu/quit_button_hover_es.svg" id="es_quit_h"]
 [ext_resource type="Script" uid="uid://cl6eqavwu642j" path="res://Scripts/UI/spanish_textures.gd" id="es_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/play_button_ja.svg" id="ja_play"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/play_button_hover_ja.svg" id="ja_play_h"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/credits_button_ja.svg" id="ja_credits"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/credits_button_hover_ja.svg" id="ja_credits_h"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/quit_button_ja.svg" id="ja_quit"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/quit_button_hover_ja.svg" id="ja_quit_h"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_normal_ja.png" id="ja_mnormal"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_normal_hover_ja.png" id="ja_mnormalh"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_arcade_ja.png" id="ja_marcade"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_arcade_hover_ja.png" id="ja_marcadeh"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_48xlc"]
 atlas = ExtResource("1_28flt")
@@ -341,6 +351,10 @@ normal = ExtResource("es_play")
 hover = ExtResource("es_play_h")
 pressed = ExtResource("es_play_h")
 focused = ExtResource("es_play_h")
+ja_normal = ExtResource("ja_play")
+ja_hover = ExtResource("ja_play_h")
+ja_pressed = ExtResource("ja_play_h")
+ja_focused = ExtResource("ja_play_h")
 
 [node name="CreditsButton" type="TextureButton" parent="VBoxContainer" unique_id=2114862343]
 layout_mode = 2
@@ -355,6 +369,10 @@ normal = ExtResource("es_credits")
 hover = ExtResource("es_credits_h")
 pressed = ExtResource("es_credits_h")
 focused = ExtResource("es_credits_h")
+ja_normal = ExtResource("ja_credits")
+ja_hover = ExtResource("ja_credits_h")
+ja_pressed = ExtResource("ja_credits_h")
+ja_focused = ExtResource("ja_credits_h")
 
 [node name="QuitButton" type="TextureButton" parent="VBoxContainer" unique_id=111436286]
 layout_mode = 2
@@ -369,6 +387,10 @@ normal = ExtResource("es_quit")
 hover = ExtResource("es_quit_h")
 pressed = ExtResource("es_quit_h")
 focused = ExtResource("es_quit_h")
+ja_normal = ExtResource("ja_quit")
+ja_hover = ExtResource("ja_quit_h")
+ja_pressed = ExtResource("ja_quit_h")
+ja_focused = ExtResource("ja_quit_h")
 
 [node name="PlayModePanel" type="TextureRect" parent="." unique_id=1625409006]
 visible = false
@@ -390,6 +412,12 @@ texture_normal = ExtResource("36_mnormal")
 texture_pressed = ExtResource("37_mnormalh")
 texture_hover = ExtResource("37_mnormalh")
 
+[node name="Spanish" type="Node" parent="PlayModePanel/NormalButton"]
+script = ExtResource("es_script")
+ja_normal = ExtResource("ja_mnormal")
+ja_hover = ExtResource("ja_mnormalh")
+ja_pressed = ExtResource("ja_mnormalh")
+
 [node name="ArcadeButton" type="TextureButton" parent="PlayModePanel" unique_id=49118208]
 layout_mode = 0
 offset_left = 2.0
@@ -399,6 +427,12 @@ offset_bottom = 32.0
 texture_normal = ExtResource("38_marcade")
 texture_pressed = ExtResource("39_marcadeh")
 texture_hover = ExtResource("39_marcadeh")
+
+[node name="Spanish" type="Node" parent="PlayModePanel/ArcadeButton"]
+script = ExtResource("es_script")
+ja_normal = ExtResource("ja_marcade")
+ja_hover = ExtResource("ja_marcadeh")
+ja_pressed = ExtResource("ja_marcadeh")
 
 [node name="SettingsPanel" parent="." unique_id=296213172 instance=ExtResource("60_settings")]
 visible = false

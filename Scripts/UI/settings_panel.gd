@@ -61,6 +61,8 @@ const LANGUAGE_TEXTURES: Dictionary = {
 			preload("res://Assets/Sprites/Settings/language_en_hover.png")],
 	"es": [preload("res://Assets/Sprites/Settings/language_es.png"),
 			preload("res://Assets/Sprites/Settings/language_es_hover.png")],
+	"ja": [preload("res://Assets/Sprites/Settings/language_ja.png"),
+			preload("res://Assets/Sprites/Settings/language_ja_hover.png")],
 }
 
 
@@ -153,7 +155,9 @@ func _ready() -> void:
 	if language_button:
 		language_button.pressed.connect(func():
 			_play_toggle()
-			GameManager.set_language("es" if GameManager.language == "en" else "en")
+			var idx: int = GameManager.LANGUAGES.find(GameManager.language)
+			var next_lang: String = GameManager.LANGUAGES[(idx + 1) % GameManager.LANGUAGES.size()]
+			GameManager.set_language(next_lang)
 			_update_language_button()
 			if key_remap_button:
 				key_remap_button.text = tr("KEYS")

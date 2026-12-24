@@ -152,7 +152,7 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://Localization/es.po")
+locale/translations=PackedStringArray("res://Localization/es.po", "res://Localization/ja.po")
 
 [layer_names]
 
