@@ -74,6 +74,64 @@ static func is_port_in_use(port: int) -> bool:
 	return is_port_in_use_via_scrape(port)
 
 
+## `{port: PortOccupancy}` for several ports from one observation, keeping a
+## failed observation UNKNOWN rather than folding it into free or busy.
+static func ports_occupancy(ports: Array) -> Dictionary:
+	var result := {}
+	var snapshot := {}
+	if OS.get_name() == "Windows":
+		snapshot = windows_listener_snapshot()
+	elif OS.get_name() == "Linux":
+		var linux := LinuxProc.listener_snapshot()
+		if linux.known:
+			snapshot = {"known": true, "listeners": linux.listeners}
+	for raw in ports:
+		var port := int(raw)
+		if result.has(port):
+			continue
+		if OS.get_name() == "Windows":
+			result[port] = windows_port_occupancy(port, snapshot)
+		elif bool(snapshot.get("known", false)):
+			result[port] = PortOccupancy.OCCUPIED if (snapshot["listeners"] as Dictionary).has(port) else PortOccupancy.FREE
+		else:
+			## The Linux snapshot above already failed; do not re-read it per port.
+			result[port] = scrape_occupancy(port, OS.get_name() == "Linux")
+	return result
+
+
+## One port's occupancy off Windows, where only a clean answer is FREE: `lsof`
+## exiting 1 with nothing printed, or `ss` listing no listener. A tool that is
+## missing or fails says nothing, so the port is UNKNOWN unless it cannot be
+## bound (then it is OCCUPIED).
+static func scrape_occupancy(port: int, linux_snapshot_failed := false) -> PortOccupancy:
+	if OS.get_name() == "Linux" and not linux_snapshot_failed:
+		var linux := LinuxProc.listener_snapshot()
+		if linux.known:
+			return PortOccupancy.OCCUPIED if linux.listeners.has(port) else PortOccupancy.FREE
+	var output: Array = []
+	var code := OS.execute("lsof", ["-ti:%d" % port, "-sTCP:LISTEN"], output, true)
+	var text := str(output[0]).strip_edges() if not output.is_empty() else ""
+	var answer := lsof_occupancy(code, text)
+	if answer != PortOccupancy.UNKNOWN:
+		return answer
+	if OS.get_name() == "Linux":
+		output.clear()
+		if OS.execute("ss", ["-H", "-ltnp"], output, true) == 0:
+			var listing := str(output[0]) if not output.is_empty() else ""
+			return PortOccupancy.OCCUPIED if parse_linux_ss_listens(listing, port) else PortOccupancy.FREE
+	return PortOccupancy.UNKNOWN if can_bind_local_port(port) else PortOccupancy.OCCUPIED
+
+
+## `lsof -t` prints PIDs on success and exits 1 with no output when nothing
+## matches; any other result (not installed, an error on stderr) is UNKNOWN.
+static func lsof_occupancy(exit_code: int, text: String) -> PortOccupancy:
+	if exit_code == 0 and not text.is_empty():
+		return PortOccupancy.OCCUPIED
+	if exit_code == 1 and text.is_empty():
+		return PortOccupancy.FREE
+	return PortOccupancy.UNKNOWN
+
+
 ## `trace` mirrors `find_all_pids_on_port`'s hook: one call per OS
 ## invocation with the counter name of the scraper that actually ran, so
 ## a wrapping caller's startup trace sees a genuine PowerShell fallback
@@ -99,7 +157,7 @@ static func is_port_in_use_via_scrape(port: int, trace: Callable = Callable()) -
 	output.clear()
 	return (
 		OS.execute("ss", ["-H", "-ltnp"], output, true) == 0
-		and not parse_linux_ss_pids(str(output[0]) if not output.is_empty() else "", port).is_empty()
+		and parse_linux_ss_listens(str(output[0]) if not output.is_empty() else "", port)
 	)
 
 
@@ -132,6 +190,7 @@ static func windows_snapshot_from_netstat(exit_code: int, output: Array) -> Dict
 	if exit_code != 0 or output.is_empty():
 		return unknown
 	var listeners := {}
+	var unattributed := {}
 	var saw_tcp := false
 	for line in str(output[0]).split("\n"):
 		var fields := split_on_whitespace(line.strip_edges())
@@ -151,8 +210,8 @@ static func windows_snapshot_from_netstat(exit_code: int, output: Array) -> Dict
 		saw_tcp = true
 		## Windows localizes the state column, but listeners keep a wildcard foreign port.
 		if fields[2].ends_with(":0"):
-			_record_windows_listener(listeners, port, pid)
-	return {"known": true, "listeners": listeners} if saw_tcp else unknown
+			_record_windows_listener(listeners, port, pid, unattributed)
+	return {"known": true, "listeners": listeners, "unattributed": unattributed} if saw_tcp else unknown
 
 
 static func windows_snapshot_from_powershell(exit_code: int, output: Array) -> Dictionary:
@@ -163,6 +222,7 @@ static func windows_snapshot_from_powershell(exit_code: int, output: Array) -> D
 	if not (parsed is Dictionary) or not (parsed.get("listeners") is Array):
 		return unknown
 	var listeners := {}
+	var unattributed := {}
 	for row in parsed.listeners:
 		if not (row is Dictionary):
 			return unknown
@@ -172,15 +232,21 @@ static func windows_snapshot_from_powershell(exit_code: int, output: Array) -> D
 			return unknown
 		if not (pid is int or pid is float) or not is_finite(float(pid)) or float(pid) != floor(float(pid)) or pid < 0 or pid > 4294967295:
 			return unknown
-		_record_windows_listener(listeners, int(port), int(pid))
-	return {"known": true, "listeners": listeners}
+		_record_windows_listener(listeners, int(port), int(pid), unattributed)
+	return {"known": true, "listeners": listeners, "unattributed": unattributed}
 
 
-static func _record_windows_listener(listeners: Dictionary, port: int, pid: int) -> void:
+static func _record_windows_listener(
+	listeners: Dictionary, port: int, pid: int, unattributed: Dictionary = {}
+) -> void:
 	if not listeners.has(port):
 		listeners[port] = []
 	## PID 0 still occupies the port, but cannot identify a process we may stop.
-	if pid > 0 and not listeners[port].has(pid):
+	## `unattributed` remembers that such a listener exists, so an ownership
+	## check cannot pass on the port's other listeners alone.
+	if pid <= 0:
+		unattributed[port] = true
+	elif not listeners[port].has(pid):
 		listeners[port].append(pid)
 
 
@@ -231,6 +297,101 @@ static func find_all_pids_on_port(port: int, trace: Callable = Callable(), snaps
 		var empty: Array[int] = []
 		return empty
 	return parse_linux_ss_pids(str(output[0]), port)
+
+
+## Whether the operating system shows the TCP listener on loopback `port` as
+## owned by the current user, with no other user's listener on that port.
+## This is the only identity evidence available for a listener that cannot
+## answer the status proof, so every unreadable or ambiguous answer is "no".
+## A process of the same user can already read the capability record, so a
+## credential sent to such a listener discloses nothing new.
+static func port_listeners_are_own(port: int) -> bool:
+	if port < 1 or port > 65535:
+		return false
+	match OS.get_name():
+		"Windows":
+			## netstat lists every user's listeners with their PIDs.
+			return windows_pids_owned_by_current_user(
+				windows_attributed_listener_pids(windows_listener_snapshot(), port)
+			)
+		"Linux":
+			return LinuxProc.port_listeners_are_own(port)
+	var me: Array = []
+	if OS.execute("id", ["-u"], me, true) != 0 or me.is_empty():
+		return false
+	var output: Array = []
+	if OS.execute(
+		"lsof", ["-nP", "-iTCP:%d" % port, "-sTCP:LISTEN", "-Fpun"], output, true
+	) != 0 or output.is_empty():
+		return false
+	return lsof_listeners_are_own(str(output[0]), port, str(me[0]).strip_edges())
+
+
+## Every PID listening on `port` in a Windows listener snapshot, or none
+## when the snapshot is unknown or any listener on the port has no PID to
+## check: an owner that cannot be named is never the current user.
+static func windows_attributed_listener_pids(snapshot: Dictionary, port: int) -> Array[int]:
+	var pids: Array[int] = []
+	if not bool(snapshot.get("known", false)) or snapshot.get("unattributed", {}).has(port):
+		return pids
+	pids.assign(snapshot.get("listeners", {}).get(port, []))
+	return pids
+
+
+## Pure parser for `lsof -Fpun` listener output (one field per line: `p` PID,
+## `u` user id, `n` address). Without root, lsof shows only the caller's own
+## sockets, so seeing ours on another address proves nothing about loopback:
+## one listener must sit on exactly `127.0.0.1:<port>`, where no second
+## socket can bind, and every listener shown must carry the caller's uid.
+static func lsof_listeners_are_own(raw: String, port: int, uid: String) -> bool:
+	if not uid.is_valid_int() or int(uid) < 0:
+		return false
+	var loopback := "127.0.0.1:%d" % port
+	var owner := ""
+	var on_loopback := false
+	var listeners := 0
+	for line in raw.split("\n", false):
+		var text := line.strip_edges()
+		if text.is_empty():
+			continue
+		var value := text.substr(1)
+		match text[0]:
+			"p":
+				owner = ""
+			"u":
+				owner = value
+			"n":
+				if owner != uid:
+					return false
+				listeners += 1
+				if value == loopback:
+					on_loopback = true
+	return listeners > 0 and on_loopback
+
+
+## Whether every PID is a live process whose owner SID is the current
+## user's. A process that is gone, or whose owner cannot be read (another
+## user's, or an elevated one seen from a normal session), is "no".
+static func windows_pids_owned_by_current_user(pids: Array[int]) -> bool:
+	if pids.is_empty():
+		return false
+	var ids := PackedStringArray()
+	for pid in pids:
+		if pid <= 0:
+			return false
+		ids.append(str(pid))
+	var script := (
+		"$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $owned = $true; "
+		+ "foreach ($id in @(%s)) { try { "
+		+ "$p = Get-CimInstance Win32_Process -Filter ('ProcessId = ' + $id) -ErrorAction Stop; "
+		+ "$sid = (Invoke-CimMethod -InputObject $p -MethodName GetOwnerSid -ErrorAction Stop).Sid; "
+		+ "if (-not $me -or -not $sid -or $sid -ne $me) { $owned = $false } "
+		+ "} catch { $owned = $false } }; if ($owned) { 'owned' } else { 'other' }"
+	) % ",".join(ids)
+	var output: Array = []
+	if execute_windows_powershell(script, output) != 0 or output.is_empty():
+		return false
+	return str(output[0]).strip_edges() == "owned"
 
 
 static func _trace(trace: Callable, counter: String) -> void:
@@ -295,6 +456,19 @@ static func parse_linux_ss_pids(raw: String, port: int) -> Array[int]:
 			if pid > 0 and not result.has(pid):
 				result.append(pid)
 	return result
+
+
+## True when any `ss -H -ltn[p]` row listens on exactly `port`. `ss` omits the
+## process for a socket this user cannot inspect, so a listener is read from
+## its local endpoint, never from a `pid=` field.
+static func parse_linux_ss_listens(raw: String, port: int) -> bool:
+	if port < 1 or port > 65535:
+		return false
+	for line in raw.split("\n", false):
+		var fields := line.split(" ", false)
+		if fields.size() >= 4 and str(fields[3]).ends_with(":%d" % port):
+			return true
+	return false
 
 
 static func parse_pid_lines(raw: String) -> Array[int]:

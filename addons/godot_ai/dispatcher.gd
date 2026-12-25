@@ -20,6 +20,7 @@ var _lazy_handler_cache: Dictionary = {}  # handler_key -> handler instance
 var _lazy_commands: Dictionary = {}  # command_name -> {handler: String, method: StringName}
 var _pending_deferred: Dictionary = {}  # request_id -> {command, started_ms, timeout_ms}
 var _tick_active := false
+var _tick_scheduled := false
 var _log_buffer
 var _surfaced_error_tracker
 ## The McpConnection whose pause_processing handlers flip around unsafe
@@ -91,8 +92,13 @@ func unregister(command_name: String, handler_key: String) -> void:
 	for entry in _lazy_commands.values():
 		if entry.get("handler", "") == handler_key:
 			return
+	## The handler is released here (a custom tool unregistered or replaced),
+	## so it gets the same on_teardown() call as at editor exit.
+	var instance: Variant = _lazy_handler_cache.get(handler_key)
 	_lazy_handler_cache.erase(handler_key)
 	_lazy_handler_specs.erase(handler_key)
+	if is_instance_valid(instance) and instance.has_method("on_teardown"):
+		instance.call("on_teardown")
 
 ## Synchronously realize handler-owned work before any add-on script can be
 ## replaced. A handler that cannot prove quiescence keeps the dispatcher live
@@ -142,6 +148,17 @@ func clear() -> Dictionary:
 ## every editor exit. Hot-update callers must still use clear(), which refuses
 ## to release anything until every materialized handler proves quiescence.
 func release_after_teardown() -> void:
+	## A handler that switched something on outside the editor (the profiler
+	## turns on the game's profilers) gets one call to switch it off and drop
+	## its signal connections before it is released, on editor exit, plugin
+	## disable and hot-update reload alike.
+	# A hook can unregister itself or another addon. Detach the entire
+	# batch before calling out so each materialized handler runs once.
+	var instances := _lazy_handler_cache.values()
+	_lazy_handler_cache.clear()
+	for instance in instances:
+		if is_instance_valid(instance) and instance.has_method("on_teardown"):
+			instance.call("on_teardown")
 	_handlers.clear()
 	## Release lazily-constructed handler instances (and the ctor args that
 	## reference plugin-lifetime objects) at the same teardown point where
@@ -244,6 +261,34 @@ func complete_deferred_response(request_id: String) -> bool:
 ## threaded through params under the "_request_id" key so the handler can
 ## correlate the response.
 const DEFERRED_RESPONSE := {"_deferred": true}
+
+
+## Do not keep McpConnection._process on the stack across native editor
+## operations: a script refresh can invalidate that frame's direct calls.
+## Use process_frame, not call_deferred: native saves open progress dialogs,
+## which Godot forbids during message-queue flushing. Coalesce nested pumps
+## while retaining tick's existing frame budget.
+func schedule_tick(send_response: Callable) -> void:
+	if _tick_scheduled or _tick_active or PluginReload.is_reload_pending():
+		return
+	_tick_scheduled = true
+	pause_target.get_tree().process_frame.connect(
+		_flush_scheduled_tick.bind(send_response), CONNECT_ONE_SHOT
+	)
+
+
+func _flush_scheduled_tick(send_response: Callable) -> void:
+	_tick_scheduled = false
+	## Teardown can free the connection before the next frame.
+	if not send_response.is_valid():
+		return
+	if is_instance_valid(pause_target) and pause_target.pause_processing:
+		return
+	for response in tick():
+		if not send_response.is_valid():
+			return
+		## Named Callables resolve against the current script after dispatch.
+		send_response.call(response)
 
 
 ## Process queued commands within a frame budget (milliseconds).

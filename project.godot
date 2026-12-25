@@ -27,7 +27,7 @@ config/windows_native_icon="res://Assets/Icons/Ship2scaled.ico"
 
 [audio]
 
-buses/default_bus_layout="res://Assets/Audio/default_bus_layout.tres"
+buses/default_bus_layout="uid://cn7ss37mcgp38"
 general/default_playback_type.web=0
 
 [autoload]
@@ -50,8 +50,8 @@ ShaderManager="*res://Autoloads/shader_manager.gd"
 CursorManager="*res://Autoloads/cursor_manager.gd"
 SceneTransition="*res://Autoloads/scene_transition.gd"
 SteamManager="*res://Autoloads/steam_manager.gd"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 DiscordRPCLoader="*res://Autoloads/discord_rpc_loader.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
@@ -68,7 +68,7 @@ version_control/autoload_on_startup=true
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/discord-rpc-gd/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/kanban_tasks/plugin.cfg")
+enabled=PackedStringArray("res://addons/discord-rpc-gd/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
 [global_group]
 
