@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://bevdyhxlwt5hg" path="res://Assets/Sprites/MainMenu/play_button.svg" id="5_opfnp"]
 [ext_resource type="FontFile" uid="uid://brqe7mn55rnpq" path="res://Assets/Fonts/Kenney Pixel.ttf" id="5_vr1f0"]
 [ext_resource type="Texture2D" uid="uid://bkfdja5ate8f0" path="res://Assets/Sprites/MainMenu/play_button_hover.svg" id="6_cp0ys"]
-[ext_resource type="Texture2D" uid="uid://2x8p7yh4hu8" path="res://Assets/Sprites/godotlogo.png" id="6_xcoo4"]
 [ext_resource type="Texture2D" uid="uid://cvt1ilue7b0ys" path="res://Assets/Sprites/discordpixelicon.png" id="7_mkpwh"]
 [ext_resource type="Texture2D" uid="uid://ce683kepvl856" path="res://Assets/Sprites/MainMenu/quit_button.svg" id="7_yhxw7"]
 [ext_resource type="Texture2D" uid="uid://c80ak2c0el2pn" path="res://Assets/Sprites/discordpixeliconhover.png" id="8_4nkqq"]
@@ -43,16 +42,16 @@
 [ext_resource type="Texture2D" uid="uid://b05livo8ofvp" path="res://Assets/Sprites/MainMenu/quit_button_es.svg" id="es_quit"]
 [ext_resource type="Texture2D" uid="uid://dlu84ex2ar1ej" path="res://Assets/Sprites/MainMenu/quit_button_hover_es.svg" id="es_quit_h"]
 [ext_resource type="Script" uid="uid://cl6eqavwu642j" path="res://Scripts/UI/spanish_textures.gd" id="es_script"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/play_button_ja.svg" id="ja_play"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/play_button_hover_ja.svg" id="ja_play_h"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/credits_button_ja.svg" id="ja_credits"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/credits_button_hover_ja.svg" id="ja_credits_h"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/quit_button_ja.svg" id="ja_quit"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MainMenu/quit_button_hover_ja.svg" id="ja_quit_h"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_normal_ja.png" id="ja_mnormal"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_normal_hover_ja.png" id="ja_mnormalh"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_arcade_ja.png" id="ja_marcade"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Arcade/mode_arcade_hover_ja.png" id="ja_marcadeh"]
+[ext_resource type="Texture2D" uid="uid://b6jaqnq0x8yp6" path="res://Assets/Sprites/MainMenu/credits_button_ja.svg" id="ja_credits"]
+[ext_resource type="Texture2D" uid="uid://dgmiaglio1gaj" path="res://Assets/Sprites/MainMenu/credits_button_hover_ja.svg" id="ja_credits_h"]
+[ext_resource type="Texture2D" uid="uid://q1caau1301yo" path="res://Assets/Sprites/Arcade/mode_arcade_ja.png" id="ja_marcade"]
+[ext_resource type="Texture2D" uid="uid://cbxvv25mvymbg" path="res://Assets/Sprites/Arcade/mode_arcade_hover_ja.png" id="ja_marcadeh"]
+[ext_resource type="Texture2D" uid="uid://b7awy03p1n3fv" path="res://Assets/Sprites/Arcade/mode_normal_ja.png" id="ja_mnormal"]
+[ext_resource type="Texture2D" uid="uid://vlh5qxa7720v" path="res://Assets/Sprites/Arcade/mode_normal_hover_ja.png" id="ja_mnormalh"]
+[ext_resource type="Texture2D" uid="uid://lagf66bs27uf" path="res://Assets/Sprites/MainMenu/play_button_ja.svg" id="ja_play"]
+[ext_resource type="Texture2D" uid="uid://cjwuc4vcfvsii" path="res://Assets/Sprites/MainMenu/play_button_hover_ja.svg" id="ja_play_h"]
+[ext_resource type="Texture2D" uid="uid://c2g13ghicsx8" path="res://Assets/Sprites/MainMenu/quit_button_ja.svg" id="ja_quit"]
+[ext_resource type="Texture2D" uid="uid://r3ottodfsbwk" path="res://Assets/Sprites/MainMenu/quit_button_hover_ja.svg" id="ja_quit_h"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_48xlc"]
 atlas = ExtResource("1_28flt")
@@ -206,11 +205,6 @@ frame_progress = 0.37111983
 position = Vector2(246.99998, 108)
 scale = Vector2(1.4800006, 1.4800006)
 texture = ExtResource("2_1ehe0")
-
-[node name="GodotIcon" type="Sprite2D" parent="." unique_id=1996180563]
-position = Vector2(449.00003, 275.00003)
-scale = Vector2(0.86131614, 0.86131614)
-texture = ExtResource("6_xcoo4")
 
 [node name="DiscordButton" type="TextureButton" parent="." unique_id=351157286]
 layout_mode = 0
@@ -412,7 +406,7 @@ texture_normal = ExtResource("36_mnormal")
 texture_pressed = ExtResource("37_mnormalh")
 texture_hover = ExtResource("37_mnormalh")
 
-[node name="Spanish" type="Node" parent="PlayModePanel/NormalButton"]
+[node name="Spanish" type="Node" parent="PlayModePanel/NormalButton" unique_id=444632967]
 script = ExtResource("es_script")
 ja_normal = ExtResource("ja_mnormal")
 ja_hover = ExtResource("ja_mnormalh")
@@ -428,7 +422,7 @@ texture_normal = ExtResource("38_marcade")
 texture_pressed = ExtResource("39_marcadeh")
 texture_hover = ExtResource("39_marcadeh")
 
-[node name="Spanish" type="Node" parent="PlayModePanel/ArcadeButton"]
+[node name="Spanish" type="Node" parent="PlayModePanel/ArcadeButton" unique_id=1809272660]
 script = ExtResource("es_script")
 ja_normal = ExtResource("ja_marcade")
 ja_hover = ExtResource("ja_marcadeh")
