@@ -13,6 +13,7 @@ const BREAK_TIME_SCALE_SOURCE: StringName = &"arcade_phase_break"
 const BREAK_TICK_SOUND: AudioStream = preload("res://Assets/Audio/344297__musiclegends__blip_select46.wav")
 
 signal phase_started(phase_number, score_requirement)
+signal phase_cleared(phase_number)
 signal timer_updated(time_left_string)
 
 @export var player_node: CharacterBody2D
@@ -614,6 +615,7 @@ func _on_phase_success():
 	is_phase_active = false
 	_log_message(["fase", current_phase, "completada"])
 	success_sound.play()
+	phase_cleared.emit(current_phase)
 	if GameManager.arcade_mode_active:
 		ArcadeManager.on_phase_cleared(current_phase)
 	await clear_the_board()
