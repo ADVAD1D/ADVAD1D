@@ -19,7 +19,8 @@ var no_music_scenes = [
 	"res://Scenes/tutorial_arena2.tscn",
 	"res://Scenes/tutorial_arena3.tscn",
 	"res://Scenes/tutorial_arena4.tscn",
-	"res://Scenes/spash_screen.tscn"
+	"res://Scenes/spash_screen.tscn",
+	"res://Scenes/language_select.tscn"
 ]
 
 # Store file paths instead of preloading all AudioStreams into RAM at boot.

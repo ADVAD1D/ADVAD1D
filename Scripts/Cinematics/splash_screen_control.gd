@@ -1,5 +1,7 @@
 extends Control
 
+const LANGUAGE_SELECT_SCENE: String = "res://Scenes/language_select.tscn"
+
 @export var next_scene: PackedScene
 @export var display_duration: float = 2.0
 @export var fade_out_duration: float = 0.5
@@ -50,7 +52,9 @@ func start_sequence():
 	
 	await sprite_tween.finished
 	
-	if next_scene:
+	if not GameManager.language_selected and ResourceLoader.exists(LANGUAGE_SELECT_SCENE):
+		get_tree().change_scene_to_file(LANGUAGE_SELECT_SCENE)
+	elif next_scene:
 		# Straight to the menu, without the static transition (the splash has its own fade)
 		get_tree().change_scene_to_packed(next_scene)
 	else:

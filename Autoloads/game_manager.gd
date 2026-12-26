@@ -20,6 +20,9 @@ signal enemy_shot
 ## Game language: "en" (the default, always on a new save), "es", or "ja". Texts are
 ## translated by Godot's TranslationServer from Localization/*.po (English text = key).
 var language: String = "en"
+## True once the player has chosen a language (either in the first-launch terminal menu
+## or in the settings panel). False on a fresh save so the selector appears after splash.
+var language_selected: bool = false
 const LANGUAGES: Array[String] = ["en", "es", "ja"]
 const INPUT_REMAPPER: GDScript = preload("res://Scripts/Core/input_remapper.gd")
 
@@ -245,11 +248,12 @@ func apply_settings() -> void:
 	save_data()
 	settings_changed.emit()
 
-## Switches the language (settings panel EN/ES button), saves it and tells the UI.
+## Switches the language (first-launch terminal or settings panel), saves it and tells the UI.
 func set_language(new_language: String) -> void:
 	if not LANGUAGES.has(new_language):
 		return
 	language = new_language
+	language_selected = true
 	TranslationServer.set_locale(language)
 	save_data()
 	language_changed.emit(language)
@@ -265,7 +269,8 @@ func save_data():
 		_log_message("Save ONLY player_name in web version")
 		data = {
 			"pilot_name": player_name,
-			"language": language
+			"language": language,
+			"language_selected": language_selected
 		}
 		_log_message(["Player name: ", player_name])
 	else:
@@ -288,6 +293,7 @@ func save_data():
 			"sfx_volume": sfx_volume_percent,
 			"visited_arenas": visited_arenas,
 			"language": language,
+			"language_selected": language_selected,
 			"keybindings": INPUT_REMAPPER.serialize()
 		}
 		_log_message(["saved game!, selected skin", SkinManager.equipped_ship_index])
@@ -368,6 +374,9 @@ func load_data():
 
 	if data and "language" in data and LANGUAGES.has(String(data["language"])):
 		language = String(data["language"])
+
+	if data and "language_selected" in data:
+		language_selected = bool(data["language_selected"])
 		
 	if data and "mobile_layout" in data:
 		mobile_layout = data["mobile_layout"]

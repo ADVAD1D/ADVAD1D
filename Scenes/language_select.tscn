@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://bwi62w7pdxxep"]
+
+[ext_resource type="Script" uid="uid://bx78gi6lhq8yl" path="res://Scripts/Menus/language_select.gd" id="1_ab5si"]
+[ext_resource type="Shader" uid="uid://lffl0flh7g82" path="res://Shaders/CRT.gdshader" id="2_j5iie"]
+[ext_resource type="Shader" uid="uid://d0cke751bkug8" path="res://Shaders/feed_waves.gdshader" id="3_xtydm"]
+[ext_resource type="Texture2D" uid="uid://br8ay7ah4nj05" path="res://Assets/Sprites/Feed/ascii_glyphs.png" id="4_6r8d0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xtydm"]
+shader = ExtResource("2_j5iie")
+shader_parameter/overlay = true
+shader_parameter/resolution = Vector2(640, 480)
+shader_parameter/brightness = 2.3
+shader_parameter/scanlines_opacity = 0.0
+shader_parameter/scanlines_width = 0.03
+shader_parameter/grille_opacity = 0.2
+shader_parameter/roll = true
+shader_parameter/roll_speed = 3.0
+shader_parameter/roll_size = 10.0
+shader_parameter/roll_variation = 0.5
+shader_parameter/distort_intensity = 0.02
+shader_parameter/aberration = 0.01
+shader_parameter/noise_opacity = 0.1
+shader_parameter/noise_speed = 2.0
+shader_parameter/static_noise_intensity = 0.0
+shader_parameter/pixelate = false
+shader_parameter/discolor = false
+shader_parameter/warp_amount = 0.15
+shader_parameter/clip_warp = false
+shader_parameter/vignette_intensity = 0.4
+shader_parameter/vignette_opacity = 0.3
+shader_parameter/low_quality = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0wxho"]
+shader = ExtResource("3_xtydm")
+shader_parameter/glyphs = ExtResource("4_6r8d0")
+shader_parameter/cell_size = Vector2(4, 6)
+shader_parameter/pixel_size = 1.5
+shader_parameter/wave_color = Color(0.169, 1, 1, 1)
+shader_parameter/brightness = 0.55
+shader_parameter/row_spacing = 2.0
+shader_parameter/line_phase = 0.7
+shader_parameter/speed = 1.0
+shader_parameter/frame_rate = 12.0
+shader_parameter/view_height = 300.0
+shader_parameter/ripple_center = Vector2(0, 0)
+shader_parameter/ripple_time = -1.0
+shader_parameter/ripple_speed = 180.0
+shader_parameter/ripple_rings = 3.0
+shader_parameter/ripple_spacing = 24.0
+shader_parameter/ripple_life = 3.2
+shader_parameter/transparent_background = false
+
+[node name="LanguageSelect" type="Control" unique_id=568693229]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ab5si")
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1062237434]
+
+[node name="ColorRect" type="ColorRect" parent="UILayer" unique_id=895907058]
+material = SubResource("ShaderMaterial_xtydm")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=1186966301]
+layer = -1
+
+[node name="Waves" type="ColorRect" parent="Background" unique_id=347530518]
+material = SubResource("ShaderMaterial_0wxho")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
